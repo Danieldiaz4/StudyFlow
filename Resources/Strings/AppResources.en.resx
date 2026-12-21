@@ -1,0 +1,4332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Account_CheckFields" xml:space="preserve">
+    <value>Check the highlighted fields.</value>
+  </data>
+  <data name="Account_CheckingDescription" xml:space="preserve">
+    <value>Checking your account</value>
+  </data>
+  <data name="Account_Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Account_Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Account_ConfirmationCodeDescription" xml:space="preserve">
+    <value>The 6-digit code we sent you</value>
+  </data>
+  <data name="Account_ConfirmEmailIntro" xml:space="preserve">
+    <value>Confirm your email so you can get back in if you forget your password.</value>
+  </data>
+  <data name="Account_ConfirmEmailTitle" xml:space="preserve">
+    <value>Confirm your email</value>
+  </data>
+  <data name="Account_ConfirmHint" xml:space="preserve">
+    <value>Confirms your email with the code</value>
+  </data>
+  <data name="Account_ConfirmingEmailDescription" xml:space="preserve">
+    <value>Confirming your email…</value>
+  </data>
+  <data name="Account_DeviceLinked" xml:space="preserve">
+    <value>This device is linked to your account.</value>
+  </data>
+  <data name="Account_DisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="Account_DisplayNameHelp" xml:space="preserve">
+    <value>Up to 30 characters. Changing it here doesn't change your local alias.</value>
+  </data>
+  <data name="Account_DisplayNamePlaceholder" xml:space="preserve">
+    <value>How other people will see you</value>
+  </data>
+  <data name="Account_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Account_EmailAlreadyConfirmedNotice" xml:space="preserve">
+    <value>Your email was already confirmed.</value>
+  </data>
+  <data name="Account_EmailConfirmedNotice" xml:space="preserve">
+    <value>Email confirmed.</value>
+  </data>
+  <data name="Account_EmailPlaceholder" xml:space="preserve">
+    <value>name@example.com</value>
+  </data>
+  <data name="Account_EmailTaken" xml:space="preserve">
+    <value>An account with this email already exists. Try signing in.</value>
+  </data>
+  <data name="Account_ForgotPassword" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="Account_ForgotPasswordHint" xml:space="preserve">
+    <value>We'll email you a code to change your password</value>
+  </data>
+  <data name="Account_InvalidCredentials" xml:space="preserve">
+    <value>The email or password is incorrect.</value>
+  </data>
+  <data name="Account_LoadError" xml:space="preserve">
+    <value>Couldn't check your account. Please try again.</value>
+  </data>
+  <data name="Account_LockedOut" xml:space="preserve">
+    <value>The account is temporarily locked after too many attempts. Wait a few minutes and try again.</value>
+  </data>
+  <data name="Account_LoggedOutAnnouncement" xml:space="preserve">
+    <value>You've signed out. Your data is still on this device.</value>
+  </data>
+  <data name="Account_LoginSwitchMessage" xml:space="preserve">
+    <value>This device was linked to another account. You're about to sign in as {0}, and the device will be linked to that account. Your history, goals and notes stay on this device and are never uploaded.</value>
+  </data>
+  <data name="Account_LoginSwitchTitle" xml:space="preserve">
+    <value>Switch accounts?</value>
+  </data>
+  <data name="Account_Logout" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Account_LogoutHint" xml:space="preserve">
+    <value>Unlinks this device; your history stays here</value>
+  </data>
+  <data name="Account_LogoutMessage" xml:space="preserve">
+    <value>This device will no longer be linked to your account. Your history, goals and notes stay on this device.</value>
+  </data>
+  <data name="Account_LogoutTitle" xml:space="preserve">
+    <value>Sign out?</value>
+  </data>
+  <data name="Account_Minutes_One" xml:space="preserve">
+    <value>1 minute</value>
+  </data>
+  <data name="Account_Minutes_Other" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="Account_NoNetwork" xml:space="preserve">
+    <value>No internet connection. Try again when you're online; you can keep using StudyFlow without an account.</value>
+  </data>
+  <data name="Account_NotSignedIn" xml:space="preserve">
+    <value>You're not signed in to any account.</value>
+  </data>
+  <data name="Account_OpenPasswordResetFailed" xml:space="preserve">
+    <value>Couldn't open password recovery. Please try again.</value>
+  </data>
+  <data name="Account_OpenPrivacyFailed" xml:space="preserve">
+    <value>Couldn't open Privacy. Please try again.</value>
+  </data>
+  <data name="Account_OptionalIntro" xml:space="preserve">
+    <value>An account is optional: StudyFlow works just the same without one. Your history, goals and notes stay on this device and are never uploaded.</value>
+  </data>
+  <data name="Account_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Account_PasswordChangedNotice" xml:space="preserve">
+    <value>Password changed. Sign in with your new password.</value>
+  </data>
+  <data name="Account_PasswordRequired" xml:space="preserve">
+    <value>Enter your password.</value>
+  </data>
+  <data name="Account_PrivacyHint" xml:space="preserve">
+    <value>Requests, blocked accounts, stored data and deleting your account</value>
+  </data>
+  <data name="Account_Register" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="Account_RegisterDataNote" xml:space="preserve">
+    <value>Only your email, password and display name are sent.</value>
+  </data>
+  <data name="Account_RegisteredAnnouncement" xml:space="preserve">
+    <value>Account created. You're signed in as {0}.</value>
+  </data>
+  <data name="Account_RegisteringDescription" xml:space="preserve">
+    <value>Creating account…</value>
+  </data>
+  <data name="Account_RegisterModeHint" xml:space="preserve">
+    <value>Shows the form to create an account</value>
+  </data>
+  <data name="Account_RegisterPasswordHelp" xml:space="preserve">
+    <value>At least {0} characters.</value>
+  </data>
+  <data name="Account_RegisterSelected" xml:space="preserve">
+    <value>Create account, selected</value>
+  </data>
+  <data name="Account_RegisterSubmitHint" xml:space="preserve">
+    <value>Creates the account with these details and links this device</value>
+  </data>
+  <data name="Account_RegisterSwitchMessage" xml:space="preserve">
+    <value>This device was linked to another account. If you create a new one, it will be linked to it instead. Your history, goals and notes stay on this device and are never uploaded.</value>
+  </data>
+  <data name="Account_RegisterSwitchTitle" xml:space="preserve">
+    <value>Create another account?</value>
+  </data>
+  <data name="Account_ResendWaitHint" xml:space="preserve">
+    <value>You can request another code in {0} seconds</value>
+  </data>
+  <data name="Account_RetryHint" xml:space="preserve">
+    <value>Checks your account again</value>
+  </data>
+  <data name="Account_Seconds_One" xml:space="preserve">
+    <value>1 second</value>
+  </data>
+  <data name="Account_Seconds_Other" xml:space="preserve">
+    <value>{0} seconds</value>
+  </data>
+  <data name="Account_SendCode" xml:space="preserve">
+    <value>Send code</value>
+  </data>
+  <data name="Account_SendCodeCountdown" xml:space="preserve">
+    <value>Send code ({0}s)</value>
+  </data>
+  <data name="Account_SendCodeHint" xml:space="preserve">
+    <value>We'll send a code to your email</value>
+  </data>
+  <data name="Account_SendingCodeDescription" xml:space="preserve">
+    <value>Sending the code…</value>
+  </data>
+  <data name="Account_ServerNotConfigured" xml:space="preserve">
+    <value>Accounts aren't available in this version yet. You can keep using StudyFlow without an account.</value>
+  </data>
+  <data name="Account_SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Please sign in again.</value>
+  </data>
+  <data name="Account_SignedInAnnouncement" xml:space="preserve">
+    <value>You're signed in as {0}.</value>
+  </data>
+  <data name="Account_SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Account_SignInDataNote" xml:space="preserve">
+    <value>Signing in only sends your email and password.</value>
+  </data>
+  <data name="Account_SignInDescription" xml:space="preserve">
+    <value>Sign in with an account</value>
+  </data>
+  <data name="Account_SigningInDescription" xml:space="preserve">
+    <value>Signing in…</value>
+  </data>
+  <data name="Account_SigningOutDescription" xml:space="preserve">
+    <value>Signing out…</value>
+  </data>
+  <data name="Account_SignInModeHint" xml:space="preserve">
+    <value>Shows the sign-in form</value>
+  </data>
+  <data name="Account_SignInSelected" xml:space="preserve">
+    <value>Sign in with an account, selected</value>
+  </data>
+  <data name="Account_SignInSubmitHint" xml:space="preserve">
+    <value>Signs in with your account and links this device</value>
+  </data>
+  <data name="Account_StorageFailed" xml:space="preserve">
+    <value>Your session couldn't be saved on this device. Please try again.</value>
+  </data>
+  <data name="Account_SwitchCancelled" xml:space="preserve">
+    <value>The account wasn't switched.</value>
+  </data>
+  <data name="Account_SwitchExpired" xml:space="preserve">
+    <value>The confirmation has expired. Please sign in again.</value>
+  </data>
+  <data name="Account_Title" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Account_TooManyRequests" xml:space="preserve">
+    <value>Too many attempts. Wait a moment and try again.</value>
+  </data>
+  <data name="Account_TooManyRequestsWait" xml:space="preserve">
+    <value>Too many attempts. Wait {0} and try again.</value>
+  </data>
+  <data name="Account_YourAccount" xml:space="preserve">
+    <value>Your account</value>
+  </data>
+  <data name="AccountRules_CodeLength" xml:space="preserve">
+    <value>The code has {0} digits.</value>
+  </data>
+  <data name="AccountRules_CodeRequired" xml:space="preserve">
+    <value>Enter the code we sent you.</value>
+  </data>
+  <data name="AccountRules_DisplayNameRequired" xml:space="preserve">
+    <value>Enter a display name.</value>
+  </data>
+  <data name="AccountRules_DisplayNameTooLong" xml:space="preserve">
+    <value>The display name can be at most {0} characters.</value>
+  </data>
+  <data name="AccountRules_EmailInvalid" xml:space="preserve">
+    <value>The email isn't valid.</value>
+  </data>
+  <data name="AccountRules_EmailRequired" xml:space="preserve">
+    <value>Enter your email address.</value>
+  </data>
+  <data name="AccountRules_EmailTooLong" xml:space="preserve">
+    <value>The email can be at most {0} characters.</value>
+  </data>
+  <data name="AccountRules_PasswordTooLong" xml:space="preserve">
+    <value>The password can be at most {0} characters.</value>
+  </data>
+  <data name="AccountRules_PasswordTooShort" xml:space="preserve">
+    <value>The password must be at least {0} characters.</value>
+  </data>
+  <data name="Achievement_FeaturedInvalid" xml:space="preserve">
+    <value>Choose up to three different, known achievements.</value>
+  </data>
+  <data name="AchievementDefinition_Days30Description" xml:space="preserve">
+    <value>Study on 30 different dates.</value>
+  </data>
+  <data name="AchievementDefinition_Days30Name" xml:space="preserve">
+    <value>A month of days</value>
+  </data>
+  <data name="AchievementDefinition_Days7Description" xml:space="preserve">
+    <value>Study on 7 different dates.</value>
+  </data>
+  <data name="AchievementDefinition_Days7Name" xml:space="preserve">
+    <value>Seven days of study</value>
+  </data>
+  <data name="AchievementDefinition_FirstSessionDescription" xml:space="preserve">
+    <value>Finish a session with at least one second of study.</value>
+  </data>
+  <data name="AchievementDefinition_FirstSessionName" xml:space="preserve">
+    <value>First step</value>
+  </data>
+  <data name="AchievementDefinition_Hours100Description" xml:space="preserve">
+    <value>Build up 360,000 seconds (100 hours) of actual study.</value>
+  </data>
+  <data name="AchievementDefinition_Hours100Name" xml:space="preserve">
+    <value>Milestone: 100 hours</value>
+  </data>
+  <data name="AchievementDefinition_Hours10Description" xml:space="preserve">
+    <value>Build up 36,000 seconds (10 hours) of actual study.</value>
+  </data>
+  <data name="AchievementDefinition_Hours10Name" xml:space="preserve">
+    <value>Milestone: 10 hours</value>
+  </data>
+  <data name="AchievementDefinition_Hours50Description" xml:space="preserve">
+    <value>Build up 180,000 seconds (50 hours) of actual study.</value>
+  </data>
+  <data name="AchievementDefinition_Hours50Name" xml:space="preserve">
+    <value>Milestone: 50 hours</value>
+  </data>
+  <data name="AchievementDefinition_Return7Description" xml:space="preserve">
+    <value>Study again after 7 full dates without activity.</value>
+  </data>
+  <data name="AchievementDefinition_Return7Name" xml:space="preserve">
+    <value>Back to studying</value>
+  </data>
+  <data name="AchievementDefinition_Sessions10Description" xml:space="preserve">
+    <value>Finish 10 valid study sessions.</value>
+  </data>
+  <data name="AchievementDefinition_Sessions10Name" xml:space="preserve">
+    <value>Ten steps</value>
+  </data>
+  <data name="AchievementDefinition_Sessions25Description" xml:space="preserve">
+    <value>Finish 25 valid study sessions.</value>
+  </data>
+  <data name="AchievementDefinition_Sessions25Name" xml:space="preserve">
+    <value>Habit in motion</value>
+  </data>
+  <data name="AchievementDefinition_Streak3Description" xml:space="preserve">
+    <value>Study on 3 consecutive dates.</value>
+  </data>
+  <data name="AchievementDefinition_Streak3Name" xml:space="preserve">
+    <value>Three days in a row</value>
+  </data>
+  <data name="AchievementDefinition_WeekDays4Description" xml:space="preserve">
+    <value>Study on 4 different days in the same week, Monday to Sunday.</value>
+  </data>
+  <data name="AchievementDefinition_WeekDays4Name" xml:space="preserve">
+    <value>Consistency</value>
+  </data>
+  <data name="AchievementDefinition_WeeklyGoalDescription" xml:space="preserve">
+    <value>Meet an overall weekly goal or one for an existing topic.</value>
+  </data>
+  <data name="AchievementDefinition_WeeklyGoalName" xml:space="preserve">
+    <value>Goal reached</value>
+  </data>
+  <data name="Activity_AuthorHint" xml:space="preserve">
+    <value>Opens {0}'s profile</value>
+  </data>
+  <data name="Activity_EmptyMessage" xml:space="preserve">
+    <value>When you or your friends share achievements or completed weekly goals, they'll show up here. You can share your achievements from My profile.</value>
+  </data>
+  <data name="Activity_EmptyTitle" xml:space="preserve">
+    <value>No activity yet</value>
+  </data>
+  <data name="Activity_Footnote" xml:space="preserve">
+    <value>Activity recorded by StudyFlow</value>
+  </data>
+  <data name="Activity_FriendWeeklyGoalTitle" xml:space="preserve">
+    <value>Met their weekly goal: {0} min</value>
+  </data>
+  <data name="Activity_GoToFriends" xml:space="preserve">
+    <value>Go to Friends</value>
+  </data>
+  <data name="Activity_GoToFriendsHint" xml:space="preserve">
+    <value>Opens the friends screen to add someone</value>
+  </data>
+  <data name="Activity_Intro" xml:space="preserve">
+    <value>Achievements and weekly goals shared by you and your friends. Only reaction counts and your own reaction are shown, never who reacted.</value>
+  </data>
+  <data name="Activity_LoadFailed" xml:space="preserve">
+    <value>Your history is still saved on this device. Try again when you're online.</value>
+  </data>
+  <data name="Activity_Loading" xml:space="preserve">
+    <value>Loading activity</value>
+  </data>
+  <data name="Activity_LoadingMore" xml:space="preserve">
+    <value>Loading more posts</value>
+  </data>
+  <data name="Activity_LoadMoreFailed" xml:space="preserve">
+    <value>More posts couldn't be loaded.</value>
+  </data>
+  <data name="Activity_NavigationFailed" xml:space="preserve">
+    <value>The screen couldn't be opened. Please try again.</value>
+  </data>
+  <data name="Activity_OwnWeeklyGoalTitle" xml:space="preserve">
+    <value>You met your weekly goal: {0} min</value>
+  </data>
+  <data name="Activity_PostGoneTitle" xml:space="preserve">
+    <value>Post unavailable</value>
+  </data>
+  <data name="Activity_ReactedAnnouncement" xml:space="preserve">
+    <value>You reacted with {0}.</value>
+  </data>
+  <data name="Activity_ReactFailedTitle" xml:space="preserve">
+    <value>Your reaction couldn't be saved</value>
+  </data>
+  <data name="Activity_ReactionAddHint" xml:space="preserve">
+    <value>Tap to react with {0}</value>
+  </data>
+  <data name="Activity_ReactionDescription" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Activity_ReactionDescriptionMine" xml:space="preserve">
+    <value>{0}: {1}, including yours</value>
+  </data>
+  <data name="Activity_ReactionRemovedAnnouncement" xml:space="preserve">
+    <value>You removed your reaction.</value>
+  </data>
+  <data name="Activity_ReactionRemoveHint" xml:space="preserve">
+    <value>Tap to remove your reaction</value>
+  </data>
+  <data name="Activity_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Activity_RefreshHint" xml:space="preserve">
+    <value>Checks the activity again</value>
+  </data>
+  <data name="Activity_Retract" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="Activity_RetractDescription" xml:space="preserve">
+    <value>Withdraw “{0}” from the activity</value>
+  </data>
+  <data name="Activity_RetractedAnnouncement" xml:space="preserve">
+    <value>Post withdrawn.</value>
+  </data>
+  <data name="Activity_RetractFailedTitle" xml:space="preserve">
+    <value>The post couldn't be withdrawn</value>
+  </data>
+  <data name="Activity_RetractHint" xml:space="preserve">
+    <value>Asks for confirmation before withdrawing it</value>
+  </data>
+  <data name="Activity_RetractMessage" xml:space="preserve">
+    <value>“{0}” will no longer appear in your friends' activity and its reactions will be deleted.</value>
+  </data>
+  <data name="Activity_RetractTitle" xml:space="preserve">
+    <value>Withdraw this post?</value>
+  </data>
+  <data name="Activity_RetryLoadMoreHint" xml:space="preserve">
+    <value>Requests the next posts again</value>
+  </data>
+  <data name="Activity_Title" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="Activity_You" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Backup_BackupDescription" xml:space="preserve">
+    <value>Saves a file with all your data so you can recover it later or on another device.</value>
+  </data>
+  <data name="Backup_BackupSavedMessage" xml:space="preserve">
+    <value>Saved to {0}.</value>
+  </data>
+  <data name="Backup_BackupSavedTitle" xml:space="preserve">
+    <value>Backup saved</value>
+  </data>
+  <data name="Backup_BackupTitle" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Backup_BusyDescription" xml:space="preserve">
+    <value>Working on your data</value>
+  </data>
+  <data name="Backup_ChosenFile" xml:space="preserve">
+    <value>the chosen file</value>
+  </data>
+  <data name="Backup_ChosenFolder" xml:space="preserve">
+    <value>the chosen folder</value>
+  </data>
+  <data name="Backup_ConfirmRestoreAccept" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Backup_ConfirmRestoreTitle" xml:space="preserve">
+    <value>Restore the backup?</value>
+  </data>
+  <data name="Backup_ContentsList" xml:space="preserve">
+    <value>{0}, {1}, and {2}</value>
+  </data>
+  <data name="Backup_CreateBackup" xml:space="preserve">
+    <value>Create backup</value>
+  </data>
+  <data name="Backup_CreateBackupDescription" xml:space="preserve">
+    <value>Create a backup</value>
+  </data>
+  <data name="Backup_CreateBackupHint" xml:space="preserve">
+    <value>Creates a file with all your data so you can save or send it</value>
+  </data>
+  <data name="Backup_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Backup_ExportDescription" xml:space="preserve">
+    <value>Sessions and goals in two files you can open in a spreadsheet.</value>
+  </data>
+  <data name="Backup_ExportHint" xml:space="preserve">
+    <value>Creates the session and goal files so you can save or send them</value>
+  </data>
+  <data name="Backup_ExportSavedMessage" xml:space="preserve">
+    <value>Two files were saved to {0}.</value>
+  </data>
+  <data name="Backup_ExportSavedTitle" xml:space="preserve">
+    <value>Data exported</value>
+  </data>
+  <data name="Backup_ExportTitle" xml:space="preserve">
+    <value>Export to CSV</value>
+  </data>
+  <data name="Backup_GoalCount_One" xml:space="preserve">
+    <value>{0} goal</value>
+  </data>
+  <data name="Backup_GoalCount_Other" xml:space="preserve">
+    <value>{0} goals</value>
+  </data>
+  <data name="Backup_Intro" xml:space="preserve">
+    <value>Take your data out of StudyFlow or recover it from a backup.</value>
+  </data>
+  <data name="Backup_NoDataMessage" xml:space="preserve">
+    <value>Log a session or create a goal before exporting.</value>
+  </data>
+  <data name="Backup_NoDataTitle" xml:space="preserve">
+    <value>No data to export</value>
+  </data>
+  <data name="Backup_Quoted" xml:space="preserve">
+    <value>“{0}”</value>
+  </data>
+  <data name="Backup_RestoreButton" xml:space="preserve">
+    <value>Restore…</value>
+  </data>
+  <data name="Backup_RestoreDescription" xml:space="preserve">
+    <value>Replaces your current data with the data from a backup.</value>
+  </data>
+  <data name="Backup_RestoredMessage" xml:space="preserve">
+    <value>Your data has been restored.</value>
+  </data>
+  <data name="Backup_RestoredTitle" xml:space="preserve">
+    <value>Backup restored</value>
+  </data>
+  <data name="Backup_RestoreHint" xml:space="preserve">
+    <value>Choose a backup file; you'll be asked to confirm before your data is replaced</value>
+  </data>
+  <data name="Backup_RestoreMessage" xml:space="preserve">
+    <value>The backup “{0}” has {1}. Your current data will be replaced and can't be recovered.</value>
+  </data>
+  <data name="Backup_RestoreTitle" xml:space="preserve">
+    <value>Restore a backup</value>
+  </data>
+  <data name="Backup_SessionCount_One" xml:space="preserve">
+    <value>{0} session</value>
+  </data>
+  <data name="Backup_SessionCount_Other" xml:space="preserve">
+    <value>{0} sessions</value>
+  </data>
+  <data name="Backup_Title" xml:space="preserve">
+    <value>Your data</value>
+  </data>
+  <data name="Backup_TopicCount_One" xml:space="preserve">
+    <value>{0} topic</value>
+  </data>
+  <data name="Backup_TopicCount_Other" xml:space="preserve">
+    <value>{0} topics</value>
+  </data>
+  <data name="ChallengeDetail_AcceptAction" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="ChallengeDetail_AcceptDescription" xml:space="preserve">
+    <value>Accept the invitation</value>
+  </data>
+  <data name="ChallengeDetail_AcceptedAnnouncement" xml:space="preserve">
+    <value>You joined the challenge.</value>
+  </data>
+  <data name="ChallengeDetail_AcceptFailedTitle" xml:space="preserve">
+    <value>The challenge couldn't be accepted</value>
+  </data>
+  <data name="ChallengeDetail_AcceptHint" xml:space="preserve">
+    <value>Asks for your goal in minutes and adds you to the challenge</value>
+  </data>
+  <data name="ChallengeDetail_BadgeDescription" xml:space="preserve">
+    <value>Badge: Challenge completed</value>
+  </data>
+  <data name="ChallengeDetail_CancelChallengeAction" xml:space="preserve">
+    <value>Cancel the challenge</value>
+  </data>
+  <data name="ChallengeDetail_CancelChallengeMessage" xml:space="preserve">
+    <value>You're organizing “{0}” and it hasn't started yet: if you leave, the challenge will be cancelled for all participants.</value>
+  </data>
+  <data name="ChallengeDetail_CancelChallengeTitle" xml:space="preserve">
+    <value>Cancel the challenge for everyone?</value>
+  </data>
+  <data name="ChallengeDetail_CancelledAnnouncement" xml:space="preserve">
+    <value>Challenge cancelled.</value>
+  </data>
+  <data name="ChallengeDetail_ChallengeZonePeriod" xml:space="preserve">
+    <value>Challenge time ({0}): {1}</value>
+  </data>
+  <data name="ChallengeDetail_ChangeGoalButton" xml:space="preserve">
+    <value>Change my goal</value>
+  </data>
+  <data name="ChallengeDetail_ChangeGoalHint" xml:space="preserve">
+    <value>You can change it until the challenge starts</value>
+  </data>
+  <data name="ChallengeDetail_ChangeGoalIntro" xml:space="preserve">
+    <value>{0} You can change it until the challenge starts.</value>
+  </data>
+  <data name="ChallengeDetail_ChangeGoalTitle" xml:space="preserve">
+    <value>Change your goal</value>
+  </data>
+  <data name="ChallengeDetail_CollectiveDescription" xml:space="preserve">
+    <value>Group progress: {0}</value>
+  </data>
+  <data name="ChallengeDetail_DeclineAction" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="ChallengeDetail_DeclinedAnnouncement" xml:space="preserve">
+    <value>Invitation declined.</value>
+  </data>
+  <data name="ChallengeDetail_DeclineDescription" xml:space="preserve">
+    <value>Decline the invitation</value>
+  </data>
+  <data name="ChallengeDetail_DeclineFailedTitle" xml:space="preserve">
+    <value>The invitation couldn't be declined</value>
+  </data>
+  <data name="ChallengeDetail_DeclineHint" xml:space="preserve">
+    <value>Asks for confirmation before declining it</value>
+  </data>
+  <data name="ChallengeDetail_DeclineMessage" xml:space="preserve">
+    <value>You won't take part in “{0}”. The organizer will see that you declined the invitation.</value>
+  </data>
+  <data name="ChallengeDetail_DeclineTitle" xml:space="preserve">
+    <value>Decline the invitation?</value>
+  </data>
+  <data name="ChallengeDetail_DefaultTitle" xml:space="preserve">
+    <value>Challenge</value>
+  </data>
+  <data name="ChallengeDetail_FriendsUnavailableTitle" xml:space="preserve">
+    <value>Your friends couldn't be loaded</value>
+  </data>
+  <data name="ChallengeDetail_GoalChangedAnnouncement" xml:space="preserve">
+    <value>Goal updated.</value>
+  </data>
+  <data name="ChallengeDetail_GoalFailedTitle" xml:space="preserve">
+    <value>The goal couldn't be changed</value>
+  </data>
+  <data name="ChallengeDetail_GoalNotNumber" xml:space="preserve">
+    <value>Enter the goal as a whole number of minutes.</value>
+  </data>
+  <data name="ChallengeDetail_GoalSaveAction" xml:space="preserve">
+    <value>Save goal</value>
+  </data>
+  <data name="ChallengeDetail_InviteButton" xml:space="preserve">
+    <value>Invite</value>
+  </data>
+  <data name="ChallengeDetail_InvitedAnnouncement" xml:space="preserve">
+    <value>Invitation sent.</value>
+  </data>
+  <data name="ChallengeDetail_InviteDescription" xml:space="preserve">
+    <value>Invite a friend</value>
+  </data>
+  <data name="ChallengeDetail_InvitedHeading" xml:space="preserve">
+    <value>You've been invited</value>
+  </data>
+  <data name="ChallengeDetail_InviteFailedTitle" xml:space="preserve">
+    <value>The invitation couldn't be sent</value>
+  </data>
+  <data name="ChallengeDetail_InviteHint" xml:space="preserve">
+    <value>Choose a friend who isn't in the challenge yet</value>
+  </data>
+  <data name="ChallengeDetail_InviteTitle" xml:space="preserve">
+    <value>Invite to the challenge</value>
+  </data>
+  <data name="ChallengeDetail_JoinTitle" xml:space="preserve">
+    <value>Join “{0}”</value>
+  </data>
+  <data name="ChallengeDetail_LeaveAction" xml:space="preserve">
+    <value>Leave</value>
+  </data>
+  <data name="ChallengeDetail_LeaveBeforeStartMessage" xml:space="preserve">
+    <value>You'll stop taking part in “{0}” and won't see it anymore. You can only come back if the organizer invites you again before it starts.</value>
+  </data>
+  <data name="ChallengeDetail_LeaveButton" xml:space="preserve">
+    <value>Leave the challenge</value>
+  </data>
+  <data name="ChallengeDetail_LeaveCancelsHint" xml:space="preserve">
+    <value>Asks for confirmation; the challenge will be cancelled for everyone</value>
+  </data>
+  <data name="ChallengeDetail_LeaveFailedTitle" xml:space="preserve">
+    <value>You couldn't leave the challenge</value>
+  </data>
+  <data name="ChallengeDetail_LeaveHint" xml:space="preserve">
+    <value>Asks for confirmation before leaving</value>
+  </data>
+  <data name="ChallengeDetail_LeaveMessage" xml:space="preserve">
+    <value>You'll stop taking part in “{0}” and won't be able to rejoin. Your minutes will stop counting and the rest of the group will carry on with the challenge.</value>
+  </data>
+  <data name="ChallengeDetail_LeaveTitle" xml:space="preserve">
+    <value>Leave the challenge?</value>
+  </data>
+  <data name="ChallengeDetail_LeftAnnouncement" xml:space="preserve">
+    <value>You left the challenge.</value>
+  </data>
+  <data name="ChallengeDetail_LoadFailed" xml:space="preserve">
+    <value>The challenge couldn't be loaded. Pull down or tap “Refresh” to try again.</value>
+  </data>
+  <data name="ChallengeDetail_Loading" xml:space="preserve">
+    <value>Loading the challenge</value>
+  </data>
+  <data name="ChallengeDetail_LocalPeriod" xml:space="preserve">
+    <value>Your time: {0}</value>
+  </data>
+  <data name="ChallengeDetail_MySummaryInvited" xml:space="preserve">
+    <value>You've been invited. You'll set your goal when you accept.</value>
+  </data>
+  <data name="ChallengeDetail_MySummaryLeft" xml:space="preserve">
+    <value>You left this challenge: your minutes no longer count.</value>
+  </data>
+  <data name="ChallengeDetail_MySummaryMet" xml:space="preserve">
+    <value>Your goal: {0} min. You've done {1} min: you've met it!</value>
+  </data>
+  <data name="ChallengeDetail_MySummaryProgress" xml:space="preserve">
+    <value>Your goal: {0} min. You've done {1} min.</value>
+  </data>
+  <data name="ChallengeDetail_NoFriendsToInvite" xml:space="preserve">
+    <value>All your friends are already in the challenge or invited. Add friends in “Friends” to invite more people.</value>
+  </data>
+  <data name="ChallengeDetail_NoFriendsToInviteTitle" xml:space="preserve">
+    <value>There's no one else to invite</value>
+  </data>
+  <data name="ChallengeDetail_OpenAccountFailed" xml:space="preserve">
+    <value>Account couldn't be opened. Please try again.</value>
+  </data>
+  <data name="ChallengeDetail_OrganizedBy" xml:space="preserve">
+    <value>Organized by {0}</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantDeclined" xml:space="preserve">
+    <value>Declined the invitation</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantDescription" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantDescriptionProgress" xml:space="preserve">
+    <value>{0}: {1}, {2}</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantMe" xml:space="preserve">
+    <value>{0} (you)</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantMet" xml:space="preserve">
+    <value>Met</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantNotMet" xml:space="preserve">
+    <value>Not met</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantOrganizerName" xml:space="preserve">
+    <value>{0} (organizer)</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantOrganizerRole" xml:space="preserve">
+    <value>Organizer</value>
+  </data>
+  <data name="ChallengeDetail_ParticipantRevoked" xml:space="preserve">
+    <value>Invitation withdrawn</value>
+  </data>
+  <data name="ChallengeDetail_Participants" xml:space="preserve">
+    <value>Participants</value>
+  </data>
+  <data name="ChallengeDetail_PendingInvitations" xml:space="preserve">
+    <value>Pending invitations</value>
+  </data>
+  <data name="ChallengeDetail_RefreshHint" xml:space="preserve">
+    <value>Checks the challenge again</value>
+  </data>
+  <data name="ChallengeDetail_RevokeAction" xml:space="preserve">
+    <value>Withdraw invitation</value>
+  </data>
+  <data name="ChallengeDetail_RevokedAnnouncement" xml:space="preserve">
+    <value>Invitation withdrawn.</value>
+  </data>
+  <data name="ChallengeDetail_RevokeDescription" xml:space="preserve">
+    <value>Withdraw the invitation to {0}</value>
+  </data>
+  <data name="ChallengeDetail_RevokeFailedTitle" xml:space="preserve">
+    <value>The invitation couldn't be withdrawn</value>
+  </data>
+  <data name="ChallengeDetail_RevokeMessage" xml:space="preserve">
+    <value>{0} will no longer see this challenge. You can invite them again before it starts.</value>
+  </data>
+  <data name="ChallengeDetail_RevokeTitle" xml:space="preserve">
+    <value>Withdraw the invitation?</value>
+  </data>
+  <data name="ChallengeDetail_Stale" xml:space="preserve">
+    <value>Showing the last saved copy; it may be out of date.</value>
+  </data>
+  <data name="ChallengeDetail_StayAction" xml:space="preserve">
+    <value>Stay in the challenge</value>
+  </data>
+  <data name="ChallengeDetail_YouOrganize" xml:space="preserve">
+    <value>You're organizing this challenge</value>
+  </data>
+  <data name="ChallengeMessages_AccountBlocked" xml:space="preserve">
+    <value>You've blocked the challenge organizer. Unblock them in Privacy to join.</value>
+  </data>
+  <data name="ChallengeMessages_AccountChanged" xml:space="preserve">
+    <value>The account has changed. Your challenges have been reloaded.</value>
+  </data>
+  <data name="ChallengeMessages_ActiveStatus" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="ChallengeMessages_Badge" xml:space="preserve">
+    <value>Challenge completed</value>
+  </data>
+  <data name="ChallengeMessages_BlockedByAccount" xml:space="preserve">
+    <value>You can't join this challenge.</value>
+  </data>
+  <data name="ChallengeMessages_CancelGeneric" xml:space="preserve">
+    <value>This challenge has been cancelled.</value>
+  </data>
+  <data name="ChallengeMessages_CancelledStatus" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="ChallengeMessages_CancelNoActiveParticipants" xml:space="preserve">
+    <value>It was cancelled because all participants left.</value>
+  </data>
+  <data name="ChallengeMessages_CancelNotEnoughParticipants" xml:space="preserve">
+    <value>It was cancelled because there were fewer than 2 participants when it started.</value>
+  </data>
+  <data name="ChallengeMessages_CancelOrganizerLeft" xml:space="preserve">
+    <value>It was cancelled because the organizer left before it started.</value>
+  </data>
+  <data name="ChallengeMessages_ChallengeEnded" xml:space="preserve">
+    <value>The challenge has already ended.</value>
+  </data>
+  <data name="ChallengeMessages_ChallengeLimit" xml:space="preserve">
+    <value>You already have {0} unfinished challenges. Wait for one to end before creating or accepting another.</value>
+  </data>
+  <data name="ChallengeMessages_ChallengeNotStarted" xml:space="preserve">
+    <value>The challenge hasn't started yet. Check the device's date and time.</value>
+  </data>
+  <data name="ChallengeMessages_ChallengeStarted" xml:space="preserve">
+    <value>The challenge has already started: you can no longer invite, join or change the goal.</value>
+  </data>
+  <data name="ChallengeMessages_Days_One" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="ChallengeMessages_Days_Other" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="ChallengeMessages_DaysAndHours" xml:space="preserve">
+    <value>{0} and {1} h</value>
+  </data>
+  <data name="ChallengeMessages_FailedStatus" xml:space="preserve">
+    <value>Not completed</value>
+  </data>
+  <data name="ChallengeMessages_Forbidden" xml:space="preserve">
+    <value>Only the challenge organizer can manage invitations.</value>
+  </data>
+  <data name="ChallengeMessages_GoalHelp" xml:space="preserve">
+    <value>Enter your goal in minutes for the challenge week, from {0} to {1}.</value>
+  </data>
+  <data name="ChallengeMessages_GradingStatus" xml:space="preserve">
+    <value>Provisional result</value>
+  </data>
+  <data name="ChallengeMessages_Hours" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="ChallengeMessages_InvalidTimeZone" xml:space="preserve">
+    <value>The device's time zone couldn't be determined.</value>
+  </data>
+  <data name="ChallengeMessages_InvitationStatus" xml:space="preserve">
+    <value>Pending invitation</value>
+  </data>
+  <data name="ChallengeMessages_LeftStatus" xml:space="preserve">
+    <value>You left</value>
+  </data>
+  <data name="ChallengeMessages_Met_One" xml:space="preserve">
+    <value>{0} of 1 has met their goal</value>
+  </data>
+  <data name="ChallengeMessages_Met_Other" xml:space="preserve">
+    <value>{0} of {1} have met their goal</value>
+  </data>
+  <data name="ChallengeMessages_Minutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="ChallengeMessages_NoActiveParticipants" xml:space="preserve">
+    <value>No active participants</value>
+  </data>
+  <data name="ChallengeMessages_NoGoalYet" xml:space="preserve">
+    <value>No goal yet</value>
+  </data>
+  <data name="ChallengeMessages_NoNetwork" xml:space="preserve">
+    <value>There's no internet connection. Challenges need a connection; the rest of StudyFlow works without it.</value>
+  </data>
+  <data name="ChallengeMessages_NotFound" xml:space="preserve">
+    <value>This challenge is no longer available.</value>
+  </data>
+  <data name="ChallengeMessages_NotFoundTitle" xml:space="preserve">
+    <value>Challenge unavailable</value>
+  </data>
+  <data name="ChallengeMessages_NotFriends" xml:space="preserve">
+    <value>Someone you chose is no longer your friend or there's a block. Check the list and try again.</value>
+  </data>
+  <data name="ChallengeMessages_NotSignedIn" xml:space="preserve">
+    <value>Challenges need an account. Sign in or create one in “Account”; the rest of StudyFlow works the same without it.</value>
+  </data>
+  <data name="ChallengeMessages_ParticipantLimit" xml:space="preserve">
+    <value>A challenge can have at most {0} participants, including pending invitations.</value>
+  </data>
+  <data name="ChallengeMessages_PendingStatus" xml:space="preserve">
+    <value>Not started yet</value>
+  </data>
+  <data name="ChallengeMessages_PeriodRange" xml:space="preserve">
+    <value>From {0} to {1}</value>
+  </data>
+  <data name="ChallengeMessages_PeriodSameMonthEndFormat" xml:space="preserve">
+    <value>%d</value>
+  </data>
+  <data name="ChallengeMessages_PeriodSameMonthStartFormat" xml:space="preserve">
+    <value>MMMM d</value>
+  </data>
+  <data name="ChallengeMessages_PeriodWithTimeFormat" xml:space="preserve">
+    <value>dddd, MMMM d 'at' h:mm tt</value>
+  </data>
+  <data name="ChallengeMessages_Progress" xml:space="preserve">
+    <value>{0} of {1} min</value>
+  </data>
+  <data name="ChallengeMessages_Provisional" xml:space="preserve">
+    <value>Provisional result: for 48 hours after the end, minutes from other devices can still arrive.</value>
+  </data>
+  <data name="ChallengeMessages_ResultClosesIn" xml:space="preserve">
+    <value>The result closes in {0}</value>
+  </data>
+  <data name="ChallengeMessages_ServerNotConfigured" xml:space="preserve">
+    <value>Challenges aren't available in this version yet.</value>
+  </data>
+  <data name="ChallengeMessages_SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again in “Account” to see your challenges.</value>
+  </data>
+  <data name="ChallengeMessages_SharedWithGroup" xml:space="preserve">
+    <value>The group sees your display name, your goal, the minutes that count toward the challenge and whether you've met it. Never your topics, goals, notes or session details.</value>
+  </data>
+  <data name="ChallengeMessages_SignedOut" xml:space="preserve">
+    <value>You've been signed out of your account. Sign in again in “Account” to see your challenges.</value>
+  </data>
+  <data name="ChallengeMessages_SpokenNoGoalYet" xml:space="preserve">
+    <value>no goal yet</value>
+  </data>
+  <data name="ChallengeMessages_SpokenProgress" xml:space="preserve">
+    <value>{0} of {1} minutes</value>
+  </data>
+  <data name="ChallengeMessages_StartsIn" xml:space="preserve">
+    <value>Starts in {0}</value>
+  </data>
+  <data name="ChallengeMessages_SubmissionClosed" xml:space="preserve">
+    <value>Minutes can no longer be sent to this challenge.</value>
+  </data>
+  <data name="ChallengeMessages_SucceededStatus" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="ChallengeMessages_TimeLeft" xml:space="preserve">
+    <value>{0} left</value>
+  </data>
+  <data name="ChallengeRules_GoalOutOfRange" xml:space="preserve">
+    <value>The goal must be between {0} and {1} minutes.</value>
+  </data>
+  <data name="ChallengeRules_InvalidInvitee" xml:space="preserve">
+    <value>One of the invitees isn't valid.</value>
+  </data>
+  <data name="ChallengeRules_MaxInvitees" xml:space="preserve">
+    <value>You can invite at most {0} friends.</value>
+  </data>
+  <data name="ChallengeRules_NoInvitees" xml:space="preserve">
+    <value>Choose at least one friend.</value>
+  </data>
+  <data name="ChallengeRules_StartTooLate" xml:space="preserve">
+    <value>The challenge must start within the next {0} days.</value>
+  </data>
+  <data name="ChallengeRules_StartTooSoon" xml:space="preserve">
+    <value>The challenge can start tomorrow at the earliest.</value>
+  </data>
+  <data name="ChallengeRules_TitleRequired" xml:space="preserve">
+    <value>Enter a title for the challenge.</value>
+  </data>
+  <data name="ChallengeRules_TitleTooLong" xml:space="preserve">
+    <value>The title can be at most {0} characters long.</value>
+  </data>
+  <data name="Challenges_BadgeDescription" xml:space="preserve">
+    <value>Badge: {0}</value>
+  </data>
+  <data name="Challenges_EmptyMessage" xml:space="preserve">
+    <value>Create one and invite your friends. Invitations you receive will also show up here.</value>
+  </data>
+  <data name="Challenges_EmptyTitle" xml:space="preserve">
+    <value>You don't have any challenges yet</value>
+  </data>
+  <data name="Challenges_GroupChallenges_One" xml:space="preserve">
+    <value>1 challenge</value>
+  </data>
+  <data name="Challenges_GroupChallenges_Other" xml:space="preserve">
+    <value>{0} challenges</value>
+  </data>
+  <data name="Challenges_GroupFinished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="Challenges_GroupInvitations" xml:space="preserve">
+    <value>Invitations</value>
+  </data>
+  <data name="Challenges_GroupInvitationsSummary_One" xml:space="preserve">
+    <value>1 invitation · open it to accept or decline</value>
+  </data>
+  <data name="Challenges_GroupInvitationsSummary_Other" xml:space="preserve">
+    <value>{0} invitations · open one to accept or decline</value>
+  </data>
+  <data name="Challenges_Intro" xml:space="preserve">
+    <value>One-week challenges with your friends: everyone sets their own goal in minutes and the group succeeds if everyone meets theirs. No leaderboards.</value>
+  </data>
+  <data name="Challenges_InvitedBy" xml:space="preserve">
+    <value>{0} invited you</value>
+  </data>
+  <data name="Challenges_LoadFailed" xml:space="preserve">
+    <value>Your challenges couldn't be loaded. Tap “Refresh” to try again.</value>
+  </data>
+  <data name="Challenges_Loading" xml:space="preserve">
+    <value>Loading your challenges</value>
+  </data>
+  <data name="Challenges_NavigationFailed" xml:space="preserve">
+    <value>The challenge couldn't be opened. Please try again.</value>
+  </data>
+  <data name="Challenges_NewChallenge" xml:space="preserve">
+    <value>New challenge</value>
+  </data>
+  <data name="Challenges_NewChallengeHint" xml:space="preserve">
+    <value>Creates a one-week challenge and invites your friends</value>
+  </data>
+  <data name="Challenges_OpenHint" xml:space="preserve">
+    <value>Opens the challenge</value>
+  </data>
+  <data name="Challenges_RefreshHint" xml:space="preserve">
+    <value>Sends your minutes and checks your challenges again</value>
+  </data>
+  <data name="Challenges_Title" xml:space="preserve">
+    <value>Challenges</value>
+  </data>
+  <data name="Challenges_YouProgress" xml:space="preserve">
+    <value>You: {0}</value>
+  </data>
+  <data name="Common_Accept" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_CheckData" xml:space="preserve">
+    <value>Check the details and try again.</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Common_DateDayMonthFormat" xml:space="preserve">
+    <value>MMMM d</value>
+  </data>
+  <data name="Common_DateLongFormat" xml:space="preserve">
+    <value>MMMM d, yyyy</value>
+  </data>
+  <data name="Common_DateShortFormat" xml:space="preserve">
+    <value>MMM d</value>
+  </data>
+  <data name="Common_DateWeekdayFormat" xml:space="preserve">
+    <value>dddd, MMMM d</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Common_No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Common_Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common_ServerUnavailable" xml:space="preserve">
+    <value>The server couldn't be reached. Please try again later.</value>
+  </data>
+  <data name="Common_StorageFailed" xml:space="preserve">
+    <value>Your session couldn't be read on this device. Please try again.</value>
+  </data>
+  <data name="Common_UnexpectedError" xml:space="preserve">
+    <value>Something went wrong. Please try again.</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="CreateChallenge_CreateButton" xml:space="preserve">
+    <value>Create challenge</value>
+  </data>
+  <data name="CreateChallenge_CreatedAnnouncement" xml:space="preserve">
+    <value>Challenge created.</value>
+  </data>
+  <data name="CreateChallenge_CreateHint" xml:space="preserve">
+    <value>Creates the challenge and sends the invitations</value>
+  </data>
+  <data name="CreateChallenge_Creating" xml:space="preserve">
+    <value>Creating the challenge…</value>
+  </data>
+  <data name="CreateChallenge_CreatingDescription" xml:space="preserve">
+    <value>Creating the challenge</value>
+  </data>
+  <data name="CreateChallenge_FriendNotSelected" xml:space="preserve">
+    <value>Invite {0}, not selected</value>
+  </data>
+  <data name="CreateChallenge_FriendSelected" xml:space="preserve">
+    <value>Invite {0}, selected</value>
+  </data>
+  <data name="CreateChallenge_FriendsFailed" xml:space="preserve">
+    <value>{0} You can create the challenge and invite people later.</value>
+  </data>
+  <data name="CreateChallenge_FriendsLoading" xml:space="preserve">
+    <value>Loading your friends</value>
+  </data>
+  <data name="CreateChallenge_GoalDescription" xml:space="preserve">
+    <value>Your goal in minutes for the challenge week</value>
+  </data>
+  <data name="CreateChallenge_GoalLabel" xml:space="preserve">
+    <value>Your goal (minutes)</value>
+  </data>
+  <data name="CreateChallenge_Intro" xml:space="preserve">
+    <value>A challenge lasts one week. Each participant sets their goal in minutes and the group succeeds if everyone meets theirs.</value>
+  </data>
+  <data name="CreateChallenge_InviteHeading" xml:space="preserve">
+    <value>Invite your friends</value>
+  </data>
+  <data name="CreateChallenge_NavigationFailed" xml:space="preserve">
+    <value>The challenge was created but couldn't be opened. You'll find it in “Challenges”.</value>
+  </data>
+  <data name="CreateChallenge_NoFriends" xml:space="preserve">
+    <value>You don't have any friends to invite yet. You can create the challenge and invite people later, before it starts.</value>
+  </data>
+  <data name="CreateChallenge_RetryFriendsHint" xml:space="preserve">
+    <value>Loads your friends again</value>
+  </data>
+  <data name="CreateChallenge_SelectionSummary" xml:space="preserve">
+    <value>{0} of {1} selected</value>
+  </data>
+  <data name="CreateChallenge_SharedHeading" xml:space="preserve">
+    <value>What's shared with the group</value>
+  </data>
+  <data name="CreateChallenge_SharedText" xml:space="preserve">
+    <value>Your display name, your goal, the minutes that count toward the challenge and whether you've met it. Never your topics, goals, notes or session details.</value>
+  </data>
+  <data name="CreateChallenge_StartDateDescription" xml:space="preserve">
+    <value>Challenge start date</value>
+  </data>
+  <data name="CreateChallenge_StartDateHint" xml:space="preserve">
+    <value>Between tomorrow and 30 days from now. It lasts seven days from midnight that day</value>
+  </data>
+  <data name="CreateChallenge_StartDateLabel" xml:space="preserve">
+    <value>Start date</value>
+  </data>
+  <data name="CreateChallenge_StartDateNote" xml:space="preserve">
+    <value>It starts at midnight that day in your time zone and lasts seven days.</value>
+  </data>
+  <data name="CreateChallenge_StartDateRequired" xml:space="preserve">
+    <value>Choose the start date.</value>
+  </data>
+  <data name="CreateChallenge_TitleDescription" xml:space="preserve">
+    <value>Challenge title</value>
+  </data>
+  <data name="CreateChallenge_TitleLabel" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="CreateChallenge_TitlePlaceholder" xml:space="preserve">
+    <value>For example, Exam week</value>
+  </data>
+  <data name="DataBackup_BackupFailed" xml:space="preserve">
+    <value>The backup couldn't be created.</value>
+  </data>
+  <data name="DataBackup_BackupFileTypeDescription" xml:space="preserve">
+    <value>StudyFlow backup</value>
+  </data>
+  <data name="DataBackup_BackupShareTitle" xml:space="preserve">
+    <value>StudyFlow backup</value>
+  </data>
+  <data name="DataBackup_CsvDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="DataBackup_CsvDurationMinutes" xml:space="preserve">
+    <value>Duration (min)</value>
+  </data>
+  <data name="DataBackup_CsvDurationSeconds" xml:space="preserve">
+    <value>Duration (s)</value>
+  </data>
+  <data name="DataBackup_CsvEstimatedMinutes" xml:space="preserve">
+    <value>Estimated duration (min)</value>
+  </data>
+  <data name="DataBackup_CsvGoal" xml:space="preserve">
+    <value>Goal</value>
+  </data>
+  <data name="DataBackup_CsvNote" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="DataBackup_CsvPriority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="DataBackup_CsvStartTime" xml:space="preserve">
+    <value>Start time</value>
+  </data>
+  <data name="DataBackup_CsvStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="DataBackup_CsvStudiedMinutes" xml:space="preserve">
+    <value>Studied (min)</value>
+  </data>
+  <data name="DataBackup_CsvTopic" xml:space="preserve">
+    <value>Topic</value>
+  </data>
+  <data name="DataBackup_DeletedGoalLabel" xml:space="preserve">
+    <value>(deleted goal)</value>
+  </data>
+  <data name="DataBackup_ExportFailed" xml:space="preserve">
+    <value>Your data couldn't be exported.</value>
+  </data>
+  <data name="DataBackup_ExportShareTitle" xml:space="preserve">
+    <value>Export StudyFlow data</value>
+  </data>
+  <data name="DataBackup_NewerVersion" xml:space="preserve">
+    <value>The backup is from a newer version of StudyFlow. Update the app to restore it.</value>
+  </data>
+  <data name="DataBackup_NotSqlite" xml:space="preserve">
+    <value>The file isn't a valid StudyFlow backup or is damaged.</value>
+  </data>
+  <data name="DataBackup_NotStudyFlow" xml:space="preserve">
+    <value>The file doesn't contain StudyFlow data.</value>
+  </data>
+  <data name="DataBackup_PickerTitle" xml:space="preserve">
+    <value>Choose a StudyFlow backup</value>
+  </data>
+  <data name="DataBackup_PickFailed" xml:space="preserve">
+    <value>The chosen file couldn't be opened.</value>
+  </data>
+  <data name="DataBackup_PriorityHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="DataBackup_PriorityLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="DataBackup_PriorityMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="DataBackup_RestoreFailed" xml:space="preserve">
+    <value>The backup couldn't be restored. Your data hasn't changed.</value>
+  </data>
+  <data name="DataBackup_RoomInProgress" xml:space="preserve">
+    <value>Leave the study room before restoring.</value>
+  </data>
+  <data name="DataBackup_SessionInProgress" xml:space="preserve">
+    <value>Finish the current session before restoring a backup.</value>
+  </data>
+  <data name="DataBackup_TooLarge" xml:space="preserve">
+    <value>The file is too large to be a StudyFlow backup.</value>
+  </data>
+  <data name="DBManager_FeaturedInvalid" xml:space="preserve">
+    <value>Choose up to three different, known achievements.</value>
+  </data>
+  <data name="DBManager_FeaturedLocked" xml:space="preserve">
+    <value>You can only feature unlocked achievements.</value>
+  </data>
+  <data name="Dialog_Understood" xml:space="preserve">
+    <value>Got it</value>
+  </data>
+  <data name="EmailConfirmation_CodeSent" xml:space="preserve">
+    <value>We've sent you a 6-digit code. It expires in 15 minutes.</value>
+  </data>
+  <data name="FriendProfile_EarnedOn" xml:space="preserve">
+    <value>Earned on {0}</value>
+  </data>
+  <data name="FriendProfile_Empty" xml:space="preserve">
+    <value>They haven't shared any achievements yet.</value>
+  </data>
+  <data name="FriendProfile_Intro" xml:space="preserve">
+    <value>You only see the achievements they've chosen to share. Their study history, topics and notes never leave their device.</value>
+  </data>
+  <data name="FriendProfile_Loading" xml:space="preserve">
+    <value>Loading the profile</value>
+  </data>
+  <data name="FriendProfile_NoShowcase" xml:space="preserve">
+    <value>They haven't chosen any achievements for their showcase yet.</value>
+  </data>
+  <data name="FriendProfile_NotFoundTitle" xml:space="preserve">
+    <value>Profile not available</value>
+  </data>
+  <data name="FriendProfile_RefreshHint" xml:space="preserve">
+    <value>Checks the profile again</value>
+  </data>
+  <data name="FriendProfile_SharedAchievementsTitle" xml:space="preserve">
+    <value>Shared achievements</value>
+  </data>
+  <data name="FriendProfile_ShowcaseTitle" xml:space="preserve">
+    <value>{0}'s showcase</value>
+  </data>
+  <data name="FriendProfile_Unknown" xml:space="preserve">
+    <value>Your history is still saved on this device. Try again when you're online.</value>
+  </data>
+  <data name="FriendProfile_UnknownAchievementCondition" xml:space="preserve">
+    <value>Update StudyFlow to see this achievement's details.</value>
+  </data>
+  <data name="FriendProfile_UnknownAchievementName" xml:space="preserve">
+    <value>Achievement from another version of StudyFlow</value>
+  </data>
+  <data name="FriendRules_InvitationCodeAmbiguous" xml:space="preserve">
+    <value>That code isn't valid: codes don't include 0, 1, O, I or L. Check that you copied it correctly.</value>
+  </data>
+  <data name="FriendRules_InvitationCodeLength" xml:space="preserve">
+    <value>The code has {0} letters or numbers.</value>
+  </data>
+  <data name="FriendRules_InvitationCodeRequired" xml:space="preserve">
+    <value>Enter the invitation code.</value>
+  </data>
+  <data name="Friends_Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Friends_AcceptDescription" xml:space="preserve">
+    <value>Accept {0}'s request</value>
+  </data>
+  <data name="Friends_AcceptedAnnouncement" xml:space="preserve">
+    <value>You and {0} are now friends.</value>
+  </data>
+  <data name="Friends_AcceptFailedTitle" xml:space="preserve">
+    <value>The request couldn't be accepted</value>
+  </data>
+  <data name="Friends_AccountBlocked" xml:space="preserve">
+    <value>You've blocked this person. Unblock them in Privacy.</value>
+  </data>
+  <data name="Friends_AccountChanged" xml:space="preserve">
+    <value>The account has changed. Your friends have been reloaded.</value>
+  </data>
+  <data name="Friends_AccountNavigationFailed" xml:space="preserve">
+    <value>Your account couldn't be opened. Please try again.</value>
+  </data>
+  <data name="Friends_AccountNotFound" xml:space="preserve">
+    <value>You're no longer connected to that account. The list has been updated.</value>
+  </data>
+  <data name="Friends_ActiveWithoutCode" xml:space="preserve">
+    <value>You have an active code, but for security it's only shown when it's created. If you don't have it handy, create a new one: the old one will stop working.</value>
+  </data>
+  <data name="Friends_AddFriendHelp" xml:space="preserve">
+    <value>Enter the code someone gave you. They'll get your request and can accept or decline it.</value>
+  </data>
+  <data name="Friends_AddFriendTitle" xml:space="preserve">
+    <value>Add a friend</value>
+  </data>
+  <data name="Friends_AlreadyFriends" xml:space="preserve">
+    <value>You're already friends.</value>
+  </data>
+  <data name="Friends_Block" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="Friends_BlockedAnnouncement" xml:space="preserve">
+    <value>You've blocked {0}. You can unblock them in Privacy.</value>
+  </data>
+  <data name="Friends_BlockedByAccount" xml:space="preserve">
+    <value>You can't send a request to this person.</value>
+  </data>
+  <data name="Friends_BlockFailedTitle" xml:space="preserve">
+    <value>Couldn't block this person</value>
+  </data>
+  <data name="Friends_Blocking" xml:space="preserve">
+    <value>Blocking…</value>
+  </data>
+  <data name="Friends_BlockLimitReached" xml:space="preserve">
+    <value>You've reached the limit of blocked accounts.</value>
+  </data>
+  <data name="Friends_BlockMessage" xml:space="preserve">
+    <value>Your friendship and any requests between you and {0} will be deleted, and neither of you will be able to send requests to the other. They won't be notified, but they won't be able to use your code. You can unblock them in Privacy, but the friendship won't be restored.</value>
+  </data>
+  <data name="Friends_BlockTitle" xml:space="preserve">
+    <value>Block this person?</value>
+  </data>
+  <data name="Friends_CancelDescription" xml:space="preserve">
+    <value>Cancel the request sent to {0}</value>
+  </data>
+  <data name="Friends_CanceledAnnouncement" xml:space="preserve">
+    <value>You canceled your request to {0}.</value>
+  </data>
+  <data name="Friends_CancelFailedTitle" xml:space="preserve">
+    <value>The request couldn't be canceled</value>
+  </data>
+  <data name="Friends_CancelRequest" xml:space="preserve">
+    <value>Cancel request</value>
+  </data>
+  <data name="Friends_CheckCode" xml:space="preserve">
+    <value>Check the code and try again.</value>
+  </data>
+  <data name="Friends_CopiedNotice" xml:space="preserve">
+    <value>Code copied.</value>
+  </data>
+  <data name="Friends_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Friends_CopyCodeDescription" xml:space="preserve">
+    <value>Copy the code</value>
+  </data>
+  <data name="Friends_CopyCodeHint" xml:space="preserve">
+    <value>Copies your code to the clipboard</value>
+  </data>
+  <data name="Friends_CopyFailed" xml:space="preserve">
+    <value>The code couldn't be copied. Please try again.</value>
+  </data>
+  <data name="Friends_CreateCode" xml:space="preserve">
+    <value>Create code</value>
+  </data>
+  <data name="Friends_CreateCodeHint" xml:space="preserve">
+    <value>Creates a code so other people can send you requests</value>
+  </data>
+  <data name="Friends_CreatedNotice" xml:space="preserve">
+    <value>Code created. Share it with anyone you want to add.</value>
+  </data>
+  <data name="Friends_CreatingCode" xml:space="preserve">
+    <value>Creating the code…</value>
+  </data>
+  <data name="Friends_EmptyMessage" xml:space="preserve">
+    <value>Share your code or enter someone else's. Requests and friends will show up here.</value>
+  </data>
+  <data name="Friends_EmptyTitle" xml:space="preserve">
+    <value>No friends yet</value>
+  </data>
+  <data name="Friends_EntryFriendsSince" xml:space="preserve">
+    <value>Friends since {0}</value>
+  </data>
+  <data name="Friends_EntryReceived" xml:space="preserve">
+    <value>Received on {0}</value>
+  </data>
+  <data name="Friends_EntrySent" xml:space="preserve">
+    <value>Sent on {0}</value>
+  </data>
+  <data name="Friends_FriendCodeDescription" xml:space="preserve">
+    <value>Someone else's invitation code</value>
+  </data>
+  <data name="Friends_FriendCount_One" xml:space="preserve">
+    <value>1 friend</value>
+  </data>
+  <data name="Friends_FriendCount_Other" xml:space="preserve">
+    <value>{0} friends</value>
+  </data>
+  <data name="Friends_FriendLimitReached" xml:space="preserve">
+    <value>One of the two accounts has reached the friend limit.</value>
+  </data>
+  <data name="Friends_GoToAccount" xml:space="preserve">
+    <value>Go to Account</value>
+  </data>
+  <data name="Friends_GoToAccountHint" xml:space="preserve">
+    <value>Opens the screen to sign in or create an account</value>
+  </data>
+  <data name="Friends_GroupIncoming" xml:space="preserve">
+    <value>Received requests</value>
+  </data>
+  <data name="Friends_GroupOutgoing" xml:space="preserve">
+    <value>Sent requests</value>
+  </data>
+  <data name="Friends_IncomingSummary_One" xml:space="preserve">
+    <value>1 request · accept or decline</value>
+  </data>
+  <data name="Friends_IncomingSummary_Other" xml:space="preserve">
+    <value>{0} requests · accept or decline</value>
+  </data>
+  <data name="Friends_Intro" xml:space="preserve">
+    <value>Add friends with an invitation code. They only see your display name; your history stays on this device.</value>
+  </data>
+  <data name="Friends_InvitationCodeDescription" xml:space="preserve">
+    <value>Your code: {0}</value>
+  </data>
+  <data name="Friends_InvitationCodeTitle" xml:space="preserve">
+    <value>Your invitation code</value>
+  </data>
+  <data name="Friends_InvitationExpires" xml:space="preserve">
+    <value>Expires {0}</value>
+  </data>
+  <data name="Friends_InvitationExpiryFormat" xml:space="preserve">
+    <value>dddd, MMMM d 'at' h:mm tt</value>
+  </data>
+  <data name="Friends_InvitationInvalid" xml:space="preserve">
+    <value>That code doesn't exist or has expired.</value>
+  </data>
+  <data name="Friends_InvitationUnknown" xml:space="preserve">
+    <value>Your code couldn't be checked. Tap “Refresh” to try again.</value>
+  </data>
+  <data name="Friends_Loading" xml:space="preserve">
+    <value>Loading your friends</value>
+  </data>
+  <data name="Friends_MoreDescription" xml:space="preserve">
+    <value>More actions for {0}</value>
+  </data>
+  <data name="Friends_MoreHint" xml:space="preserve">
+    <value>Opens more options, such as block or report</value>
+  </data>
+  <data name="Friends_NoFriendsYetNote" xml:space="preserve">
+    <value>You don't have any friends yet. Once a request is accepted, they'll show up here.</value>
+  </data>
+  <data name="Friends_NoInvitation" xml:space="preserve">
+    <value>You don't have an active code. Create one and share it: it expires after a few days and you can revoke it anytime.</value>
+  </data>
+  <data name="Friends_NoNetwork" xml:space="preserve">
+    <value>No internet connection. Friends needs a connection; the rest of StudyFlow works without one.</value>
+  </data>
+  <data name="Friends_NotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="Friends_NotSignedIn" xml:space="preserve">
+    <value>You need an account to add friends. Sign in or create one in “Account”; the rest of StudyFlow works the same without it.</value>
+  </data>
+  <data name="Friends_OfferBlockMessage" xml:space="preserve">
+    <value>Thanks, we'll review the report. Do you also want to block {0}? {1}</value>
+  </data>
+  <data name="Friends_OutgoingSummary_One" xml:space="preserve">
+    <value>1 request · waiting for a reply</value>
+  </data>
+  <data name="Friends_OutgoingSummary_Other" xml:space="preserve">
+    <value>{0} requests · waiting for a reply</value>
+  </data>
+  <data name="Friends_OwnInvitation" xml:space="preserve">
+    <value>That's your own code. Share it with someone else so they can send you a request.</value>
+  </data>
+  <data name="Friends_ProfileDescription" xml:space="preserve">
+    <value>{0}. {1}. View their profile</value>
+  </data>
+  <data name="Friends_ProfileHint" xml:space="preserve">
+    <value>Opens their showcase and the achievements they've shared</value>
+  </data>
+  <data name="Friends_ProfileNavigationFailed" xml:space="preserve">
+    <value>The profile couldn't be opened. Please try again.</value>
+  </data>
+  <data name="Friends_ReasonHarassment" xml:space="preserve">
+    <value>Harassment or insults</value>
+  </data>
+  <data name="Friends_ReasonImpersonation" xml:space="preserve">
+    <value>Pretending to be someone else</value>
+  </data>
+  <data name="Friends_ReasonInappropriateName" xml:space="preserve">
+    <value>Inappropriate display name</value>
+  </data>
+  <data name="Friends_ReasonOther" xml:space="preserve">
+    <value>Other reason</value>
+  </data>
+  <data name="Friends_ReasonSpam" xml:space="preserve">
+    <value>Spam or advertising</value>
+  </data>
+  <data name="Friends_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Friends_RefreshHint" xml:space="preserve">
+    <value>Checks your friends, requests and code again</value>
+  </data>
+  <data name="Friends_RegenerateAccept" xml:space="preserve">
+    <value>Create new code</value>
+  </data>
+  <data name="Friends_RegeneratedNotice" xml:space="preserve">
+    <value>New code created. The old one no longer works.</value>
+  </data>
+  <data name="Friends_RegenerateHint" xml:space="preserve">
+    <value>Replaces your code; the current one will stop working</value>
+  </data>
+  <data name="Friends_RegenerateMessage" xml:space="preserve">
+    <value>Your current code will stop working: anyone who has it won't be able to use it to send you requests.</value>
+  </data>
+  <data name="Friends_RegenerateTitle" xml:space="preserve">
+    <value>Create a new code?</value>
+  </data>
+  <data name="Friends_Reject" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="Friends_RejectDescription" xml:space="preserve">
+    <value>Decline {0}'s request</value>
+  </data>
+  <data name="Friends_RejectedAnnouncement" xml:space="preserve">
+    <value>You declined {0}'s request.</value>
+  </data>
+  <data name="Friends_RejectFailedTitle" xml:space="preserve">
+    <value>The request couldn't be declined</value>
+  </data>
+  <data name="Friends_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Friends_RemovedAnnouncement" xml:space="preserve">
+    <value>{0} is no longer one of your friends.</value>
+  </data>
+  <data name="Friends_RemoveFailedTitle" xml:space="preserve">
+    <value>The friend couldn't be removed</value>
+  </data>
+  <data name="Friends_RemoveMessage" xml:space="preserve">
+    <value>You and {0} will no longer be friends. To be friends again, one of you will need to send another request with a code.</value>
+  </data>
+  <data name="Friends_RemoveTitle" xml:space="preserve">
+    <value>Remove from your friends?</value>
+  </data>
+  <data name="Friends_Report" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="Friends_ReportCommentOptional" xml:space="preserve">
+    <value>Add details if you'd like (optional, up to {0} characters). {1}</value>
+  </data>
+  <data name="Friends_ReportCommentRequired" xml:space="preserve">
+    <value>Briefly describe what happened (required, up to {0} characters). {1}</value>
+  </data>
+  <data name="Friends_ReportCommentTitle" xml:space="preserve">
+    <value>Report details</value>
+  </data>
+  <data name="Friends_ReportFailedTitle" xml:space="preserve">
+    <value>The report couldn't be sent</value>
+  </data>
+  <data name="Friends_Reporting" xml:space="preserve">
+    <value>Sending the report…</value>
+  </data>
+  <data name="Friends_ReportLimitReached" xml:space="preserve">
+    <value>You've sent too many reports. Please try again later.</value>
+  </data>
+  <data name="Friends_ReportPrivacyNote" xml:space="preserve">
+    <value>The other person won't know you reported them.</value>
+  </data>
+  <data name="Friends_ReportReasonTitle" xml:space="preserve">
+    <value>Why are you reporting {0}?</value>
+  </data>
+  <data name="Friends_ReportSendAccept" xml:space="preserve">
+    <value>Send report</value>
+  </data>
+  <data name="Friends_ReportSentTitle" xml:space="preserve">
+    <value>Report sent</value>
+  </data>
+  <data name="Friends_RequestAlreadyPending" xml:space="preserve">
+    <value>There's already a pending request between you. Check your requests.</value>
+  </data>
+  <data name="Friends_RequestGoneTitle" xml:space="preserve">
+    <value>Request not available</value>
+  </data>
+  <data name="Friends_RequestLimitReached" xml:space="preserve">
+    <value>The pending request limit has been reached. Cancel one of your sent requests or wait for a reply.</value>
+  </data>
+  <data name="Friends_RequestNotFound" xml:space="preserve">
+    <value>That request no longer exists: the other person may have accepted, declined or canceled it. The list has been updated.</value>
+  </data>
+  <data name="Friends_RequestsClosed" xml:space="preserve">
+    <value>This person isn't accepting requests right now.</value>
+  </data>
+  <data name="Friends_RequestSentNotice" xml:space="preserve">
+    <value>Request sent to {0}. It'll appear in “Sent requests” until they reply.</value>
+  </data>
+  <data name="Friends_Revoke" xml:space="preserve">
+    <value>Revoke</value>
+  </data>
+  <data name="Friends_RevokeCodeDescription" xml:space="preserve">
+    <value>Revoke the code</value>
+  </data>
+  <data name="Friends_RevokedNotice" xml:space="preserve">
+    <value>Code revoked. No one will be able to use it to send you requests.</value>
+  </data>
+  <data name="Friends_RevokeHint" xml:space="preserve">
+    <value>No one will be able to use your code to send you requests</value>
+  </data>
+  <data name="Friends_RevokeMessage" xml:space="preserve">
+    <value>No one will be able to use your current code to send you requests. You can create another one anytime.</value>
+  </data>
+  <data name="Friends_RevokeTitle" xml:space="preserve">
+    <value>Revoke your code?</value>
+  </data>
+  <data name="Friends_RevokingCode" xml:space="preserve">
+    <value>Revoking the code…</value>
+  </data>
+  <data name="Friends_Sending" xml:space="preserve">
+    <value>Sending the request…</value>
+  </data>
+  <data name="Friends_SendRequest" xml:space="preserve">
+    <value>Send request</value>
+  </data>
+  <data name="Friends_SendRequestHint" xml:space="preserve">
+    <value>Sends a friend request with this code</value>
+  </data>
+  <data name="Friends_ServerNotConfigured" xml:space="preserve">
+    <value>Friends isn't available in this version yet.</value>
+  </data>
+  <data name="Friends_SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again in “Account” to see your friends.</value>
+  </data>
+  <data name="Friends_Share" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="Friends_ShareCodeDescription" xml:space="preserve">
+    <value>Share the code</value>
+  </data>
+  <data name="Friends_ShareCodeHint" xml:space="preserve">
+    <value>Sends your code with another app</value>
+  </data>
+  <data name="Friends_ShareFailed" xml:space="preserve">
+    <value>The share menu couldn't be opened. Try copying the code instead.</value>
+  </data>
+  <data name="Friends_ShareText" xml:space="preserve">
+    <value>Add me as a friend on StudyFlow with my code {0}.</value>
+  </data>
+  <data name="Friends_ShareTextValidUntil" xml:space="preserve">
+    <value>{0} Valid until {1}.</value>
+  </data>
+  <data name="Friends_ShareTitle" xml:space="preserve">
+    <value>My StudyFlow code</value>
+  </data>
+  <data name="Friends_ShareValidUntilFormat" xml:space="preserve">
+    <value>MMMM d 'at' h:mm tt</value>
+  </data>
+  <data name="Friends_SignedOut" xml:space="preserve">
+    <value>You've been signed out of your account. Sign in again in “Account” to see your friends.</value>
+  </data>
+  <data name="Friends_SignInRequiredTitle" xml:space="preserve">
+    <value>You need an account</value>
+  </data>
+  <data name="Friends_Title" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="Friends_UnnamedDisplayName" xml:space="preserve">
+    <value>No display name</value>
+  </data>
+  <data name="Friends_Updating" xml:space="preserve">
+    <value>Updating…</value>
+  </data>
+  <data name="LocalProfile_AliasTooLong" xml:space="preserve">
+    <value>The alias can be up to 30 characters long.</value>
+  </data>
+  <data name="Main_ActiveSessionTimeDescription" xml:space="preserve">
+    <value>Current session time</value>
+  </data>
+  <data name="Main_CloseCelebrationDescription" xml:space="preserve">
+    <value>Close the achievements notice</value>
+  </data>
+  <data name="Main_CreateFirstGoal" xml:space="preserve">
+    <value>Create my first goal</value>
+  </data>
+  <data name="Main_CreateFirstGoalHint" xml:space="preserve">
+    <value>Opens Plan with the new goal form</value>
+  </data>
+  <data name="Profile_DataDescription" xml:space="preserve">
+    <value>Your data: export, backup, and restore</value>
+  </data>
+  <data name="Profile_DataHint" xml:space="preserve">
+    <value>Opens the Your data screen</value>
+  </data>
+  <data name="Main_EmptyMessage" xml:space="preserve">
+    <value>Create your first goal and StudyFlow will suggest what to study each day.</value>
+  </data>
+  <data name="Main_EmptyTitle" xml:space="preserve">
+    <value>Start your study plan</value>
+  </data>
+  <data name="Main_GreetingAfternoon" xml:space="preserve">
+    <value>Good afternoon</value>
+  </data>
+  <data name="Main_GreetingEvening" xml:space="preserve">
+    <value>Good evening</value>
+  </data>
+  <data name="Main_GreetingMorning" xml:space="preserve">
+    <value>Good morning</value>
+  </data>
+  <data name="Main_LoadError" xml:space="preserve">
+    <value>Couldn't load your summary. Reopen the tab to try again.</value>
+  </data>
+  <data name="Main_NextGoal" xml:space="preserve">
+    <value>Next goal</value>
+  </data>
+  <data name="Main_PageDescription" xml:space="preserve">
+    <value>StudyFlow home</value>
+  </data>
+  <data name="Profile_RemindersActiveOne" xml:space="preserve">
+    <value>1 active</value>
+  </data>
+  <data name="Profile_RemindersActiveOther" xml:space="preserve">
+    <value>{0} active</value>
+  </data>
+  <data name="Profile_RemindersCountDescription" xml:space="preserve">
+    <value>Reminders: {0}</value>
+  </data>
+  <data name="Profile_RemindersHint" xml:space="preserve">
+    <value>Opens the reminders screen</value>
+  </data>
+  <data name="Profile_RemindersNextDescription" xml:space="preserve">
+    <value>Reminders: {0}. Next: {1}</value>
+  </data>
+  <data name="Profile_RemindersNextSummary" xml:space="preserve">
+    <value>{0} · next: {1}</value>
+  </data>
+  <data name="Profile_RemindersNone" xml:space="preserve">
+    <value>No reminders</value>
+  </data>
+  <data name="Profile_RemindersNoneDescription" xml:space="preserve">
+    <value>Reminders: none</value>
+  </data>
+  <data name="Profile_RemindersOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Profile_RemindersOffDescription" xml:space="preserve">
+    <value>Reminders: off</value>
+  </data>
+  <data name="Profile_RemindersTapToSee" xml:space="preserve">
+    <value>Tap to see your reminders</value>
+  </data>
+  <data name="Main_SeeMyAchievements" xml:space="preserve">
+    <value>See my achievements</value>
+  </data>
+  <data name="Main_SessionPaused" xml:space="preserve">
+    <value>Session paused</value>
+  </data>
+  <data name="Main_SessionRunning" xml:space="preserve">
+    <value>Session in progress</value>
+  </data>
+  <data name="Main_Study" xml:space="preserve">
+    <value>Study</value>
+  </data>
+  <data name="Main_StudyHint" xml:space="preserve">
+    <value>Opens the study session for this goal</value>
+  </data>
+  <data name="Main_ViewSession" xml:space="preserve">
+    <value>View session</value>
+  </data>
+  <data name="Main_ViewSessionHint" xml:space="preserve">
+    <value>Opens the current study session</value>
+  </data>
+  <data name="PasswordReset_BackToAccountFailed" xml:space="preserve">
+    <value>Password changed, but we couldn't go back to Account. Go back and sign in with your new password.</value>
+  </data>
+  <data name="PasswordReset_ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="PasswordReset_ChangePasswordHint" xml:space="preserve">
+    <value>Changes the password; then you'll sign in with the new one in Account</value>
+  </data>
+  <data name="PasswordReset_ChangingDescription" xml:space="preserve">
+    <value>Changing the password…</value>
+  </data>
+  <data name="PasswordReset_CodeDescription" xml:space="preserve">
+    <value>6-digit code</value>
+  </data>
+  <data name="PasswordReset_CodeResent" xml:space="preserve">
+    <value>We've sent you another code. Use the most recent one you receive.</value>
+  </data>
+  <data name="PasswordReset_CodeSent" xml:space="preserve">
+    <value>If there's an account with that email, we've sent you a 6-digit code. It expires in 15 minutes.</value>
+  </data>
+  <data name="PasswordReset_DeliveryHelp" xml:space="preserve">
+    <value>If the email doesn't arrive or the code doesn't work, too many may have been requested. Wait a while and try again.</value>
+  </data>
+  <data name="PasswordReset_EmailQuestion" xml:space="preserve">
+    <value>Which email is your account linked to?</value>
+  </data>
+  <data name="PasswordReset_EnterCodeTitle" xml:space="preserve">
+    <value>Enter the code</value>
+  </data>
+  <data name="PasswordReset_Intro" xml:space="preserve">
+    <value>We'll email you a code so you can choose a new password. Your history, goals and notes stay on this device.</value>
+  </data>
+  <data name="PasswordReset_InvalidCode" xml:space="preserve">
+    <value>The code is incorrect or has expired. Request a new one.</value>
+  </data>
+  <data name="PasswordReset_NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="PasswordReset_Resend" xml:space="preserve">
+    <value>Resend code</value>
+  </data>
+  <data name="PasswordReset_ResendCountdown" xml:space="preserve">
+    <value>Resend code ({0}s)</value>
+  </data>
+  <data name="PasswordReset_ResendHint" xml:space="preserve">
+    <value>We'll send another code to the same email</value>
+  </data>
+  <data name="PasswordReset_SendCodeHint" xml:space="preserve">
+    <value>We'll send a 6-digit code to this email</value>
+  </data>
+  <data name="PasswordReset_Title" xml:space="preserve">
+    <value>Reset your password</value>
+  </data>
+  <data name="PasswordReset_UseAnotherEmail" xml:space="preserve">
+    <value>Use a different email</value>
+  </data>
+  <data name="PasswordReset_UseAnotherEmailHint" xml:space="preserve">
+    <value>Enter the email again</value>
+  </data>
+  <data name="PomodoroAlert_ChannelName" xml:space="preserve">
+    <value>Pomodoro blocks</value>
+  </data>
+  <data name="PomodoroAlert_DefaultMessage" xml:space="preserve">
+    <value>Block change.</value>
+  </data>
+  <data name="Privacy_AcceptRequests" xml:space="preserve">
+    <value>Accept new requests</value>
+  </data>
+  <data name="Privacy_AcceptRequestsHint" xml:space="preserve">
+    <value>If you turn it off, no one will be able to use your code to send you requests</value>
+  </data>
+  <data name="Privacy_AcceptRequestsOffDetail" xml:space="preserve">
+    <value>No one can use your code to send you requests. The code isn't deleted.</value>
+  </data>
+  <data name="Privacy_AcceptRequestsOnDetail" xml:space="preserve">
+    <value>Anyone with your invite code can send you a request.</value>
+  </data>
+  <data name="Privacy_AutoShareAchievements" xml:space="preserve">
+    <value>Automatically share new achievements</value>
+  </data>
+  <data name="Privacy_AutoShareAchievementsDetail" xml:space="preserve">
+    <value>Your friends will see each achievement as soon as you unlock it.</value>
+  </data>
+  <data name="Privacy_AutoShareAchievementsHint" xml:space="preserve">
+    <value>Earlier achievements are only posted if you share them yourself</value>
+  </data>
+  <data name="Privacy_AutoShareAchievementsOff" xml:space="preserve">
+    <value>New achievements will no longer be shared automatically.</value>
+  </data>
+  <data name="Privacy_AutoShareAchievementsOn" xml:space="preserve">
+    <value>Achievements you earn from now on will be shared with your friends. Earlier ones are only posted if you share them yourself.</value>
+  </data>
+  <data name="Privacy_AutoShareWeeklyGoals" xml:space="preserve">
+    <value>Automatically share completed weekly goals</value>
+  </data>
+  <data name="Privacy_AutoShareWeeklyGoalsDetail" xml:space="preserve">
+    <value>Only the minutes of your overall weekly goal; never topics, goals or notes.</value>
+  </data>
+  <data name="Privacy_AutoShareWeeklyGoalsHint" xml:space="preserve">
+    <value>Only the minutes of your overall goal are shared, never topics or notes</value>
+  </data>
+  <data name="Privacy_AutoShareWeeklyGoalsOff" xml:space="preserve">
+    <value>Completed weekly goals will no longer be shared automatically.</value>
+  </data>
+  <data name="Privacy_AutoShareWeeklyGoalsOn" xml:space="preserve">
+    <value>From now on, when you meet your weekly goal, your friends will see the goal's minutes. Topics and notes are never shared.</value>
+  </data>
+  <data name="Privacy_BlockedEmpty" xml:space="preserve">
+    <value>You haven't blocked anyone.</value>
+  </data>
+  <data name="Privacy_BlockedIntro" xml:space="preserve">
+    <value>They can't send you requests, and you can't send them any. They aren't notified, but they won't be able to use your code.</value>
+  </data>
+  <data name="Privacy_BlockedOn" xml:space="preserve">
+    <value>Blocked on {0}</value>
+  </data>
+  <data name="Privacy_BlockedTitle" xml:space="preserve">
+    <value>Blocked accounts</value>
+  </data>
+  <data name="Privacy_BlockedUnknown" xml:space="preserve">
+    <value>The list couldn't be loaded. Tap “Refresh” to try again.</value>
+  </data>
+  <data name="Privacy_ConfirmIrreversibleDescription" xml:space="preserve">
+    <value>I understand that deleting the account can't be undone</value>
+  </data>
+  <data name="Privacy_ConfirmIrreversibleLabel" xml:space="preserve">
+    <value>I understand that deleting the account can't be undone.</value>
+  </data>
+  <data name="Privacy_ConfirmIrreversibleRequired" xml:space="preserve">
+    <value>Check the box to confirm you understand this can't be undone.</value>
+  </data>
+  <data name="Privacy_DeleteAccount" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="Privacy_DeleteConfirmMessage" xml:space="preserve">
+    <value>Your account, email, display name, friends, requests and blocks will be deleted right now. This can't be undone. Your history, goals and notes stay on this device.</value>
+  </data>
+  <data name="Privacy_DeleteConfirmTitle" xml:space="preserve">
+    <value>Delete your account permanently?</value>
+  </data>
+  <data name="Privacy_DeletedMessage" xml:space="preserve">
+    <value>Your account has been deleted. Your history, goals and notes are still on this device, and you can keep using StudyFlow without an account.</value>
+  </data>
+  <data name="Privacy_DeletedTitle" xml:space="preserve">
+    <value>Account deleted</value>
+  </data>
+  <data name="Privacy_DeleteHint" xml:space="preserve">
+    <value>Deletes your account permanently after asking you to confirm; your history stays on this device</value>
+  </data>
+  <data name="Privacy_DeleteIntro" xml:space="preserve">
+    <value>Your account, email, display name, friends, requests and blocks are deleted right away. Reports are kept, unlinked from your account (they may include the display name you had at the time). This can't be undone.</value>
+  </data>
+  <data name="Privacy_DeleteLocalNote" xml:space="preserve">
+    <value>Your history, goals and notes stay on this device, and you can keep using StudyFlow without an account.</value>
+  </data>
+  <data name="Privacy_DeleteNoNetwork" xml:space="preserve">
+    <value>No internet connection. You need a connection to delete your account.</value>
+  </data>
+  <data name="Privacy_DeletePasswordDescription" xml:space="preserve">
+    <value>Your account password, to delete it</value>
+  </data>
+  <data name="Privacy_DeletingDescription" xml:space="preserve">
+    <value>Deleting the account…</value>
+  </data>
+  <data name="Privacy_FriendRequestsTitle" xml:space="preserve">
+    <value>Friend requests</value>
+  </data>
+  <data name="Privacy_GoToAccount" xml:space="preserve">
+    <value>Go to Account</value>
+  </data>
+  <data name="Privacy_GoToAccountHint" xml:space="preserve">
+    <value>Goes back to the screen to sign in or create an account</value>
+  </data>
+  <data name="Privacy_Intro" xml:space="preserve">
+    <value>Decide who can send you requests and what's shared automatically, manage blocked accounts, and delete your account if you need to.</value>
+  </data>
+  <data name="Privacy_InvalidPassword" xml:space="preserve">
+    <value>The password is incorrect.</value>
+  </data>
+  <data name="Privacy_LoadingDescription" xml:space="preserve">
+    <value>Loading your privacy settings</value>
+  </data>
+  <data name="Privacy_NavigationFailed" xml:space="preserve">
+    <value>Couldn't open your account. Please try again.</value>
+  </data>
+  <data name="Privacy_NeedAccountTitle" xml:space="preserve">
+    <value>You need an account</value>
+  </data>
+  <data name="Privacy_NoNetwork" xml:space="preserve">
+    <value>No internet connection. Privacy needs a connection; the rest of StudyFlow works without one.</value>
+  </data>
+  <data name="Privacy_NotSignedIn" xml:space="preserve">
+    <value>Privacy needs an account. Sign in or create one in “Account”; the rest of StudyFlow works just the same without it.</value>
+  </data>
+  <data name="Privacy_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Privacy_RefreshHint" xml:space="preserve">
+    <value>Checks your privacy settings and blocked accounts again</value>
+  </data>
+  <data name="Privacy_RequestsClosed" xml:space="preserve">
+    <value>You're no longer accepting new requests. Your code is kept, but no one can use it until you turn this back on.</value>
+  </data>
+  <data name="Privacy_RequestsOpen" xml:space="preserve">
+    <value>You're accepting new requests: anyone with your code can send you one.</value>
+  </data>
+  <data name="Privacy_SavingDescription" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Privacy_ServerDataBlocks" xml:space="preserve">
+    <value>• The accounts you block and the reports you send or that other people make about you.</value>
+  </data>
+  <data name="Privacy_ServerDataEmail" xml:space="preserve">
+    <value>• Your email and display name.</value>
+  </data>
+  <data name="Privacy_ServerDataFriends" xml:space="preserve">
+    <value>• Your friends and pending requests.</value>
+  </data>
+  <data name="Privacy_ServerDataIntro" xml:space="preserve">
+    <value>Only what's needed for your account and friends:</value>
+  </data>
+  <data name="Privacy_ServerDataLocal" xml:space="preserve">
+    <value>Your study history, goals and notes are never uploaded: they stay on this device.</value>
+  </data>
+  <data name="Privacy_ServerDataShared" xml:space="preserve">
+    <value>• The achievements and weekly goals you share, your showcase and reactions.</value>
+  </data>
+  <data name="Privacy_ServerDataTitle" xml:space="preserve">
+    <value>What data the server stores</value>
+  </data>
+  <data name="Privacy_ServerNotConfigured" xml:space="preserve">
+    <value>Accounts aren't available in this version yet.</value>
+  </data>
+  <data name="Privacy_SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again in “Account” to see your privacy settings.</value>
+  </data>
+  <data name="Privacy_SettingsUnknown" xml:space="preserve">
+    <value>These settings couldn't be loaded. Tap “Refresh” to try again.</value>
+  </data>
+  <data name="Privacy_SettingUnknown" xml:space="preserve">
+    <value>This setting couldn't be loaded. Tap “Refresh” to try again.</value>
+  </data>
+  <data name="Privacy_ShareIntro" xml:space="preserve">
+    <value>Nothing is posted by default: you can share each achievement yourself from My profile. Turning these options on doesn't post anything from before, only what you earn from now on.</value>
+  </data>
+  <data name="Privacy_ShareTitle" xml:space="preserve">
+    <value>Share with your friends</value>
+  </data>
+  <data name="Privacy_SignedOut" xml:space="preserve">
+    <value>You've been signed out of your account. Sign in again in “Account” to see your privacy settings.</value>
+  </data>
+  <data name="Privacy_StaleData" xml:space="preserve">
+    <value>Showing the last known data; it may be out of date.</value>
+  </data>
+  <data name="Privacy_Title" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="Privacy_Unblock" xml:space="preserve">
+    <value>Unblock</value>
+  </data>
+  <data name="Privacy_UnblockDescription" xml:space="preserve">
+    <value>Unblock {0}</value>
+  </data>
+  <data name="Privacy_UnblockedAnnouncement" xml:space="preserve">
+    <value>You've unblocked {0}.</value>
+  </data>
+  <data name="Privacy_UnblockFailedTitle" xml:space="preserve">
+    <value>Couldn't unblock</value>
+  </data>
+  <data name="Privacy_UnblockHint" xml:space="preserve">
+    <value>They'll be able to send you requests again; the friendship isn't restored</value>
+  </data>
+  <data name="Privacy_UnblockingDescription" xml:space="preserve">
+    <value>Unblocking…</value>
+  </data>
+  <data name="Privacy_UnblockMessage" xml:space="preserve">
+    <value>{0} will be able to send you requests again if they have your code, and you'll be able to send them requests too. Unblocking doesn't restore the friendship or earlier requests.</value>
+  </data>
+  <data name="Privacy_UnblockTitle" xml:space="preserve">
+    <value>Unblock this person?</value>
+  </data>
+  <data name="Profile_Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Profile_AccountDescription" xml:space="preserve">
+    <value>Account: {0}</value>
+  </data>
+  <data name="Profile_AccountDescriptionNoAccount" xml:space="preserve">
+    <value>Account: no account, it's optional</value>
+  </data>
+  <data name="Profile_AccountHint" xml:space="preserve">
+    <value>Opens your account screen</value>
+  </data>
+  <data name="Profile_AccountUnknownSummary" xml:space="preserve">
+    <value>The account couldn't be checked</value>
+  </data>
+  <data name="Profile_AchievementsTitle" xml:space="preserve">
+    <value>Your achievements</value>
+  </data>
+  <data name="Profile_AliasHelp" xml:space="preserve">
+    <value>Optional, up to 30 characters. It's only saved on this device.</value>
+  </data>
+  <data name="Profile_AliasPromptTitle" xml:space="preserve">
+    <value>Your local alias</value>
+  </data>
+  <data name="Profile_CelebrationMore" xml:space="preserve">
+    <value>{0} and {1} more. Check them out in your profile.</value>
+  </data>
+  <data name="Profile_CelebrationPair" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="Profile_CelebrationSeeProfile" xml:space="preserve">
+    <value>Check them out in your profile.</value>
+  </data>
+  <data name="Profile_CelebrationTitle_One" xml:space="preserve">
+    <value>You unlocked an achievement!</value>
+  </data>
+  <data name="Profile_CelebrationTitle_Other" xml:space="preserve">
+    <value>You unlocked {0} achievements!</value>
+  </data>
+  <data name="Profile_DataChangedBlock" xml:space="preserve">
+    <value>The data has changed and the profile has been updated. Check your alias and save it again.</value>
+  </data>
+  <data name="Profile_EditAlias" xml:space="preserve">
+    <value>Edit alias</value>
+  </data>
+  <data name="Profile_Empty" xml:space="preserve">
+    <value>You haven't unlocked any achievements yet. Every study session counts.</value>
+  </data>
+  <data name="Profile_Feature" xml:space="preserve">
+    <value>Feature</value>
+  </data>
+  <data name="Profile_FeatureDescription" xml:space="preserve">
+    <value>Feature {0} in your showcase</value>
+  </data>
+  <data name="Profile_FeaturedLimit" xml:space="preserve">
+    <value>You can feature up to three achievements. Remove one before adding another.</value>
+  </data>
+  <data name="Profile_Loading" xml:space="preserve">
+    <value>Loading your profile</value>
+  </data>
+  <data name="Profile_LocalNote" xml:space="preserve">
+    <value>Your profile is local: it isn't an account and isn't shared.</value>
+  </data>
+  <data name="Profile_Locked" xml:space="preserve">
+    <value>Not yet earned</value>
+  </data>
+  <data name="Profile_MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Profile_MoveDownDescription" xml:space="preserve">
+    <value>Move {0} down one position</value>
+  </data>
+  <data name="Profile_MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Profile_MoveUpDescription" xml:space="preserve">
+    <value>Move {0} up one position</value>
+  </data>
+  <data name="Profile_NoAccountSummary" xml:space="preserve">
+    <value>No account · optional</value>
+  </data>
+  <data name="Profile_NoFeatured" xml:space="preserve">
+    <value>Choose up to three achievements for your showcase</value>
+  </data>
+  <data name="Profile_ProgressOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Profile_RecognizedHistorical" xml:space="preserve">
+    <value>Recognized when achievements were added</value>
+  </data>
+  <data name="Profile_RecognizedOn" xml:space="preserve">
+    <value>Recognized on {0}</value>
+  </data>
+  <data name="Profile_RemoveFeatured" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Profile_RemoveFeaturedDescription" xml:space="preserve">
+    <value>Remove {0} from your showcase</value>
+  </data>
+  <data name="Profile_Retract" xml:space="preserve">
+    <value>Unshare</value>
+  </data>
+  <data name="Profile_RetractDescription" xml:space="preserve">
+    <value>Remove {0} from your friends' activity</value>
+  </data>
+  <data name="Profile_RetractFailedTitle" xml:space="preserve">
+    <value>The achievement couldn't be unshared</value>
+  </data>
+  <data name="Profile_RetractHint" xml:space="preserve">
+    <value>Asks for confirmation before unsharing it</value>
+  </data>
+  <data name="Profile_RetractMessage" xml:space="preserve">
+    <value>“{0}” will no longer appear in your friends' activity or on your profile, and its reactions will be deleted. You can share it again anytime.</value>
+  </data>
+  <data name="Profile_RetractTitle" xml:space="preserve">
+    <value>Unshare this achievement?</value>
+  </data>
+  <data name="Profile_ShareDescription" xml:space="preserve">
+    <value>Share {0} with your friends</value>
+  </data>
+  <data name="Profile_ShareFailedTitle" xml:space="preserve">
+    <value>The achievement couldn't be shared</value>
+  </data>
+  <data name="Profile_ShareHint" xml:space="preserve">
+    <value>Your friends will see it in their activity and on your profile</value>
+  </data>
+  <data name="Profile_SharingUnknownNotice" xml:space="preserve">
+    <value>We couldn't check which achievements you've shared. Showing the ones waiting to be sent from this device.</value>
+  </data>
+  <data name="Profile_ShowcaseTitle" xml:space="preserve">
+    <value>Your showcase</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Profile_Unlocked" xml:space="preserve">
+    <value>Unlocked</value>
+  </data>
+  <data name="Profile_UpdateFailed" xml:space="preserve">
+    <value>The profile couldn't be updated. Please try again.</value>
+  </data>
+  <data name="Profile_UpdatingBlock" xml:space="preserve">
+    <value>The profile is being updated. Please try again.</value>
+  </data>
+  <data name="Profile_WeeklyGoalProgress" xml:space="preserve">
+    <value>{0} of the weekly goal</value>
+  </data>
+  <data name="Progress_ChartDayMinutes" xml:space="preserve">
+    <value>{0} {1} min</value>
+  </data>
+  <data name="Progress_ChartDayNoData" xml:space="preserve">
+    <value>{0} no data</value>
+  </data>
+  <data name="Progress_ChartDescription" xml:space="preserve">
+    <value>Minutes per day, {0}: {1}</value>
+  </data>
+  <data name="Progress_ChartDescriptionWithGoal" xml:space="preserve">
+    <value>{0}. {1}</value>
+  </data>
+  <data name="Progress_ComparisonLess" xml:space="preserve">
+    <value>{0} less than the previous week{1} (−{2}%)</value>
+  </data>
+  <data name="Progress_ComparisonMore" xml:space="preserve">
+    <value>{0} more than the previous week{1} (+{2}%)</value>
+  </data>
+  <data name="Progress_ComparisonNoPrevious" xml:space="preserve">
+    <value>No study the previous week{0}</value>
+  </data>
+  <data name="Progress_ComparisonSame" xml:space="preserve">
+    <value>Same as the previous week{0}</value>
+  </data>
+  <data name="Progress_DayInitials" xml:space="preserve">
+    <value>M,T,W,T,F,S,S</value>
+  </data>
+  <data name="Progress_EmptySummary" xml:space="preserve">
+    <value>Log a session to start seeing your progress.</value>
+  </data>
+  <data name="Progress_GoToPlan" xml:space="preserve">
+    <value>Go to Plan</value>
+  </data>
+  <data name="Progress_GoToPlanHint" xml:space="preserve">
+    <value>Opens Plan to set a weekly goal</value>
+  </data>
+  <data name="Progress_LastWeek" xml:space="preserve">
+    <value>Last week</value>
+  </data>
+  <data name="Progress_LoadError" xml:space="preserve">
+    <value>Your progress couldn't be loaded. Open the tab again to retry.</value>
+  </data>
+  <data name="Progress_MinutesPerDay" xml:space="preserve">
+    <value>Minutes per day</value>
+  </data>
+  <data name="Progress_MinutesUnit_One" xml:space="preserve">
+    <value>minute</value>
+  </data>
+  <data name="Progress_MinutesUnit_Other" xml:space="preserve">
+    <value>minutes</value>
+  </data>
+  <data name="Progress_NextWeek" xml:space="preserve">
+    <value>Next week</value>
+  </data>
+  <data name="Progress_PastEmptySummary" xml:space="preserve">
+    <value>There were no sessions that week.</value>
+  </data>
+  <data name="Progress_Pending_One" xml:space="preserve">
+    <value>pending</value>
+  </data>
+  <data name="Progress_Pending_Other" xml:space="preserve">
+    <value>pending</value>
+  </data>
+  <data name="Progress_PreviousWeek" xml:space="preserve">
+    <value>Previous week</value>
+  </data>
+  <data name="Progress_Sessions_One" xml:space="preserve">
+    <value>session</value>
+  </data>
+  <data name="Progress_Sessions_Other" xml:space="preserve">
+    <value>sessions</value>
+  </data>
+  <data name="Progress_SpokenComparisonLess" xml:space="preserve">
+    <value>{0} less than the previous week{1}, {2} percent less</value>
+  </data>
+  <data name="Progress_SpokenComparisonMore" xml:space="preserve">
+    <value>{0} more than the previous week{1}, {2} percent more</value>
+  </data>
+  <data name="Progress_StreakDays_One" xml:space="preserve">
+    <value>day streak</value>
+  </data>
+  <data name="Progress_StreakDays_Other" xml:space="preserve">
+    <value>day streak</value>
+  </data>
+  <data name="Progress_StudyTotal" xml:space="preserve">
+    <value>{0} of study</value>
+  </data>
+  <data name="Progress_ThisWeek" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="Progress_Title" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="Progress_TopicShareTitle" xml:space="preserve">
+    <value>Time by topic</value>
+  </data>
+  <data name="Progress_UntilDay" xml:space="preserve">
+    <value>through {0}</value>
+  </data>
+  <data name="Progress_WeekChangeError" xml:space="preserve">
+    <value>That week couldn't be loaded. Please try again.</value>
+  </data>
+  <data name="Progress_WeeklyGoalsHint" xml:space="preserve">
+    <value>Set a weekly minutes goal from Plan.</value>
+  </data>
+  <data name="Progress_WeeklyGoalsTitle" xml:space="preserve">
+    <value>Weekly goals</value>
+  </data>
+  <data name="Progress_WeekRange" xml:space="preserve">
+    <value>Week of {0} – {1}</value>
+  </data>
+  <data name="Progress_WeekRangeSameMonth" xml:space="preserve">
+    <value>Week of {0:MMMM d}–{1:%d}</value>
+  </data>
+  <data name="Progress_WeeksAgo" xml:space="preserve">
+    <value>{0} weeks ago</value>
+  </data>
+  <data name="Progress_WeekSpan" xml:space="preserve">
+    <value>Mon – Sun</value>
+  </data>
+  <data name="ReminderItem_DaySelected" xml:space="preserve">
+    <value>{0}, selected tab</value>
+  </data>
+  <data name="ReminderItem_DeleteDescription" xml:space="preserve">
+    <value>Delete the {0} reminder, {1}</value>
+  </data>
+  <data name="ReminderItem_Description" xml:space="preserve">
+    <value>Reminder at {0}, {1}, {2}</value>
+  </data>
+  <data name="ReminderItem_Off" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="ReminderItem_On" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="ReminderItem_SwitchDescription" xml:space="preserve">
+    <value>Turn on the {0} reminder, {1}</value>
+  </data>
+  <data name="Reminders_Add" xml:space="preserve">
+    <value>Add reminder</value>
+  </data>
+  <data name="Reminders_AddHint" xml:space="preserve">
+    <value>Opens the editor for a new reminder</value>
+  </data>
+  <data name="Reminders_AllowExact" xml:space="preserve">
+    <value>Allow exact alarms</value>
+  </data>
+  <data name="Reminders_AllowExactHint" xml:space="preserve">
+    <value>Opens system settings</value>
+  </data>
+  <data name="Reminders_Days" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="Reminders_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Reminders_DeleteError" xml:space="preserve">
+    <value>The reminder couldn't be deleted. Please try again.</value>
+  </data>
+  <data name="Reminders_DeleteHint" xml:space="preserve">
+    <value>Asks for confirmation before deleting it</value>
+  </data>
+  <data name="Reminders_DeleteMessage" xml:space="preserve">
+    <value>The {0} reminder ({1}) will be deleted.</value>
+  </data>
+  <data name="Reminders_DeleteTitle" xml:space="preserve">
+    <value>Delete reminder</value>
+  </data>
+  <data name="Reminders_EditHint" xml:space="preserve">
+    <value>Tap to change the time and days</value>
+  </data>
+  <data name="Reminders_EditTitle" xml:space="preserve">
+    <value>Edit reminder</value>
+  </data>
+  <data name="Reminders_EmptyMessage" xml:space="preserve">
+    <value>Add one and StudyFlow will let you know when it's time to study.</value>
+  </data>
+  <data name="Reminders_EmptyTitle" xml:space="preserve">
+    <value>No reminders</value>
+  </data>
+  <data name="Reminders_Intro" xml:space="preserve">
+    <value>Choose what time and on which days you want StudyFlow to remind you to study.</value>
+  </data>
+  <data name="Reminders_LimitHint" xml:space="preserve">
+    <value>Up to {0} reminders</value>
+  </data>
+  <data name="Reminders_LoadError" xml:space="preserve">
+    <value>Your reminders couldn't be loaded. Open the screen again to retry.</value>
+  </data>
+  <data name="Reminders_MayBeLate" xml:space="preserve">
+    <value>Reminders may arrive a few minutes late.</value>
+  </data>
+  <data name="Reminders_NewTitle" xml:space="preserve">
+    <value>New reminder</value>
+  </data>
+  <data name="Reminders_NotificationsDenied" xml:space="preserve">
+    <value>Permission to send notifications wasn't granted.</value>
+  </data>
+  <data name="Reminders_NotificationsOff" xml:space="preserve">
+    <value>Notifications are turned off. Turn them on in Settings to get your reminders.</value>
+  </data>
+  <data name="Reminders_OpenSettings" xml:space="preserve">
+    <value>Open Settings</value>
+  </data>
+  <data name="Reminders_OpenSettingsHint" xml:space="preserve">
+    <value>Opens StudyFlow's system settings</value>
+  </data>
+  <data name="Reminders_PickDay" xml:space="preserve">
+    <value>Pick at least one day.</value>
+  </data>
+  <data name="Reminders_SaveError" xml:space="preserve">
+    <value>The reminder couldn't be saved. Please try again.</value>
+  </data>
+  <data name="Reminders_SaveHint" xml:space="preserve">
+    <value>Saves the reminder and turns it on</value>
+  </data>
+  <data name="Reminders_SettingsError" xml:space="preserve">
+    <value>Settings couldn't be opened. Open them from your device.</value>
+  </data>
+  <data name="Reminders_Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Reminders_TimeDescription" xml:space="preserve">
+    <value>Reminder time</value>
+  </data>
+  <data name="Reminders_Title" xml:space="preserve">
+    <value>Reminders</value>
+  </data>
+  <data name="Reminders_ToggleError" xml:space="preserve">
+    <value>The reminder couldn't be changed. Please try again.</value>
+  </data>
+  <data name="Reminders_UnsupportedNote" xml:space="preserve">
+    <value>Reminders are delivered on Android and iOS</value>
+  </data>
+  <data name="Room_BackHint" xml:space="preserve">
+    <value>Goes back to study rooms</value>
+  </data>
+  <data name="Room_CodeDescription" xml:space="preserve">
+    <value>Room code: {0}</value>
+  </data>
+  <data name="Room_CodeExpiry" xml:space="preserve">
+    <value>Expires {0}</value>
+  </data>
+  <data name="Room_CodeExplanation" xml:space="preserve">
+    <value>Share it with your friends so they can join. Only your friends can use it.</value>
+  </data>
+  <data name="Room_CodeTitle" xml:space="preserve">
+    <value>Room code</value>
+  </data>
+  <data name="Room_CodeUnknown" xml:space="preserve">
+    <value>For security, the code is only shown when the room is created or the code is regenerated. If you don't have it, create a new one: the old one will stop working.</value>
+  </data>
+  <data name="Room_CopiedNotice" xml:space="preserve">
+    <value>Code copied.</value>
+  </data>
+  <data name="Room_CopyButton" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Room_CopyDescription" xml:space="preserve">
+    <value>Copy the code</value>
+  </data>
+  <data name="Room_CopyFailed" xml:space="preserve">
+    <value>Couldn't copy the code. Try again.</value>
+  </data>
+  <data name="Room_CopyHint" xml:space="preserve">
+    <value>Copies the code to the clipboard</value>
+  </data>
+  <data name="Room_CountdownDescription" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Room_DefaultTitle" xml:space="preserve">
+    <value>Study room</value>
+  </data>
+  <data name="Room_EndAction" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Room_EndButton" xml:space="preserve">
+    <value>End room</value>
+  </data>
+  <data name="Room_EndDescription" xml:space="preserve">
+    <value>End the room for everyone</value>
+  </data>
+  <data name="Room_EndFailedTitle" xml:space="preserve">
+    <value>Couldn't end the room</value>
+  </data>
+  <data name="Room_EndHint" xml:space="preserve">
+    <value>Asks for confirmation before ending</value>
+  </data>
+  <data name="Room_EndMessage" xml:space="preserve">
+    <value>The room will end for all participants. Each person's study time is saved on their own device.</value>
+  </data>
+  <data name="Room_EndTitle" xml:space="preserve">
+    <value>End the room for everyone?</value>
+  </data>
+  <data name="Room_FromCache" xml:space="preserve">
+    <value>Connecting to the room…</value>
+  </data>
+  <data name="Room_GoBackFailed" xml:space="preserve">
+    <value>Couldn't go back. Use the Back button.</value>
+  </data>
+  <data name="Room_LeaveAction" xml:space="preserve">
+    <value>Leave</value>
+  </data>
+  <data name="Room_LeaveAnytime" xml:space="preserve">
+    <value>You can leave whenever you want: your study time up to then is saved in your history.</value>
+  </data>
+  <data name="Room_LeaveAsOrganizerAction" xml:space="preserve">
+    <value>Leave and end</value>
+  </data>
+  <data name="Room_LeaveAsOrganizerMessage" xml:space="preserve">
+    <value>You're organizing this room: if you leave, it will end for everyone. Your study time so far will be saved in your history.</value>
+  </data>
+  <data name="Room_LeaveAsOrganizerTitle" xml:space="preserve">
+    <value>Leave and end the room?</value>
+  </data>
+  <data name="Room_LeaveButton" xml:space="preserve">
+    <value>Leave the room</value>
+  </data>
+  <data name="Room_LeaveFailedTitle" xml:space="preserve">
+    <value>Couldn't leave the room</value>
+  </data>
+  <data name="Room_LeaveHint" xml:space="preserve">
+    <value>Asks for confirmation before leaving</value>
+  </data>
+  <data name="Room_LeaveHintOrganizer" xml:space="preserve">
+    <value>Asks for confirmation; the room will end for everyone</value>
+  </data>
+  <data name="Room_LeaveMessage" xml:space="preserve">
+    <value>You'll stop studying with the room. Your study time so far will be saved in your history.</value>
+  </data>
+  <data name="Room_LeaveTitle" xml:space="preserve">
+    <value>Leave the room?</value>
+  </data>
+  <data name="Room_LoadingDescription" xml:space="preserve">
+    <value>Connecting to the room</value>
+  </data>
+  <data name="Room_LoadingParticipants" xml:space="preserve">
+    <value>Loading participants…</value>
+  </data>
+  <data name="Room_LobbyCountdownDescription" xml:space="preserve">
+    <value>{0}, the room hasn't started yet</value>
+  </data>
+  <data name="Room_MyStudied" xml:space="preserve">
+    <value>You've studied {0} min in this room</value>
+  </data>
+  <data name="Room_NameMe" xml:space="preserve">
+    <value>{0} (you)</value>
+  </data>
+  <data name="Room_NotFoundStudiedSaved" xml:space="preserve">
+    <value> You studied {0} min and it was saved in your history.</value>
+  </data>
+  <data name="Room_NotFoundStudiedSavedWithGoal" xml:space="preserve">
+    <value> You studied {0} min on “{1}” and it was saved in your history.</value>
+  </data>
+  <data name="Room_OrganizerRole" xml:space="preserve">
+    <value>Organizer</value>
+  </data>
+  <data name="Room_ParticipantDescription" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Room_ParticipantDescriptionOrganizer" xml:space="preserve">
+    <value>{0} (organizer): {1}</value>
+  </data>
+  <data name="Room_ParticipantsTitle" xml:space="preserve">
+    <value>Participants ({0} of {1})</value>
+  </data>
+  <data name="Room_PauseButton" xml:space="preserve">
+    <value>Pause for everyone</value>
+  </data>
+  <data name="Room_PausedAnnouncement" xml:space="preserve">
+    <value>Room paused.</value>
+  </data>
+  <data name="Room_PauseDescription" xml:space="preserve">
+    <value>Pause the room</value>
+  </data>
+  <data name="Room_PauseFailedTitle" xml:space="preserve">
+    <value>Couldn't pause the room</value>
+  </data>
+  <data name="Room_PauseHint" xml:space="preserve">
+    <value>Stops the countdown for everyone</value>
+  </data>
+  <data name="Room_RegenerateAction" xml:space="preserve">
+    <value>Create new code</value>
+  </data>
+  <data name="Room_RegeneratedNotice" xml:space="preserve">
+    <value>New code created. The old one no longer works.</value>
+  </data>
+  <data name="Room_RegenerateFailedTitle" xml:space="preserve">
+    <value>Couldn't create a new code</value>
+  </data>
+  <data name="Room_RegenerateHint" xml:space="preserve">
+    <value>Replaces the code; the current one will stop working</value>
+  </data>
+  <data name="Room_RegenerateMessage" xml:space="preserve">
+    <value>The current code will stop working. People already inside stay in the room.</value>
+  </data>
+  <data name="Room_RegenerateTitle" xml:space="preserve">
+    <value>Create a new code?</value>
+  </data>
+  <data name="Room_RemoveAction" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Room_RemovedAnnouncement" xml:space="preserve">
+    <value>Participant removed.</value>
+  </data>
+  <data name="Room_RemoveDescription" xml:space="preserve">
+    <value>Remove {0} from the room</value>
+  </data>
+  <data name="Room_RemoveFailedTitle" xml:space="preserve">
+    <value>Couldn't remove them</value>
+  </data>
+  <data name="Room_RemoveHint" xml:space="preserve">
+    <value>Asks for confirmation; they won't be able to rejoin</value>
+  </data>
+  <data name="Room_RemoveMessage" xml:space="preserve">
+    <value>{0} will leave the room and won't be able to rejoin with the code.</value>
+  </data>
+  <data name="Room_RemoveTitle" xml:space="preserve">
+    <value>Remove {0}?</value>
+  </data>
+  <data name="Room_ResumeButton" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Room_ResumedAnnouncement" xml:space="preserve">
+    <value>Room resumed.</value>
+  </data>
+  <data name="Room_ResumeDescription" xml:space="preserve">
+    <value>Resume the room</value>
+  </data>
+  <data name="Room_ResumeFailedTitle" xml:space="preserve">
+    <value>Couldn't resume the room</value>
+  </data>
+  <data name="Room_ResumeHint" xml:space="preserve">
+    <value>Continues the countdown for everyone</value>
+  </data>
+  <data name="Room_RetryHint" xml:space="preserve">
+    <value>Checks the room again</value>
+  </data>
+  <data name="Room_ShareButton" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="Room_ShareDescription" xml:space="preserve">
+    <value>Share the code</value>
+  </data>
+  <data name="Room_ShareExpiryDateFormat" xml:space="preserve">
+    <value>MMMM d 'at' h:mm tt</value>
+  </data>
+  <data name="Room_ShareFailed" xml:space="preserve">
+    <value>Couldn't open the share menu. Try copying the code instead.</value>
+  </data>
+  <data name="Room_ShareHint" xml:space="preserve">
+    <value>Sends the code with another app</value>
+  </data>
+  <data name="Room_ShareText" xml:space="preserve">
+    <value>Join my study room on StudyFlow with the code {0}.</value>
+  </data>
+  <data name="Room_ShareTextWithExpiry" xml:space="preserve">
+    <value>{0} Valid until {1}.</value>
+  </data>
+  <data name="Room_ShareTitle" xml:space="preserve">
+    <value>Study room on StudyFlow</value>
+  </data>
+  <data name="Room_StartButton" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Room_StartDescription" xml:space="preserve">
+    <value>Start the room</value>
+  </data>
+  <data name="Room_StartedAnnouncement" xml:space="preserve">
+    <value>The room has started.</value>
+  </data>
+  <data name="Room_StartFailedTitle" xml:space="preserve">
+    <value>Couldn't start the room</value>
+  </data>
+  <data name="Room_StartHint" xml:space="preserve">
+    <value>Starts the first block for everyone</value>
+  </data>
+  <data name="Room_Stay" xml:space="preserve">
+    <value>Stay in the room</value>
+  </data>
+  <data name="Room_StillCountingSuffix" xml:space="preserve">
+    <value> Your study time keeps counting.</value>
+  </data>
+  <data name="Room_TotalDuration" xml:space="preserve">
+    <value>Total duration: {0}</value>
+  </data>
+  <data name="Room_TotalRemaining" xml:space="preserve">
+    <value>{0} left in total</value>
+  </data>
+  <data name="Room_UnknownMessage" xml:space="preserve">
+    <value>Couldn't load the room. Tap “Retry” to try again.</value>
+  </data>
+  <data name="Room_Updating" xml:space="preserve">
+    <value>Updating the room</value>
+  </data>
+  <data name="RoomMessages_AccountBlocked" xml:space="preserve">
+    <value>You've blocked someone in this room. Unblock them in Privacy to join.</value>
+  </data>
+  <data name="RoomMessages_AccountChanged" xml:space="preserve">
+    <value>The account has changed. Open study rooms again.</value>
+  </data>
+  <data name="RoomMessages_AlreadyInRoom" xml:space="preserve">
+    <value>You're already in a study room on this device.</value>
+  </data>
+  <data name="RoomMessages_BlockedByAccount" xml:space="preserve">
+    <value>You can't join this room.</value>
+  </data>
+  <data name="RoomMessages_BreakPhase" xml:space="preserve">
+    <value>Break</value>
+  </data>
+  <data name="RoomMessages_CompletedPhase" xml:space="preserve">
+    <value>Plan completed</value>
+  </data>
+  <data name="RoomMessages_ConnectionLost" xml:space="preserve">
+    <value>The room isn't responding; your study time keeps counting.</value>
+  </data>
+  <data name="RoomMessages_DateTimeWeekdayFormat" xml:space="preserve">
+    <value>dddd, MMMM d 'at' h:mm tt</value>
+  </data>
+  <data name="RoomMessages_Disconnected" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="RoomMessages_EndCompleted" xml:space="preserve">
+    <value>The room's plan is complete.</value>
+  </data>
+  <data name="RoomMessages_EndedPhase" xml:space="preserve">
+    <value>Room ended</value>
+  </data>
+  <data name="RoomMessages_EndExpired" xml:space="preserve">
+    <value>The room has expired.</value>
+  </data>
+  <data name="RoomMessages_EndOrganizerEnded" xml:space="preserve">
+    <value>The organizer ended the room.</value>
+  </data>
+  <data name="RoomMessages_EndOrganizerLeft" xml:space="preserve">
+    <value>The organizer left, so the room has ended.</value>
+  </data>
+  <data name="RoomMessages_EndOther" xml:space="preserve">
+    <value>The room has ended.</value>
+  </data>
+  <data name="RoomMessages_FinishAccountChanged" xml:space="preserve">
+    <value>You were signed out of your account, so you left the room.</value>
+  </data>
+  <data name="RoomMessages_FinishLeft" xml:space="preserve">
+    <value>You left the room.</value>
+  </data>
+  <data name="RoomMessages_FinishStale" xml:space="preserve">
+    <value>The room had been open too long and was closed.</value>
+  </data>
+  <data name="RoomMessages_Forbidden" xml:space="preserve">
+    <value>Only the room's organizer can do this.</value>
+  </data>
+  <data name="RoomMessages_GoalDeletedSaved" xml:space="preserve">
+    <value>It wasn't saved because the goal no longer exists.</value>
+  </data>
+  <data name="RoomMessages_GoalNotAvailable" xml:space="preserve">
+    <value>Choose an active goal.</value>
+  </data>
+  <data name="RoomMessages_HoursFormat" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="RoomMessages_HoursMinutesFormat" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="RoomMessages_InvalidCode" xml:space="preserve">
+    <value>That code doesn't exist, has expired, or the room has already ended.</value>
+  </data>
+  <data name="RoomMessages_InvalidState" xml:space="preserve">
+    <value>The room has changed and that action is no longer available.</value>
+  </data>
+  <data name="RoomMessages_LeaveAnyway" xml:space="preserve">
+    <value>Leave anyway</value>
+  </data>
+  <data name="RoomMessages_LeaveOfflineMessage" xml:space="preserve">
+    <value>There's no connection to the room. If you leave anyway, your study time so far is saved and the room will be told you left as soon as the connection is back.</value>
+  </data>
+  <data name="RoomMessages_LeaveOfflineTitle" xml:space="preserve">
+    <value>Couldn't notify the room</value>
+  </data>
+  <data name="RoomMessages_LobbyPhase" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="RoomMessages_LocalSessionActive" xml:space="preserve">
+    <value>You have a study session in progress. Finish or discard it before joining a room.</value>
+  </data>
+  <data name="RoomMessages_LocalStorageFailed" xml:space="preserve">
+    <value>Couldn't save on this device. It will try again on the next check.</value>
+  </data>
+  <data name="RoomMessages_MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="RoomMessages_NoNetwork" xml:space="preserve">
+    <value>There's no internet connection. Study rooms need a connection; the rest of StudyFlow works without one.</value>
+  </data>
+  <data name="RoomMessages_NotEnoughParticipants" xml:space="preserve">
+    <value>At least 2 people need to be in the room to start.</value>
+  </data>
+  <data name="RoomMessages_NotFound" xml:space="preserve">
+    <value>This room is no longer available.</value>
+  </data>
+  <data name="RoomMessages_NotFoundTitle" xml:space="preserve">
+    <value>Room not available</value>
+  </data>
+  <data name="RoomMessages_NotFriends" xml:space="preserve">
+    <value>Only friends of the room's organizer can join.</value>
+  </data>
+  <data name="RoomMessages_NothingSaved" xml:space="preserve">
+    <value>No session was saved because there was no study time.</value>
+  </data>
+  <data name="RoomMessages_NotSignedIn" xml:space="preserve">
+    <value>Study rooms need an account. Sign in or create one in “Account”; the rest of StudyFlow works the same without one.</value>
+  </data>
+  <data name="RoomMessages_PausedBlockFormat" xml:space="preserve">
+    <value>Paused · block {0} of {1}</value>
+  </data>
+  <data name="RoomMessages_PausedPhase" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="RoomMessages_PlanText_One" xml:space="preserve">
+    <value>1 block of {0} min</value>
+  </data>
+  <data name="RoomMessages_PlanText_Other" xml:space="preserve">
+    <value>{0} blocks of {1} min with {2}-min breaks</value>
+  </data>
+  <data name="RoomMessages_Removed" xml:space="preserve">
+    <value>You were removed from this room and can't join again.</value>
+  </data>
+  <data name="RoomMessages_Resting" xml:space="preserve">
+    <value>On a break</value>
+  </data>
+  <data name="RoomMessages_RoomFull" xml:space="preserve">
+    <value>The room is full.</value>
+  </data>
+  <data name="RoomMessages_RoomLimit" xml:space="preserve">
+    <value>You're already in another open room. Leave it to join a different one.</value>
+  </data>
+  <data name="RoomMessages_SavedSession" xml:space="preserve">
+    <value>Saved as a session in your history.</value>
+  </data>
+  <data name="RoomMessages_ServerNotConfigured" xml:space="preserve">
+    <value>Study rooms aren't available in this version yet.</value>
+  </data>
+  <data name="RoomMessages_SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again in “Account” to use study rooms.</value>
+  </data>
+  <data name="RoomMessages_SharedWithRoom" xml:space="preserve">
+    <value>The room sees your display name, whether you're online and whether you're in the room. Never your goal, its titles, notes or minutes. Study time is saved only on this device, in the goal you choose; breaks don't count.</value>
+  </data>
+  <data name="RoomMessages_SpokenLessThanMinute" xml:space="preserve">
+    <value>less than a minute left</value>
+  </data>
+  <data name="RoomMessages_SpokenMinutesLeft_One" xml:space="preserve">
+    <value>1 minute left</value>
+  </data>
+  <data name="RoomMessages_SpokenMinutesLeft_Other" xml:space="preserve">
+    <value>{0} minutes left</value>
+  </data>
+  <data name="RoomMessages_SpokenNoTimeLeft" xml:space="preserve">
+    <value>no time left</value>
+  </data>
+  <data name="RoomMessages_StudyBlockFormat" xml:space="preserve">
+    <value>Study · block {0} of {1}</value>
+  </data>
+  <data name="RoomMessages_Studying" xml:space="preserve">
+    <value>Studying</value>
+  </data>
+  <data name="RoomMessages_StudyPhase" xml:space="preserve">
+    <value>Study</value>
+  </data>
+  <data name="RoomMessages_Summary" xml:space="preserve">
+    <value>Room ended · you studied {0} min</value>
+  </data>
+  <data name="RoomMessages_SummaryWithGoal" xml:space="preserve">
+    <value>Room ended · you studied {0} min on “{1}”</value>
+  </data>
+  <data name="RoomMessages_Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="RoomPlan_BlocksRangeError" xml:space="preserve">
+    <value>A room has between {0} and {1} blocks.</value>
+  </data>
+  <data name="RoomPlan_BreakRangeError" xml:space="preserve">
+    <value>A break lasts between {0} and {1} minutes.</value>
+  </data>
+  <data name="RoomPlan_StudyRangeError" xml:space="preserve">
+    <value>A study block lasts between {0} and {1} minutes.</value>
+  </data>
+  <data name="RoomPlan_TotalLimitError" xml:space="preserve">
+    <value>A room lasts at most {0} hours.</value>
+  </data>
+  <data name="Rooms_BackToRoom" xml:space="preserve">
+    <value>Back to the room</value>
+  </data>
+  <data name="Rooms_BackToRoomHint" xml:space="preserve">
+    <value>Opens the room you're in</value>
+  </data>
+  <data name="Rooms_BlocksDescription" xml:space="preserve">
+    <value>Number of study blocks</value>
+  </data>
+  <data name="Rooms_BlocksLabel" xml:space="preserve">
+    <value>Study blocks</value>
+  </data>
+  <data name="Rooms_BlocksRange" xml:space="preserve">
+    <value>Between {0} and {1} blocks.</value>
+  </data>
+  <data name="Rooms_BreakMinutesDescription" xml:space="preserve">
+    <value>Minutes in each break</value>
+  </data>
+  <data name="Rooms_BreakMinutesLabel" xml:space="preserve">
+    <value>Break (minutes)</value>
+  </data>
+  <data name="Rooms_ChooseGoal" xml:space="preserve">
+    <value>Choose the goal where your study time will be saved.</value>
+  </data>
+  <data name="Rooms_CreatedAnnouncement" xml:space="preserve">
+    <value>Room created.</value>
+  </data>
+  <data name="Rooms_CreateExplanation" xml:space="preserve">
+    <value>You organize the room: you start, pause and end it. Invite your friends with the code (2 to 6 people, including you).</value>
+  </data>
+  <data name="Rooms_CreateHint" xml:space="preserve">
+    <value>Creates the room with this plan and shows you the code to invite others</value>
+  </data>
+  <data name="Rooms_CreateRoom" xml:space="preserve">
+    <value>Create room</value>
+  </data>
+  <data name="Rooms_CreatingDescription" xml:space="preserve">
+    <value>Creating the room…</value>
+  </data>
+  <data name="Rooms_FinishedNotice" xml:space="preserve">
+    <value>{0}. {1}</value>
+  </data>
+  <data name="Rooms_GoalExplanation" xml:space="preserve">
+    <value>Study time from the room will be saved in this goal. No one else sees it.</value>
+  </data>
+  <data name="Rooms_GoalPickerDescription" xml:space="preserve">
+    <value>Goal where your study time will be saved</value>
+  </data>
+  <data name="Rooms_GoalPickerHint" xml:space="preserve">
+    <value>Only goals not started or in progress</value>
+  </data>
+  <data name="Rooms_GoalPickerTitle" xml:space="preserve">
+    <value>Choose a goal</value>
+  </data>
+  <data name="Rooms_GoalsFailed" xml:space="preserve">
+    <value>Couldn't load your goals. Try again.</value>
+  </data>
+  <data name="Rooms_GoalTitle" xml:space="preserve">
+    <value>Your goal</value>
+  </data>
+  <data name="Rooms_GoToPlan" xml:space="preserve">
+    <value>Go to Plan</value>
+  </data>
+  <data name="Rooms_GoToPlanHint" xml:space="preserve">
+    <value>Opens the plan to create a goal</value>
+  </data>
+  <data name="Rooms_GoToSession" xml:space="preserve">
+    <value>Go to session</value>
+  </data>
+  <data name="Rooms_GoToSessionHint" xml:space="preserve">
+    <value>Opens the session in progress so you can finish or discard it</value>
+  </data>
+  <data name="Rooms_InRoomMessage" xml:space="preserve">
+    <value>Your study time keeps counting even if you leave the screen or the app.</value>
+  </data>
+  <data name="Rooms_InRoomTitle" xml:space="preserve">
+    <value>You're in a room</value>
+  </data>
+  <data name="Rooms_Intro" xml:space="preserve">
+    <value>Study together with a shared Pomodoro. The organizer sets the block plan and controls it; each person saves their study time in their own goal.</value>
+  </data>
+  <data name="Rooms_JoinButton" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="Rooms_JoinCodeHint" xml:space="preserve">
+    <value>Eight letters or numbers; the hyphen is optional</value>
+  </data>
+  <data name="Rooms_JoinDescription" xml:space="preserve">
+    <value>Join the room</value>
+  </data>
+  <data name="Rooms_JoinedAnnouncement" xml:space="preserve">
+    <value>You joined the room.</value>
+  </data>
+  <data name="Rooms_JoinExplanation" xml:space="preserve">
+    <value>Ask the room's organizer for the code. Only their friends can join.</value>
+  </data>
+  <data name="Rooms_JoinHint" xml:space="preserve">
+    <value>Joins the room with the code and the chosen goal</value>
+  </data>
+  <data name="Rooms_JoiningDescription" xml:space="preserve">
+    <value>Joining the room…</value>
+  </data>
+  <data name="Rooms_JoinTitle" xml:space="preserve">
+    <value>Join with a code</value>
+  </data>
+  <data name="Rooms_LeaveUntrackedAction" xml:space="preserve">
+    <value>Leave the room</value>
+  </data>
+  <data name="Rooms_LeaveUntrackedButton" xml:space="preserve">
+    <value>Leave that room</value>
+  </data>
+  <data name="Rooms_LeaveUntrackedFailedTitle" xml:space="preserve">
+    <value>Couldn't leave the room</value>
+  </data>
+  <data name="Rooms_LeaveUntrackedHint" xml:space="preserve">
+    <value>Your account leaves the room so you can create or join another one</value>
+  </data>
+  <data name="Rooms_LeaveUntrackedMessage" xml:space="preserve">
+    <value>Your account will leave the room. If you're the organizer, it will end for everyone. This device doesn't save study time from that room.</value>
+  </data>
+  <data name="Rooms_LeaveUntrackedTitle" xml:space="preserve">
+    <value>Leave that room?</value>
+  </data>
+  <data name="Rooms_LeavingDescription" xml:space="preserve">
+    <value>Leaving the room…</value>
+  </data>
+  <data name="Rooms_LeftUntrackedAnnouncement" xml:space="preserve">
+    <value>You left the room.</value>
+  </data>
+  <data name="Rooms_LoadingDescription" xml:space="preserve">
+    <value>Checking your rooms…</value>
+  </data>
+  <data name="Rooms_LocalSessionTitle" xml:space="preserve">
+    <value>You have a session in progress</value>
+  </data>
+  <data name="Rooms_LocalSessionWithGoal" xml:space="preserve">
+    <value>You have a study session for “{0}” in progress. Finish or discard it before joining a room.</value>
+  </data>
+  <data name="Rooms_MinutesRange" xml:space="preserve">
+    <value>Between {0} and {1} minutes.</value>
+  </data>
+  <data name="Rooms_NavigationFailed" xml:space="preserve">
+    <value>Couldn't open the room. Try again.</value>
+  </data>
+  <data name="Rooms_NoGoals" xml:space="preserve">
+    <value>You need an active goal to save your study time. Create one in “Plan”.</value>
+  </data>
+  <data name="Rooms_NotNumber" xml:space="preserve">
+    <value>Enter a whole number.</value>
+  </data>
+  <data name="Rooms_OpenUntrackedRoom" xml:space="preserve">
+    <value>Open the room</value>
+  </data>
+  <data name="Rooms_OpenUntrackedRoomHint" xml:space="preserve">
+    <value>Opens the room; study time isn't saved on this device</value>
+  </data>
+  <data name="Rooms_OtherDeviceRoom" xml:space="preserve">
+    <value>Your account is still in a room this device isn't following. You can open it or leave it to create or join another one.</value>
+  </data>
+  <data name="Rooms_OtherDeviceRoomTitle" xml:space="preserve">
+    <value>You have an open room</value>
+  </data>
+  <data name="Rooms_RetryGoalsHint" xml:space="preserve">
+    <value>Reloads your goals</value>
+  </data>
+  <data name="Rooms_SharedTitle" xml:space="preserve">
+    <value>What's shared with the room</value>
+  </data>
+  <data name="Rooms_StudyMinutesDescription" xml:space="preserve">
+    <value>Minutes in each study block</value>
+  </data>
+  <data name="Rooms_StudyMinutesLabel" xml:space="preserve">
+    <value>Study (minutes)</value>
+  </data>
+  <data name="Rooms_Title" xml:space="preserve">
+    <value>Study rooms</value>
+  </data>
+  <data name="Rooms_TotalLimit" xml:space="preserve">
+    <value>A room lasts at most {0} hours, with no break after the last block.</value>
+  </data>
+  <data name="Rooms_UntitledGoal" xml:space="preserve">
+    <value>Untitled</value>
+  </data>
+  <data name="Session_AlertsMayBeLate" xml:space="preserve">
+    <value>Notifications may arrive a few minutes late</value>
+  </data>
+  <data name="Session_AlertsUnavailable" xml:space="preserve">
+    <value>No notification permission: block changes will only show while the app is open.</value>
+  </data>
+  <data name="Session_AllowExactAlarms" xml:space="preserve">
+    <value>Allow exact alarms</value>
+  </data>
+  <data name="Session_AllowExactAlarmsHint" xml:space="preserve">
+    <value>Opens system settings</value>
+  </data>
+  <data name="Session_BlockedByRoom" xml:space="preserve">
+    <value>You're in a study room</value>
+  </data>
+  <data name="Session_BlockLabel" xml:space="preserve">
+    <value>Block {0} · {1}</value>
+  </data>
+  <data name="Session_Break" xml:space="preserve">
+    <value>Break</value>
+  </data>
+  <data name="Session_BreakMessage" xml:space="preserve">
+    <value>Minutes per break</value>
+  </data>
+  <data name="Session_BreakSubject" xml:space="preserve">
+    <value>The break</value>
+  </data>
+  <data name="Session_Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Session_ChangeBlocksDescription" xml:space="preserve">
+    <value>Change the block durations</value>
+  </data>
+  <data name="Session_ChooseGoal" xml:space="preserve">
+    <value>Choose a goal from Plan</value>
+  </data>
+  <data name="Session_CompletedBlocksOne" xml:space="preserve">
+    <value>1 block completed</value>
+  </data>
+  <data name="Session_CompletedBlocksOther" xml:space="preserve">
+    <value>{0} blocks completed</value>
+  </data>
+  <data name="Session_DurationRange" xml:space="preserve">
+    <value>{0} must be between 1 and {1} minutes long.</value>
+  </data>
+  <data name="Session_Finish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="Session_FinishFailed" xml:space="preserve">
+    <value>The session is still in progress. Try again in a few seconds.</value>
+  </data>
+  <data name="Session_Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Session_FreeModeDescription" xml:space="preserve">
+    <value>Free mode</value>
+  </data>
+  <data name="Session_FreeModeHint" xml:space="preserve">
+    <value>Stopwatch without blocks</value>
+  </data>
+  <data name="Session_FreeModeSelected" xml:space="preserve">
+    <value>Free mode, selected</value>
+  </data>
+  <data name="Session_GoalInProgressError" xml:space="preserve">
+    <value>There's a session in progress for “{0}”. Finish it to switch goals.</value>
+  </data>
+  <data name="Session_GoalMinutes" xml:space="preserve">
+    <value>{0} of {1} min</value>
+  </data>
+  <data name="Session_History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Session_HistoryEmpty" xml:space="preserve">
+    <value>No sessions for this goal yet.</value>
+  </data>
+  <data name="Session_HistoryLoadError" xml:space="preserve">
+    <value>Couldn't load the session history.</value>
+  </data>
+  <data name="Session_NoNote" xml:space="preserve">
+    <value>No note</value>
+  </data>
+  <data name="Session_NoteDescription" xml:space="preserve">
+    <value>Session note</value>
+  </data>
+  <data name="Session_NoteOptional" xml:space="preserve">
+    <value>Optional · saved when you finish</value>
+  </data>
+  <data name="Session_NotePlaceholder" xml:space="preserve">
+    <value>Write a note about this session</value>
+  </data>
+  <data name="Session_NoteQuestion" xml:space="preserve">
+    <value>What did you get done?</value>
+  </data>
+  <data name="Session_NotStarted" xml:space="preserve">
+    <value>Not started</value>
+  </data>
+  <data name="Session_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Session_Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Session_PlanDescription" xml:space="preserve">
+    <value>Blocks of {0} minutes of study and {1} minutes of break</value>
+  </data>
+  <data name="Session_PlanSummary" xml:space="preserve">
+    <value>{0} min study · {1} min break</value>
+  </data>
+  <data name="Session_Pomodoro" xml:space="preserve">
+    <value>Pomodoro</value>
+  </data>
+  <data name="Session_PomodoroModeDescription" xml:space="preserve">
+    <value>Pomodoro mode</value>
+  </data>
+  <data name="Session_PomodoroModeHint" xml:space="preserve">
+    <value>Alternates study and break blocks</value>
+  </data>
+  <data name="Session_PomodoroModeSelected" xml:space="preserve">
+    <value>Pomodoro mode, selected</value>
+  </data>
+  <data name="Session_PromptRange" xml:space="preserve">
+    <value>{0} (1 to {1}).</value>
+  </data>
+  <data name="Session_RestoreError" xml:space="preserve">
+    <value>Couldn't check for a session in progress. Reopen the screen to try again.</value>
+  </data>
+  <data name="Session_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Session_Running" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Session_SaveProgressError" xml:space="preserve">
+    <value>Couldn't save your progress. The session is still running, but don't close the app until you finish it.</value>
+  </data>
+  <data name="Session_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Session_StopwatchFree" xml:space="preserve">
+    <value>Session time</value>
+  </data>
+  <data name="Session_StopwatchPomodoro" xml:space="preserve">
+    <value>Time left in block</value>
+  </data>
+  <data name="Session_Study" xml:space="preserve">
+    <value>Study</value>
+  </data>
+  <data name="Session_StudyBlockMessage" xml:space="preserve">
+    <value>Minutes per study block</value>
+  </data>
+  <data name="Session_StudyBlockSubject" xml:space="preserve">
+    <value>The study block</value>
+  </data>
+  <data name="Session_StudyBlockTitle" xml:space="preserve">
+    <value>Study block</value>
+  </data>
+  <data name="SharingMessages_AccountChanged" xml:space="preserve">
+    <value>The account has changed. The activity has been reloaded.</value>
+  </data>
+  <data name="SharingMessages_DateTimeFormat" xml:space="preserve">
+    <value>MMMM d 'at' h:mm tt</value>
+  </data>
+  <data name="SharingMessages_DaysAgo" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="SharingMessages_HoursAgo" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="SharingMessages_InvalidCursor" xml:space="preserve">
+    <value>The activity has changed. It has been reloaded from the beginning.</value>
+  </data>
+  <data name="SharingMessages_JustNow" xml:space="preserve">
+    <value>Just now</value>
+  </data>
+  <data name="SharingMessages_MinutesAgo" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="SharingMessages_NoNetwork" xml:space="preserve">
+    <value>There's no internet connection. Activity needs a connection; the rest of StudyFlow works without it.</value>
+  </data>
+  <data name="SharingMessages_NoReactions" xml:space="preserve">
+    <value>No reactions</value>
+  </data>
+  <data name="SharingMessages_NotShared" xml:space="preserve">
+    <value>Only the achievements you've shared appear in your public showcase.</value>
+  </data>
+  <data name="SharingMessages_NotSharedText" xml:space="preserve">
+    <value>Not shared</value>
+  </data>
+  <data name="SharingMessages_NotSignedIn" xml:space="preserve">
+    <value>Activity needs an account. Sign in or create one in “Account”; the rest of StudyFlow works the same without it.</value>
+  </data>
+  <data name="SharingMessages_NotUnlocked" xml:space="preserve">
+    <value>You can only share achievements you've unlocked on this device.</value>
+  </data>
+  <data name="SharingMessages_OwnPost" xml:space="preserve">
+    <value>You can't react to your own posts.</value>
+  </data>
+  <data name="SharingMessages_PendingText" xml:space="preserve">
+    <value>Waiting to send</value>
+  </data>
+  <data name="SharingMessages_PostNotFound" xml:space="preserve">
+    <value>This post is no longer available.</value>
+  </data>
+  <data name="SharingMessages_ProfileNotFound" xml:space="preserve">
+    <value>This profile is no longer available</value>
+  </data>
+  <data name="SharingMessages_ReactionCount_One" xml:space="preserve">
+    <value>1 reaction</value>
+  </data>
+  <data name="SharingMessages_ReactionCount_Other" xml:space="preserve">
+    <value>{0} reactions</value>
+  </data>
+  <data name="SharingMessages_ServerNotConfigured" xml:space="preserve">
+    <value>Sharing achievements isn't available in this version yet.</value>
+  </data>
+  <data name="SharingMessages_SessionExpired" xml:space="preserve">
+    <value>Your session has expired. Sign in again in “Account” to see the activity.</value>
+  </data>
+  <data name="SharingMessages_SharedText" xml:space="preserve">
+    <value>Shared with your friends</value>
+  </data>
+  <data name="SharingMessages_SignedOut" xml:space="preserve">
+    <value>You've been signed out of your account. Sign in again in “Account” to see the activity.</value>
+  </data>
+  <data name="SharingMessages_StaleNoticeOtherDay" xml:space="preserve">
+    <value>Showing data from {0}; it may be out of date.</value>
+  </data>
+  <data name="SharingMessages_StaleNoticeToday" xml:space="preserve">
+    <value>Showing data from {0}; it may be out of date.</value>
+  </data>
+  <data name="SharingMessages_TimeFormat" xml:space="preserve">
+    <value>h:mm tt</value>
+  </data>
+  <data name="SharingMessages_Yesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="SharingModels_ReactionApplause" xml:space="preserve">
+    <value>Applause</value>
+  </data>
+  <data name="SharingModels_ReactionCheer" xml:space="preserve">
+    <value>Cheer</value>
+  </data>
+  <data name="SharingModels_ReactionFire" xml:space="preserve">
+    <value>Fire</value>
+  </data>
+  <data name="SharingModels_ReactionParty" xml:space="preserve">
+    <value>Party</value>
+  </data>
+  <data name="Shell_Plan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="Shell_Progress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="Shell_AppName" xml:space="preserve">
+    <value>StudyFlow</value>
+  </data>
+  <data name="SocialSafety_CommentRequired" xml:space="preserve">
+    <value>Briefly describe the reason for the report.</value>
+  </data>
+  <data name="SocialSafety_CommentTooLong" xml:space="preserve">
+    <value>The comment can be at most {0} characters.</value>
+  </data>
+  <data name="StudyGoal_PriorityHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="StudyGoal_PriorityLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="StudyGoal_PriorityMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="StudyGoal_ProgressLabel" xml:space="preserve">
+    <value>{0} / {1} min</value>
+  </data>
+  <data name="StudyGoal_StatusArchived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="StudyGoal_StatusCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="StudyGoal_StatusInProgress" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="StudyGoal_StatusNotStarted" xml:space="preserve">
+    <value>Not started</value>
+  </data>
+  <data name="StudyPlan_Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="StudyPlan_ArchiveMessage" xml:space="preserve">
+    <value>Do you want to archive this goal?</value>
+  </data>
+  <data name="StudyPlan_ArchiveTitle" xml:space="preserve">
+    <value>Archive goal</value>
+  </data>
+  <data name="StudyPlan_CheckDataTitle" xml:space="preserve">
+    <value>Check your details</value>
+  </data>
+  <data name="StudyPlan_Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="StudyPlan_EditDurationMessage" xml:space="preserve">
+    <value>Estimated minutes</value>
+  </data>
+  <data name="StudyPlan_EditDurationTitle" xml:space="preserve">
+    <value>Edit duration</value>
+  </data>
+  <data name="StudyPlan_EditFailed" xml:space="preserve">
+    <value>Couldn't save the changes. Try again.</value>
+  </data>
+  <data name="StudyPlan_EditGlobalWeeklyGoalDescription" xml:space="preserve">
+    <value>Edit the weekly goal for all topics</value>
+  </data>
+  <data name="StudyPlan_EditGoalName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="StudyPlan_EditGoalTitle" xml:space="preserve">
+    <value>Edit goal</value>
+  </data>
+  <data name="StudyPlan_EditWeeklyGoalTooltip" xml:space="preserve">
+    <value>Edit weekly goal</value>
+  </data>
+  <data name="StudyPlan_EmptyMessage" xml:space="preserve">
+    <value>Create a topic and its first goal to start studying.</value>
+  </data>
+  <data name="StudyPlan_EmptyTitle" xml:space="preserve">
+    <value>Your journey starts here</value>
+  </data>
+  <data name="StudyPlan_ErrorTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="StudyPlan_FinishOtherSession" xml:space="preserve">
+    <value>Finish the “{0}” session before starting another one.</value>
+  </data>
+  <data name="StudyPlan_GlobalWeeklyGoalLabel" xml:space="preserve">
+    <value>{0} min per week</value>
+  </data>
+  <data name="StudyPlan_Goal" xml:space="preserve">
+    <value>Goal</value>
+  </data>
+  <data name="StudyPlan_GoalAdded" xml:space="preserve">
+    <value>The goal has been added to your plan.</value>
+  </data>
+  <data name="StudyPlan_GoalArchived" xml:space="preserve">
+    <value>Goal archived.</value>
+  </data>
+  <data name="StudyPlan_GoalCompleted" xml:space="preserve">
+    <value>Goal completed. Great job!</value>
+  </data>
+  <data name="StudyPlan_GoalDescription" xml:space="preserve">
+    <value>Goal name</value>
+  </data>
+  <data name="StudyPlan_GoalPlaceholder" xml:space="preserve">
+    <value>For example, async/await</value>
+  </data>
+  <data name="StudyPlan_GoalRestored" xml:space="preserve">
+    <value>Goal restored. It's back in your plan.</value>
+  </data>
+  <data name="StudyPlan_InvalidMinutes" xml:space="preserve">
+    <value>The duration must be a number greater than zero.</value>
+  </data>
+  <data name="StudyPlan_InvalidWeeklyGoal" xml:space="preserve">
+    <value>The goal must be a number of minutes greater than zero and at most {0} (a full week).</value>
+  </data>
+  <data name="StudyPlan_LoadError" xml:space="preserve">
+    <value>Couldn't load your plan. Reopen the tab to try again.</value>
+  </data>
+  <data name="StudyPlan_Minutes" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="StudyPlan_MinutesDescription" xml:space="preserve">
+    <value>Estimated duration in minutes</value>
+  </data>
+  <data name="StudyPlan_NewGoal" xml:space="preserve">
+    <value>New goal</value>
+  </data>
+  <data name="StudyPlan_NoGoal" xml:space="preserve">
+    <value>No goal</value>
+  </data>
+  <data name="StudyPlan_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="StudyPlan_PriorityHighDescription" xml:space="preserve">
+    <value>High priority</value>
+  </data>
+  <data name="StudyPlan_PriorityLowDescription" xml:space="preserve">
+    <value>Low priority</value>
+  </data>
+  <data name="StudyPlan_PriorityMediumDescription" xml:space="preserve">
+    <value>Medium priority</value>
+  </data>
+  <data name="StudyPlan_SavedTitle" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="StudyPlan_SaveFailedTitle" xml:space="preserve">
+    <value>Couldn't save</value>
+  </data>
+  <data name="StudyPlan_SaveGoal" xml:space="preserve">
+    <value>Save goal</value>
+  </data>
+  <data name="StudyPlan_SaveGoalFailed" xml:space="preserve">
+    <value>Couldn't save the goal. Check the available storage and try again.</value>
+  </data>
+  <data name="StudyPlan_ScopeAllTopics" xml:space="preserve">
+    <value>all topics</value>
+  </data>
+  <data name="StudyPlan_ScopeTopic" xml:space="preserve">
+    <value>“{0}”</value>
+  </data>
+  <data name="StudyPlan_ToggleFormHint" xml:space="preserve">
+    <value>Shows or hides the form</value>
+  </data>
+  <data name="StudyPlan_Topic" xml:space="preserve">
+    <value>Topic</value>
+  </data>
+  <data name="StudyPlan_TopicAndGoalRequired" xml:space="preserve">
+    <value>Enter a topic and a goal.</value>
+  </data>
+  <data name="StudyPlan_TopicCountOne" xml:space="preserve">
+    <value>1 topic</value>
+  </data>
+  <data name="StudyPlan_TopicCountOther" xml:space="preserve">
+    <value>{0} topics</value>
+  </data>
+  <data name="StudyPlan_TopicDescription" xml:space="preserve">
+    <value>Goal topic</value>
+  </data>
+  <data name="StudyPlan_TopicPlaceholder" xml:space="preserve">
+    <value>For example, C#</value>
+  </data>
+  <data name="StudyPlan_TopicWeeklyGoalHint" xml:space="preserve">
+    <value>Changes the weekly goal for this topic</value>
+  </data>
+  <data name="StudyPlan_Unarchive" xml:space="preserve">
+    <value>Unarchive</value>
+  </data>
+  <data name="StudyPlan_UnexpectedError" xml:space="preserve">
+    <value>Something went wrong. Try again.</value>
+  </data>
+  <data name="StudyPlan_UpdatedTitle" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="StudyPlan_UpdateFailed" xml:space="preserve">
+    <value>Couldn't update the goal. Try again.</value>
+  </data>
+  <data name="StudyPlan_ViewSessions" xml:space="preserve">
+    <value>View sessions</value>
+  </data>
+  <data name="StudyPlan_ViewSessionsHint" xml:space="preserve">
+    <value>Opens the session history for this goal</value>
+  </data>
+  <data name="StudyPlan_WeeklyGoal" xml:space="preserve">
+    <value>Weekly goal</value>
+  </data>
+  <data name="StudyPlan_WeeklyGoalPrompt" xml:space="preserve">
+    <value>Minutes per week for {0}. Leave it empty to remove the goal.</value>
+  </data>
+  <data name="StudyPlan_WeeklyGoalSaveFailed" xml:space="preserve">
+    <value>Couldn't save the weekly goal. Try again.</value>
+  </data>
+  <data name="StudyReminder_DayShortNames" xml:space="preserve">
+    <value>Mon,Tue,Wed,Thu,Fri,Sat,Sun</value>
+  </data>
+  <data name="StudyReminder_EveryDay" xml:space="preserve">
+    <value>Every day</value>
+  </data>
+  <data name="StudyReminder_EveryDaySpoken" xml:space="preserve">
+    <value>every day</value>
+  </data>
+  <data name="StudyReminder_LimitReached" xml:space="preserve">
+    <value>You can have up to {0} reminders.</value>
+  </data>
+  <data name="StudyReminder_ListLast" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="StudyReminder_NextDay" xml:space="preserve">
+    <value>on {0} at {1}</value>
+  </data>
+  <data name="StudyReminder_NextToday" xml:space="preserve">
+    <value>today at {0}</value>
+  </data>
+  <data name="StudyReminder_NextTomorrow" xml:space="preserve">
+    <value>tomorrow at {0}</value>
+  </data>
+  <data name="StudyReminder_NextWeekSameDay" xml:space="preserve">
+    <value>next {0} at {1}</value>
+  </data>
+  <data name="StudyReminder_NoDays" xml:space="preserve">
+    <value>No days</value>
+  </data>
+  <data name="StudyReminder_NoDaysSpoken" xml:space="preserve">
+    <value>no days</value>
+  </data>
+  <data name="StudyReminder_Weekdays" xml:space="preserve">
+    <value>Monday to Friday</value>
+  </data>
+  <data name="StudyReminder_WeekdaysSpoken" xml:space="preserve">
+    <value>Monday to Friday</value>
+  </data>
+  <data name="StudyReminder_Weekends" xml:space="preserve">
+    <value>Weekends</value>
+  </data>
+  <data name="StudyReminder_WeekendsSpoken" xml:space="preserve">
+    <value>on weekends</value>
+  </data>
+  <data name="StudyReminderPlatform_ChannelName" xml:space="preserve">
+    <value>Study reminders</value>
+  </data>
+  <data name="StudyReminderPlatform_NotificationBody" xml:space="preserve">
+    <value>Feel like making a little progress on your study plan?</value>
+  </data>
+  <data name="StudyReminderPlatform_NotificationTitle" xml:space="preserve">
+    <value>Every small step counts</value>
+  </data>
+  <data name="StudySession_AlertBlockDoneMessage" xml:space="preserve">
+    <value>Time for a {0}-min break.</value>
+  </data>
+  <data name="StudySession_AlertBlockDoneTitle" xml:space="preserve">
+    <value>Block {0} done!</value>
+  </data>
+  <data name="StudySession_AlertBreakEndMessage" xml:space="preserve">
+    <value>Block {0} starts: {1} min of study.</value>
+  </data>
+  <data name="StudySession_AlertBreakEndTitle" xml:space="preserve">
+    <value>Break's over</value>
+  </data>
+  <data name="StudySession_DurationHours" xml:space="preserve">
+    <value>{0} h {1:00} min</value>
+  </data>
+  <data name="StudySession_DurationMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="StudyStats_DeletedGoalsName" xml:space="preserve">
+    <value>Other (deleted)</value>
+  </data>
+  <data name="StudyStats_DurationHours" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="StudyStats_DurationHoursMinutes" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="StudyStats_DurationMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="StudyStats_GlobalGoalName" xml:space="preserve">
+    <value>All topics</value>
+  </data>
+  <data name="StudyStats_GoalDescriptionCurrent" xml:space="preserve">
+    <value>{0}: {1} of {2} this week.</value>
+  </data>
+  <data name="StudyStats_GoalDescriptionPast" xml:space="preserve">
+    <value>{0}: {1} of {2} that week.</value>
+  </data>
+  <data name="StudyStats_GoalMet" xml:space="preserve">
+    <value>Goal met!</value>
+  </data>
+  <data name="StudyStats_GoalProgress" xml:space="preserve">
+    <value>{0} / {1} min</value>
+  </data>
+  <data name="StudyStats_Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="StudyStats_PercentUnderOne" xml:space="preserve">
+    <value>&lt;1%</value>
+  </data>
+  <data name="StudyStats_PercentUnderOneSpoken" xml:space="preserve">
+    <value>less than 1%</value>
+  </data>
+  <data name="StudyStats_Remaining_One" xml:space="preserve">
+    <value>{0} to go</value>
+  </data>
+  <data name="StudyStats_Remaining_Other" xml:space="preserve">
+    <value>{0} to go</value>
+  </data>
+  <data name="StudyStats_RemainingPast_One" xml:space="preserve">
+    <value>{0} short</value>
+  </data>
+  <data name="StudyStats_RemainingPast_Other" xml:space="preserve">
+    <value>{0} short</value>
+  </data>
+  <data name="StudyStats_SpokenHours_One" xml:space="preserve">
+    <value>{0} hour</value>
+  </data>
+  <data name="StudyStats_SpokenHours_Other" xml:space="preserve">
+    <value>{0} hours</value>
+  </data>
+  <data name="StudyStats_SpokenHoursAndMinutes" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="StudyStats_SpokenMinutes_One" xml:space="preserve">
+    <value>{0} minute</value>
+  </data>
+  <data name="StudyStats_SpokenMinutes_Other" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="StudyStats_TopicShareDescription" xml:space="preserve">
+    <value>{0}: {1}, {2} of the week</value>
+  </data>
+  <data name="TopicGroup_GoalCountOne" xml:space="preserve">
+    <value>1 goal</value>
+  </data>
+  <data name="TopicGroup_GoalCountOther" xml:space="preserve">
+    <value>{0} goals</value>
+  </data>
+  <data name="TopicGroup_NoWeeklyGoalDescription" xml:space="preserve">
+    <value>No weekly goal for {0}</value>
+  </data>
+  <data name="TopicGroup_SetGoal" xml:space="preserve">
+    <value>Set goal</value>
+  </data>
+  <data name="TopicGroup_WeeklyGoalDescription" xml:space="preserve">
+    <value>Weekly goal for {0}: {1}</value>
+  </data>
+  <data name="TopicGroup_WeeklyGoalLabel" xml:space="preserve">
+    <value>{0} min/wk</value>
+  </data>
+  <data name="Shell_Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Shell_Together" xml:space="preserve">
+    <value>Together</value>
+  </data>
+  <data name="Shell_ProfileAndSettings" xml:space="preserve">
+    <value>Profile and settings</value>
+  </data>
+  <data name="Avatar_Me" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Avatar_OpenProfileDescription" xml:space="preserve">
+    <value>{0}: profile and settings</value>
+  </data>
+  <data name="Together_WelcomeTitle" xml:space="preserve">
+    <value>Study with your friends</value>
+  </data>
+  <data name="Together_WelcomeMessage" xml:space="preserve">
+    <value>An account is optional and your history is never uploaded.</value>
+  </data>
+  <data name="Together_CreateAccount" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="Together_HaveAccount" xml:space="preserve">
+    <value>I already have an account</value>
+  </data>
+  <data name="Together_AccountHint" xml:space="preserve">
+    <value>Opens the account screen</value>
+  </data>
+  <data name="Profile_NavigationFailed" xml:space="preserve">
+    <value>The screen could not be opened. Try again.</value>
+  </data>
+  <data name="Profile_PrivacyHint" xml:space="preserve">
+    <value>Opens the privacy screen</value>
+  </data>
+  <data name="Profile_SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Together_SampleName1" xml:space="preserve">
+    <value>Lucy</value>
+  </data>
+  <data name="Together_SampleName2" xml:space="preserve">
+    <value>George</value>
+  </data>
+  <data name="Together_SampleName3" xml:space="preserve">
+    <value>Martha</value>
+  </data>
+  <data name="Together_SignInAgain" xml:space="preserve">
+    <value>Sign in again</value>
+  </data>
+  <data name="Main_RingCaptionGoal" xml:space="preserve">
+    <value>of your goal</value>
+  </data>
+  <data name="Main_RingCaptionToday" xml:space="preserve">
+    <value>min today</value>
+  </data>
+  <data name="Main_HeroGoalProgress" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Main_HeroNoGoal" xml:space="preserve">
+    <value>Set a weekly goal in Plan to see how much is left.</value>
+  </data>
+  <data name="Main_HeroGoalMet" xml:space="preserve">
+    <value>You have met your weekly goal!</value>
+  </data>
+  <data name="Main_HeroRemaining_One" xml:space="preserve">
+    <value>{0} left to reach your weekly goal</value>
+  </data>
+  <data name="Main_HeroRemaining_Other" xml:space="preserve">
+    <value>{0} left to reach your weekly goal</value>
+  </data>
+  <data name="Main_HeroTodayDescription" xml:space="preserve">
+    <value>You have studied {0} today. No weekly goal set.</value>
+  </data>
+  <data name="Main_TodayChip" xml:space="preserve">
+    <value>{0} today</value>
+  </data>
+  <data name="Main_StreakChip_One" xml:space="preserve">
+    <value>{0}-day streak</value>
+  </data>
+  <data name="Main_StreakChip_Other" xml:space="preserve">
+    <value>{0}-day streak</value>
+  </data>
+  <data name="Main_ThisWeek" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="Main_SetWeeklyGoal" xml:space="preserve">
+    <value>Set weekly goal</value>
+  </data>
+  <data name="Main_SetWeeklyGoalHint" xml:space="preserve">
+    <value>Opens Plan to set your weekly goal</value>
+  </data>
+  <data name="Main_FriendsNowTitle" xml:space="preserve">
+    <value>Friends now</value>
+  </data>
+  <data name="Main_FriendsNowOverflow" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Main_FriendsNowInRoom" xml:space="preserve">
+    <value>You are in a study room</value>
+  </data>
+  <data name="Main_FriendsNowAlone" xml:space="preserve">
+    <value>Nobody else is in your room yet</value>
+  </data>
+  <data name="Main_FriendsNowOne" xml:space="preserve">
+    <value>In your room: {0}</value>
+  </data>
+  <data name="Main_FriendsNowTwo" xml:space="preserve">
+    <value>In your room: {0} and {1}</value>
+  </data>
+  <data name="Main_FriendsNowMany" xml:space="preserve">
+    <value>In your room: {0} and {1} more</value>
+  </data>
+  <data name="Main_BackToRoom" xml:space="preserve">
+    <value>Back to the room</value>
+  </data>
+  <data name="Main_BackToRoomHint" xml:space="preserve">
+    <value>Opens your study room</value>
+  </data>
+  <data name="Main_WeekTotal" xml:space="preserve">
+    <value>{0} this week</value>
+  </data>
+  <data name="Main_WeekBarsDescription" xml:space="preserve">
+    <value>Minutes per day this week: {0}</value>
+  </data>
+  <data name="Main_YourWeek" xml:space="preserve">
+    <value>Your week</value>
+  </data>
+  <data name="Main_OpenReminders" xml:space="preserve">
+    <value>View reminders</value>
+  </data>
+  <data name="Main_NewGoal" xml:space="preserve">
+    <value>New goal</value>
+  </data>
+  <data name="Main_NewGoalShortcut" xml:space="preserve">
+    <value>Ctrl+N</value>
+  </data>
+  <data name="Main_NewGoalHint" xml:space="preserve">
+    <value>Opens Plan with the new goal form. Shortcut: Ctrl+N</value>
+  </data>
+  <data name="Main_StudyToday" xml:space="preserve">
+    <value>To study today</value>
+  </data>
+  <data name="Main_StudyGoalDescription" xml:space="preserve">
+    <value>Study {0}</value>
+  </data>
+  <data name="Progress_DailyGoalLine" xml:space="preserve">
+    <value>Weekly goal pace: {0} a day</value>
+  </data>
+  <data name="StudyPlan_FilterActive" xml:space="preserve">
+    <value>Active ({0})</value>
+  </data>
+  <data name="StudyPlan_FilterCompleted" xml:space="preserve">
+    <value>Completed ({0})</value>
+  </data>
+  <data name="StudyPlan_FilterArchived" xml:space="preserve">
+    <value>Archived ({0})</value>
+  </data>
+  <data name="StudyPlan_FilterSelected" xml:space="preserve">
+    <value>{0}, selected tab</value>
+  </data>
+  <data name="StudyPlan_FilterEmptyActive" xml:space="preserve">
+    <value>You have no active goals. Create a new one or check the completed ones.</value>
+  </data>
+  <data name="StudyPlan_FilterEmptyCompleted" xml:space="preserve">
+    <value>You haven't completed any goals yet.</value>
+  </data>
+  <data name="StudyPlan_FilterEmptyArchived" xml:space="preserve">
+    <value>There are no archived goals.</value>
+  </data>
+  <data name="StudyPlan_MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="StudyPlan_MoreActionsHint" xml:space="preserve">
+    <value>Edit, complete or archive the goal</value>
+  </data>
+  <data name="StudyPlan_NewGoalHint" xml:space="preserve">
+    <value>Opens the new goal form</value>
+  </data>
+  <data name="StudyPlan_NewGoalShortcutHint" xml:space="preserve">
+    <value>Opens the new goal form. Shortcut: Ctrl+N</value>
+  </data>
+  <data name="StudyPlan_CreateFirstGoal" xml:space="preserve">
+    <value>Create my first goal</value>
+  </data>
+  <data name="StudyPlan_DetailSessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="StudyPlan_DetailRemaining" xml:space="preserve">
+    <value>Left to study</value>
+  </data>
+  <data name="StudyPlan_DetailLastSession" xml:space="preserve">
+    <value>Last session</value>
+  </data>
+  <data name="StudyPlan_DetailNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="StudyPlan_DetailRingDescription" xml:space="preserve">
+    <value>{0} of {1} minutes studied</value>
+  </data>
+  <data name="StudyPlan_DetailPlaceholderTitle" xml:space="preserve">
+    <value>Choose a goal</value>
+  </data>
+  <data name="StudyPlan_DetailPlaceholderMessage" xml:space="preserve">
+    <value>Choose a goal from the list to see its progress and sessions.</value>
+  </data>
+  <data name="StudyPlan_ShowDetail" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="StudyPlan_ShowDetailHint" xml:space="preserve">
+    <value>Shows the goal and its sessions in the detail panel</value>
+  </data>
+  <data name="Session_HistorySummaryOne" xml:space="preserve">
+    <value>1 session · {0}</value>
+  </data>
+  <data name="Session_HistorySummaryOther" xml:space="preserve">
+    <value>{0} sessions · {1}</value>
+  </data>
+  <data name="Session_HistoryToggleHint" xml:space="preserve">
+    <value>Shows or hides the sessions</value>
+  </data>
+  <data name="Session_ShortcutsHint" xml:space="preserve">
+    <value>Space: pause · Esc: back</value>
+  </data>
+  <data name="Session_HistoryRowDescription" xml:space="preserve">
+    <value>History: {0}</value>
+  </data>
+  <data name="Social_OfflineTitle" xml:space="preserve">
+    <value>Offline.</value>
+  </data>
+  <data name="Social_OfflineRetryHint" xml:space="preserve">
+    <value>Asks the server for the data again</value>
+  </data>
+  <data name="Activity_StoryFriendWeeklyGoal" xml:space="preserve">
+    <value>met their weekly goal of {0}</value>
+  </data>
+  <data name="Activity_StoryOwnWeeklyGoal" xml:space="preserve">
+    <value>met your weekly goal of {0}</value>
+  </data>
+  <data name="Activity_StoryFriendAchievement" xml:space="preserve">
+    <value>earned the “{0}” achievement</value>
+  </data>
+  <data name="Activity_StoryOwnAchievement" xml:space="preserve">
+    <value>earned the “{0}” achievement</value>
+  </data>
+  <data name="Activity_LoadFailedTitle" xml:space="preserve">
+    <value>The activity couldn't be loaded</value>
+  </data>
+  <data name="FriendProfile_LoadFailedTitle" xml:space="preserve">
+    <value>The profile couldn't be loaded</value>
+  </data>
+  <data name="Friends_ViewProfile" xml:space="preserve">
+    <value>View profile</value>
+  </data>
+  <data name="Friends_RemoveFriendAction" xml:space="preserve">
+    <value>Remove friend</value>
+  </data>
+  <data name="Friends_FriendCodePlaceholder" xml:space="preserve">
+    <value>ABCD-EFGH</value>
+  </data>
+  <data name="ChallengeDetail_GroupHero" xml:space="preserve">
+    <value>Group progress · {0} of {1}</value>
+  </data>
+  <data name="Challenges_NeedsConnection" xml:space="preserve">
+    <value>Needs a connection.</value>
+  </data>
+  <data name="Challenges_NewChallengeOffline" xml:space="preserve">
+    <value>New challenge (needs a connection)</value>
+  </data>
+  <data name="Challenges_HeroOverline" xml:space="preserve">
+    <value>Current challenge</value>
+  </data>
+  <data name="Challenges_PanelPlaceholder" xml:space="preserve">
+    <value>Choose a challenge from the list to see its summary.</value>
+  </data>
+  <data name="Challenges_OpenDetail" xml:space="preserve">
+    <value>Open details</value>
+  </data>
+  <data name="Challenges_AcceptDescription" xml:space="preserve">
+    <value>Accept the challenge “{0}”</value>
+  </data>
+  <data name="Challenges_DeclineDescription" xml:space="preserve">
+    <value>Decline the challenge “{0}”</value>
+  </data>
+  <data name="Room_NextBreak" xml:space="preserve">
+    <value>Next break at {0}</value>
+  </data>
+  <data name="Room_MyStudiedInGoal" xml:space="preserve">
+    <value>You've studied {0} min on “{1}”</value>
+  </data>
+  <data name="Room_PlanTitle" xml:space="preserve">
+    <value>Block plan</value>
+  </data>
+  <data name="Room_ControlsNeedConnection" xml:space="preserve">
+    <value>Room controls need a connection.</value>
+  </data>
+  <data name="Rooms_OfflineMessage" xml:space="preserve">
+    <value>Creating or joining a room needs a connection.</value>
+  </data>
+  <data name="Rooms_NeedsConnection" xml:space="preserve">
+    <value>Needs a connection.</value>
+  </data>
+  <data name="Rooms_FacesOverflow" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="Rooms_InRoomPeople" xml:space="preserve">
+    <value>In the room: {0}</value>
+  </data>
+  <data name="Rooms_EmptyTitle" xml:space="preserve">
+    <value>You're not in a room yet</value>
+  </data>
+  <data name="Rooms_EmptyMessage" xml:space="preserve">
+    <value>Create a room with your block plan or join with a code someone sent you.</value>
+  </data>
+  <data name="Rooms_OpenCreateHint" xml:space="preserve">
+    <value>Opens the form to create a room</value>
+  </data>
+  <data name="Rooms_OpenJoinHint" xml:space="preserve">
+    <value>Opens the field to join with a code</value>
+  </data>
+  <data name="Common_Separator" xml:space="preserve">
+    <value> · </value>
+  </data>
+  <data name="Rooms_CodePlaceholder" xml:space="preserve">
+    <value>ABCD-EFGH</value>
+  </data>
+  <data name="Rooms_CancelFormHint" xml:space="preserve">
+    <value>Closes the form without creating or joining a room</value>
+  </data>
+  <data name="Rooms_InRoomPeople_Two" xml:space="preserve">
+    <value>In the room: {0} and {1}</value>
+  </data>
+  <data name="Rooms_InRoomPeople_More" xml:space="preserve">
+    <value>In the room: {0}, {1} and {2} more</value>
+  </data>
+  <data name="Activity_NeedsConnectionNote" xml:space="preserve">
+    <value>Reacting and withdrawing posts needs a connection.</value>
+  </data>
+  <data name="Friends_NeedsConnectionNote" xml:space="preserve">
+    <value>Adding friends, answering requests, changing your code, removing, blocking and reporting need a connection.</value>
+  </data>
+  <data name="Together_TabSelected" xml:space="preserve">
+    <value>{0}, selected tab</value>
+  </data>
+  <data name="Together_TabNavigationFailed" xml:space="preserve">
+    <value>Couldn't open the tab. Try again.</value>
+  </data>
+  <data name="Session_SummaryTitle" xml:space="preserve">
+    <value>Session complete!</value>
+  </data>
+  <data name="Session_SummaryMinutesCaption" xml:space="preserve">
+    <value>studied in this session</value>
+  </data>
+  <data name="Session_SummaryWeeklyGoal" xml:space="preserve">
+    <value>Weekly goal</value>
+  </data>
+  <data name="Session_SummaryWeekTotal" xml:space="preserve">
+    <value>This week: {0}</value>
+  </data>
+  <data name="Session_SummaryStreakIncrease" xml:space="preserve">
+    <value>+1</value>
+  </data>
+  <data name="Session_SummaryStreakIncreaseDescription" xml:space="preserve">
+    <value>One more day on your streak</value>
+  </data>
+  <data name="Session_SummaryGoal" xml:space="preserve">
+    <value>Goal</value>
+  </data>
+  <data name="Session_SummaryDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Session_SummaryDoneHint" xml:space="preserve">
+    <value>Goes back to the previous screen</value>
+  </data>
+  <data name="Session_SummaryAnother" xml:space="preserve">
+    <value>Another session</value>
+  </data>
+  <data name="Session_SummaryAnotherHint" xml:space="preserve">
+    <value>Starts another session with the same goal</value>
+  </data>
+  <data name="Session_SummaryAnnouncement" xml:space="preserve">
+    <value>Session saved: {0} studied.</value>
+  </data>
+  <data name="TogetherPreview_Badge" xml:space="preserve">
+    <value>Example</value>
+  </data>
+  <data name="TogetherPreview_ActivityCaption" xml:space="preserve">
+    <value>Celebrate each other's progress</value>
+  </data>
+  <data name="TogetherPreview_RoomsCaption" xml:space="preserve">
+    <value>Study together in a room</value>
+  </data>
+  <data name="TogetherPreview_ChallengesCaption" xml:space="preserve">
+    <value>Add up minutes towards a shared goal</value>
+  </data>
+  <data name="TogetherPreview_FriendsCaption" xml:space="preserve">
+    <value>Add friends with a code</value>
+  </data>
+  <data name="TogetherPreview_ActivityStory1" xml:space="preserve">
+    <value>finished Linear algebra</value>
+  </data>
+  <data name="TogetherPreview_ActivityStory2" xml:space="preserve">
+    <value>reached their weekly goal of 6 h</value>
+  </data>
+  <data name="TogetherPreview_ActivityStory3" xml:space="preserve">
+    <value>has studied 5 days in a row</value>
+  </data>
+  <data name="TogetherPreview_ActivityTime1" xml:space="preserve">
+    <value>2 h ago</value>
+  </data>
+  <data name="TogetherPreview_ActivityTime2" xml:space="preserve">
+    <value>5 h ago</value>
+  </data>
+  <data name="TogetherPreview_ActivityTime3" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="TogetherPreview_ReactionApplause" xml:space="preserve">
+    <value>Applause 3</value>
+  </data>
+  <data name="TogetherPreview_ReactionFire" xml:space="preserve">
+    <value>Fire 2</value>
+  </data>
+  <data name="TogetherPreview_ReactionParty" xml:space="preserve">
+    <value>Party 1</value>
+  </data>
+  <data name="TogetherPreview_RoomOverline" xml:space="preserve">
+    <value>Study room</value>
+  </data>
+  <data name="TogetherPreview_RoomName" xml:space="preserve">
+    <value>History review</value>
+  </data>
+  <data name="TogetherPreview_RoomPhase" xml:space="preserve">
+    <value>Study · 18:42</value>
+  </data>
+  <data name="TogetherPreview_PhaseStudy" xml:space="preserve">
+    <value>Study</value>
+  </data>
+  <data name="TogetherPreview_Countdown" xml:space="preserve">
+    <value>18:42</value>
+  </data>
+  <data name="TogetherPreview_RoomBlock" xml:space="preserve">
+    <value>Block 2 of 4</value>
+  </data>
+  <data name="TogetherPreview_InRoomTitle" xml:space="preserve">
+    <value>In the room</value>
+  </data>
+  <data name="TogetherPreview_StatusStudying" xml:space="preserve">
+    <value>Studying</value>
+  </data>
+  <data name="TogetherPreview_StatusBreak" xml:space="preserve">
+    <value>On a break</value>
+  </data>
+  <data name="TogetherPreview_Challenge1Title" xml:space="preserve">
+    <value>600 minutes as a team</value>
+  </data>
+  <data name="TogetherPreview_Challenge1Period" xml:space="preserve">
+    <value>Ends in 5 days</value>
+  </data>
+  <data name="TogetherPreview_Challenge1Progress" xml:space="preserve">
+    <value>340 of 600 min</value>
+  </data>
+  <data name="TogetherPreview_Challenge1Met" xml:space="preserve">
+    <value>1 of 3 have met their goal</value>
+  </data>
+  <data name="TogetherPreview_Challenge2Title" xml:space="preserve">
+    <value>Exam week</value>
+  </data>
+  <data name="TogetherPreview_Challenge2Period" xml:space="preserve">
+    <value>Ends in 2 days</value>
+  </data>
+  <data name="TogetherPreview_Challenge2Progress" xml:space="preserve">
+    <value>480 of 600 min</value>
+  </data>
+  <data name="TogetherPreview_Challenge2Met" xml:space="preserve">
+    <value>2 of 3 have met their goal</value>
+  </data>
+  <data name="TogetherPreview_CodeTitle" xml:space="preserve">
+    <value>Your code</value>
+  </data>
+  <data name="TogetherPreview_Code" xml:space="preserve">
+    <value>ABCD-1234</value>
+  </data>
+  <data name="TogetherPreview_CodeFootnote" xml:space="preserve">
+    <value>Share it with anyone you want to add</value>
+  </data>
+  <data name="TogetherPreview_FriendsTitle" xml:space="preserve">
+    <value>Friends</value>
+  </data>
+  <data name="TogetherPreview_FriendMinutes1" xml:space="preserve">
+    <value>45 min this week</value>
+  </data>
+  <data name="TogetherPreview_FriendMinutes2" xml:space="preserve">
+    <value>2 h 10 min this week</value>
+  </data>
+  <data name="TogetherPreview_FriendMinutes3" xml:space="preserve">
+    <value>20 min this week</value>
+  </data>
+  <data name="Focus_Enter" xml:space="preserve">
+    <value>Focus</value>
+  </data>
+  <data name="Focus_Exit" xml:space="preserve">
+    <value>Exit focus</value>
+  </data>
+  <data name="Focus_EnterHint" xml:space="preserve">
+    <value>Hide notes and history to focus on the timer.</value>
+  </data>
+  <data name="Focus_Shortcuts" xml:space="preserve">
+    <value>Press F or Esc to exit focus</value>
+  </data>
+  <data name="Heatmap_Title" xml:space="preserve">
+    <value>Study consistency</value>
+  </data>
+  <data name="Heatmap_Summary" xml:space="preserve">
+    <value>Last 53 weeks · Study days: {0} · Longest streak in days: {1}</value>
+  </data>
+  <data name="Heatmap_Empty" xml:space="preserve">
+    <value>No study in the last 53 weeks. Finish a session to see your study days here.</value>
+  </data>
+  <data name="Heatmap_Day" xml:space="preserve">
+    <value>{0:D} · {1} min</value>
+  </data>
+  <data name="Heatmap_Less" xml:space="preserve">
+    <value>Less</value>
+  </data>
+  <data name="Heatmap_More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Welcome_Step" xml:space="preserve">
+    <value>Step {0} of 3</value>
+  </data>
+  <data name="Welcome_Skip" xml:space="preserve">
+    <value>Skip this step</value>
+  </data>
+  <data name="Welcome_Exit" xml:space="preserve">
+    <value>Go to Today</value>
+  </data>
+  <data name="Welcome_Goal" xml:space="preserve">
+    <value>What would you like to study?</value>
+  </data>
+  <data name="Welcome_GoalIntro" xml:space="preserve">
+    <value>Set your first goal. You can edit it later in Plan.</value>
+  </data>
+  <data name="Welcome_Weekly" xml:space="preserve">
+    <value>How much time do you have each week?</value>
+  </data>
+  <data name="Welcome_WeeklyIntro" xml:space="preserve">
+    <value>Try 150 minutes, split into five half-hour sessions.</value>
+  </data>
+  <data name="Welcome_Minutes" xml:space="preserve">
+    <value>Minutes per week</value>
+  </data>
+  <data name="Welcome_Save" xml:space="preserve">
+    <value>Save target</value>
+  </data>
+  <data name="Welcome_Ready" xml:space="preserve">
+    <value>Your first session</value>
+  </data>
+  <data name="Welcome_ReadyIntro" xml:space="preserve">
+    <value>Open the timer when you’re ready to start.</value>
+  </data>
+  <data name="Welcome_NoGoal" xml:space="preserve">
+    <value>Your study space is ready</value>
+  </data>
+  <data name="Welcome_NoGoalIntro" xml:space="preserve">
+    <value>You can create your first goal on Today whenever you like.</value>
+  </data>
+  <data name="Welcome_Start" xml:space="preserve">
+    <value>Start studying</value>
+  </data>
+  <data name="Welcome_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Welcome_Reminder" xml:space="preserve">
+    <value>Set a reminder</value>
+  </data>
+  <data name="Welcome_Error" xml:space="preserve">
+    <value>Couldn’t complete this step. Try again.</value>
+  </data>
+  <data name="Welcome_Busy" xml:space="preserve">
+    <value>Preparing your study space</value>
+  </data>
+  <data name="Heatmap_Compact" xml:space="preserve">
+    <value>The map shows the last 26 weeks.</value>
+  </data>
+</root>

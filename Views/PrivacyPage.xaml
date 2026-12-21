@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.PrivacyPage"
+             x:DataType="vm:PrivacyViewModel"
+             Title="{x:Static res:AppResources.Privacy_Title}"
+             Shell.TabBarIsVisible="False">
+    <ContentPage.Resources>
+        <Style x:Key="BulletText" TargetType="Label" BasedOn="{StaticResource BodyMuted}">
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- Una sola superficie de scroll: la lista de bloqueados (hasta SocialLimits.BlockLimit = 500) es la CollectionView,
+         virtualizada; el resto va en su cabecera y su pie. La cabecera y el pie son objetos (ListHeader y ListFooter) que el
+         ViewModel sustituye cuando cambia algo que altera su tamaño: la lista vuelve a crearlos desde la plantilla y los
+         mide con su contenido. Antes eran vistas fijas que solo ocultaban o mostraban partes, no se volvían a medir y
+         dejaban un hueco fijo entre la lista y «Qué datos guarda el servidor». Sin Description en las tarjetas con
+         controles: en iOS ocultaría sus controles a VoiceOver. -->
+    <!-- Fila fija encima de la lista con lo que cambia en cada operación (carga, errores y avisos): así la cabecera de la
+         lista no se recrea al cambiar un interruptor o al desbloquear. -->
+    <Grid RowDefinitions="Auto,*">
+        <helpers:ContentColumn>
+            <VerticalStackLayout>
+                <ActivityIndicator IsVisible="{Binding ShowBusyIndicator}" IsRunning="{Binding ShowBusyIndicator}" Margin="0,8,0,0"
+                                   SemanticProperties.Description="{Binding BusyDescription}" />
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" Margin="0,8,0,0" />
+                <Label IsVisible="{Binding HasStaleNotice}" Text="{Binding StaleNotice}" Style="{StaticResource Footnote}" Margin="0,8,0,0" />
+                <!-- Resultado del último cambio de cualquiera de los interruptores. -->
+                <Label IsVisible="{Binding HasPrivacyError}" Text="{Binding PrivacyError}" Style="{StaticResource ErrorText}" Margin="0,8,0,0" />
+                <Label IsVisible="{Binding HasPrivacyNotice}" Text="{Binding PrivacyNotice}" Style="{StaticResource Footnote}" Margin="0,8,0,0" />
+            </VerticalStackLayout>
+        </helpers:ContentColumn>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Blocked}" SelectionMode="None" Header="{Binding ListHeader}" Footer="{Binding ListFooter}">
+            <CollectionView.Behaviors>
+                <helpers:FadeInBehavior />
+            </CollectionView.Behaviors>
+            <CollectionView.HeaderTemplate>
+                <DataTemplate x:DataType="vm:PrivacyListSection">
+                    <helpers:ContentColumn>
+                        <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,8', Desktop='0,24,0,8'}" Spacing="16">
+                            <Label Text="{x:Static res:AppResources.Privacy_Intro}"
+                                   Style="{StaticResource BodyMuted}" />
+
+                            <Button IsVisible="{Binding ViewModel.ShowContent}" Text="{x:Static res:AppResources.Privacy_Refresh}" Command="{Binding ViewModel.RefreshCommand}"
+                                    Style="{StaticResource SoftActionButton}" HorizontalOptions="Start"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Privacy_RefreshHint}" />
+
+                            <!-- Sin sesión o sesión caducada. -->
+                            <Border Style="{StaticResource Card}" IsVisible="{Binding ViewModel.RequiresSignIn}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{x:Static res:AppResources.Privacy_NeedAccountTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                    <Label Text="{Binding ViewModel.SignInMessage}" Style="{StaticResource BodyMuted}" />
+                                    <Button Text="{x:Static res:AppResources.Privacy_GoToAccount}" Command="{Binding ViewModel.OpenAccountCommand}" Style="{StaticResource ActionButton}"
+                                            HorizontalOptions="Start" SemanticProperties.Hint="{x:Static res:AppResources.Privacy_GoToAccountHint}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Aceptar solicitudes nuevas. -->
+                            <Border Style="{StaticResource Card}" IsVisible="{Binding ViewModel.ShowContent}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{x:Static res:AppResources.Privacy_FriendRequestsTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                    <Grid IsVisible="{Binding ViewModel.HasPrivacy}" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                                        <Label Text="{x:Static res:AppResources.Privacy_AcceptRequests}" Style="{StaticResource LabelText}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <!-- Los dos textos del detalle en la misma celda: la fila mide lo del más alto y cambiar el
+                                             interruptor solo cambia cuál se ve, sin alterar el tamaño de la cabecera. -->
+                                        <Label Grid.Row="1" Style="{StaticResource Footnote}"
+                                               Text="{x:Static res:AppResources.Privacy_AcceptRequestsOnDetail}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding ViewModel.AcceptsFriendRequests}" Value="False">
+                                                    <Setter Property="Opacity" Value="0" />
+                                                    <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Grid.Row="1" Style="{StaticResource Footnote}" Opacity="0" AutomationProperties.IsInAccessibleTree="False"
+                                               Text="{x:Static res:AppResources.Privacy_AcceptRequestsOffDetail}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding ViewModel.AcceptsFriendRequests}" Value="False">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                    <Setter Property="AutomationProperties.IsInAccessibleTree" Value="True" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Switch Grid.RowSpan="2" Grid.Column="1" VerticalOptions="Center"
+                                                IsToggled="{Binding ViewModel.AcceptsFriendRequests}" IsEnabled="{Binding ViewModel.CanToggleRequests}"
+                                                SemanticProperties.Description="{x:Static res:AppResources.Privacy_AcceptRequests}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.Privacy_AcceptRequestsHint}" />
+                                    </Grid>
+                                    <Label IsVisible="{Binding ViewModel.ShowPrivacyUnknown}" Style="{StaticResource BodyMuted}"
+                                           Text="{x:Static res:AppResources.Privacy_SettingUnknown}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Compartir automáticamente (etapa 3): mismo patrón que «Aceptar solicitudes nuevas». Apagados por defecto. -->
+                            <Border Style="{StaticResource Card}" IsVisible="{Binding ViewModel.ShowContent}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{x:Static res:AppResources.Privacy_ShareTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                    <Label Style="{StaticResource BodyMuted}"
+                                           Text="{x:Static res:AppResources.Privacy_ShareIntro}" />
+                                    <Grid IsVisible="{Binding ViewModel.HasPrivacy}" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                                        <Label Text="{x:Static res:AppResources.Privacy_AutoShareAchievements}" Style="{StaticResource LabelText}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.Row="1" Text="{x:Static res:AppResources.Privacy_AutoShareAchievementsDetail}" Style="{StaticResource Footnote}" />
+                                        <Switch Grid.RowSpan="2" Grid.Column="1" VerticalOptions="Center"
+                                                IsToggled="{Binding ViewModel.AutoShareAchievements}" IsEnabled="{Binding ViewModel.CanToggleRequests}"
+                                                SemanticProperties.Description="{x:Static res:AppResources.Privacy_AutoShareAchievements}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.Privacy_AutoShareAchievementsHint}" />
+                                    </Grid>
+                                    <Grid IsVisible="{Binding ViewModel.HasPrivacy}" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                                        <Label Text="{x:Static res:AppResources.Privacy_AutoShareWeeklyGoals}" Style="{StaticResource LabelText}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.Row="1" Text="{x:Static res:AppResources.Privacy_AutoShareWeeklyGoalsDetail}"
+                                               Style="{StaticResource Footnote}" />
+                                        <Switch Grid.RowSpan="2" Grid.Column="1" VerticalOptions="Center"
+                                                IsToggled="{Binding ViewModel.AutoShareWeeklyGoals}" IsEnabled="{Binding ViewModel.CanToggleRequests}"
+                                                SemanticProperties.Description="{x:Static res:AppResources.Privacy_AutoShareWeeklyGoals}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.Privacy_AutoShareWeeklyGoalsHint}" />
+                                    </Grid>
+                                    <Label IsVisible="{Binding ViewModel.ShowPrivacyUnknown}" Style="{StaticResource BodyMuted}"
+                                           Text="{x:Static res:AppResources.Privacy_SettingsUnknown}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+
+                            <!-- Cuentas bloqueadas: cabecera, estados (vacío o desconocido) y la lista. -->
+                            <VerticalStackLayout IsVisible="{Binding ViewModel.ShowContent}" Spacing="4" Padding="0,8,0,0">
+                                <Label Text="{x:Static res:AppResources.Privacy_BlockedTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{x:Static res:AppResources.Privacy_BlockedIntro}"
+                                       Style="{StaticResource Footnote}" />
+                                <Label IsVisible="{Binding ViewModel.IsEmpty}" Text="{x:Static res:AppResources.Privacy_BlockedEmpty}" Style="{StaticResource BodyMuted}" Margin="0,8,0,0" />
+                                <Label IsVisible="{Binding ViewModel.ShowBlockedUnknown}" Style="{StaticResource BodyMuted}" Margin="0,8,0,0"
+                                       Text="{x:Static res:AppResources.Privacy_BlockedUnknown}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </helpers:ContentColumn>
+                </DataTemplate>
+            </CollectionView.HeaderTemplate>
+
+            <!-- Plantilla sin sombra (rendimiento de la lista). La fila se describe una vez, en el nombre. -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:BlockedEntry">
+                    <helpers:ContentColumn>
+                        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,12">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                                <Label Text="{Binding DisplayName}" Style="{StaticResource LabelText}" LineBreakMode="WordWrap"
+                                       SemanticProperties.Description="{Binding Description}" />
+                                <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                                <Button Grid.RowSpan="2" Grid.Column="1" Text="{x:Static res:AppResources.Privacy_Unblock}" Style="{StaticResource LinkButton}" VerticalOptions="Center"
+                                        CommandParameter="{Binding .}"
+                                        Command="{Binding UnblockCommand, Source={RelativeSource AncestorType={x:Type vm:PrivacyViewModel}}, x:DataType=vm:PrivacyViewModel}"
+                                        IsEnabled="{Binding IsIdle, Source={RelativeSource AncestorType={x:Type vm:PrivacyViewModel}}, x:DataType=vm:PrivacyViewModel}"
+                                        SemanticProperties.Description="{Binding UnblockDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Privacy_UnblockHint}" />
+                            </Grid>
+                        </Border>
+                    </helpers:ContentColumn>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.FooterTemplate>
+                <DataTemplate x:DataType="vm:PrivacyListSection">
+                    <helpers:ContentColumn Padding="{OnIdiom Default='0,8,0,32', Desktop='0,8,0,40'}">
+                        <VerticalStackLayout Spacing="16">
+                            <!-- Qué datos guarda el servidor. -->
+                            <Border Style="{StaticResource Card}" IsVisible="{Binding ViewModel.ShowContent}">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{x:Static res:AppResources.Privacy_ServerDataTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                    <Label Text="{x:Static res:AppResources.Privacy_ServerDataIntro}" Style="{StaticResource BodyMuted}" />
+                                    <Label Text="{x:Static res:AppResources.Privacy_ServerDataEmail}" Style="{StaticResource BulletText}" />
+                                    <Label Text="{x:Static res:AppResources.Privacy_ServerDataFriends}" Style="{StaticResource BulletText}" />
+                                    <Label Text="{x:Static res:AppResources.Privacy_ServerDataBlocks}" Style="{StaticResource BulletText}" />
+                                    <Label Text="{x:Static res:AppResources.Privacy_ServerDataShared}" Style="{StaticResource BulletText}" />
+                                    <Label Text="{x:Static res:AppResources.Privacy_ServerDataLocal}"
+                                           Style="{StaticResource LabelText}" Margin="0,4,0,0" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Eliminar la cuenta. Mientras se elimina, no se puede editar. -->
+                            <Border Style="{StaticResource Card}" IsVisible="{Binding ViewModel.ShowContent}">
+                                <VerticalStackLayout Spacing="8" IsEnabled="{Binding ViewModel.IsIdle}">
+                                    <Label Text="{x:Static res:AppResources.Privacy_DeleteAccount}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                    <Label Style="{StaticResource BodyMuted}"
+                                           Text="{x:Static res:AppResources.Privacy_DeleteIntro}" />
+                                    <Label Style="{StaticResource LabelText}"
+                                           Text="{x:Static res:AppResources.Privacy_DeleteLocalNote}" />
+
+                                    <Label Text="{x:Static res:AppResources.Account_Password}" Style="{StaticResource LabelText}" Margin="0,8,0,0" />
+                                    <Border Style="{StaticResource Field}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference DeletePasswordEntry}, x:DataType=Entry}" Value="True">
+                                                <Setter Property="StrokeThickness" Value="2" />
+                                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Entry x:Name="DeletePasswordEntry" Text="{Binding ViewModel.DeletePassword}" IsPassword="True"
+                                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Done"
+                                               SemanticProperties.Description="{x:Static res:AppResources.Privacy_DeletePasswordDescription}"
+                                               SemanticProperties.Hint="{Binding ViewModel.DeletePasswordError}" />
+                                    </Border>
+                                    <Label IsVisible="{Binding ViewModel.HasDeletePasswordError}" Text="{Binding ViewModel.DeletePasswordError}" Style="{StaticResource ErrorText}" />
+
+                                    <!-- En Windows el estilo de CheckBox trae MinWidth=120 (sitio para un texto propio que aquí no se usa) y
+                                         la columna Auto lo respetaba, separando la casilla de su texto: se fija el ancho mínimo a la casilla. -->
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                                        <CheckBox IsChecked="{Binding ViewModel.ConfirmIrreversible}" VerticalOptions="Center" HorizontalOptions="Start"
+                                                  MinimumWidthRequest="{OnPlatform WinUI=32}"
+                                                  SemanticProperties.Description="{x:Static res:AppResources.Privacy_ConfirmIrreversibleDescription}" />
+                                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Privacy_ConfirmIrreversibleLabel}"
+                                               Style="{StaticResource LabelText}" VerticalOptions="Center"
+                                               AutomationProperties.IsInAccessibleTree="False">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ViewModel.ToggleConfirmIrreversibleCommand}" />
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </Grid>
+
+                                    <Label IsVisible="{Binding ViewModel.HasDeleteError}" Text="{Binding ViewModel.DeleteError}" Style="{StaticResource ErrorText}" />
+                                    <Button Text="{x:Static res:AppResources.Privacy_DeleteAccount}" Command="{Binding ViewModel.DeleteAccountCommand}" Style="{StaticResource DestructiveButton}" HorizontalOptions="Start" Margin="0,4,0,0"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Privacy_DeleteHint}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+                    </helpers:ContentColumn>
+                </DataTemplate>
+            </CollectionView.FooterTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

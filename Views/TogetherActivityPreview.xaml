@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Vista previa de Actividad para la bienvenida de Juntos sin cuenta (TogetherWelcomeView, que la crea solo cuando hace
+     falta). Decorativa: datos de ejemplo de los recursos (nunca del usuario), sin bindings ni botones; la bienvenida la
+     saca del árbol accesible y le quita la entrada; PreviewColumns atenúa las tarjetas.
+     Imita las tarjetas de ActivityPage y una sala con Pomodoro. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.TogetherActivityPreview"
+             x:DataType="views:TogetherActivityPreview">
+    <VerticalStackLayout Spacing="12">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Border Style="{StaticResource PreviewChip}">
+                <Label Text="{x:Static res:AppResources.TogetherPreview_Badge}" Style="{StaticResource ChipText}" />
+            </Border>
+            <Label Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_ActivityCaption}" Style="{StaticResource Title3}"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <!-- 1 columna en Compacto y Medio; 2 en Expandido (tres novedades y la sala, en 2 × 2). -->
+        <helpers:AdaptiveColumns Style="{StaticResource PreviewColumns}">
+            <!-- Novedad: avatar de 40, «**Lucía** completó…», hora relativa y reacciones (Label, no botones). -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="40,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                    <helpers:AvatarView Grid.RowSpan="2" Size="40" VerticalOptions="Start"
+                                        Name="{x:Static res:AppResources.Together_SampleName1}" Seed="sample-1" />
+                    <Label Grid.Column="1" Style="{StaticResource LabelText}" LineBreakMode="WordWrap">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{x:Static res:AppResources.Together_SampleName1}" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+                                <Span Text=" " />
+                                <Span Text="{x:Static res:AppResources.TogetherPreview_ActivityStory1}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_ActivityTime1}" Style="{StaticResource Footnote}" />
+                    <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Margin="0,10,0,0">
+                        <Border Style="{StaticResource ReactionChip}">
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_ReactionApplause}" FontSize="13" Padding="10,6" VerticalOptions="Center" />
+                        </Border>
+                        <Border Style="{StaticResource ReactionChip}">
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_ReactionFire}" FontSize="13" Padding="10,6" VerticalOptions="Center" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="40,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                    <helpers:AvatarView Grid.RowSpan="2" Size="40" VerticalOptions="Start"
+                                        Name="{x:Static res:AppResources.Together_SampleName2}" Seed="sample-2" />
+                    <Label Grid.Column="1" Style="{StaticResource LabelText}" LineBreakMode="WordWrap">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{x:Static res:AppResources.Together_SampleName2}" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+                                <Span Text=" " />
+                                <Span Text="{x:Static res:AppResources.TogetherPreview_ActivityStory2}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_ActivityTime2}" Style="{StaticResource Footnote}" />
+                    <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Margin="0,10,0,0">
+                        <Border Style="{StaticResource ReactionChip}">
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_ReactionParty}" FontSize="13" Padding="10,6" VerticalOptions="Center" />
+                        </Border>
+                        <Border Style="{StaticResource ReactionChip}">
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_ReactionApplause}" FontSize="13" Padding="10,6" VerticalOptions="Center" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="40,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                    <helpers:AvatarView Grid.RowSpan="2" Size="40" VerticalOptions="Start"
+                                        Name="{x:Static res:AppResources.Together_SampleName3}" Seed="sample-4" />
+                    <Label Grid.Column="1" Style="{StaticResource LabelText}" LineBreakMode="WordWrap">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{x:Static res:AppResources.Together_SampleName3}" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+                                <Span Text=" " />
+                                <Span Text="{x:Static res:AppResources.TogetherPreview_ActivityStory3}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_ActivityTime3}" Style="{StaticResource Footnote}" />
+                    <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Margin="0,10,0,0">
+                        <Border Style="{StaticResource ReactionChip}">
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_ReactionFire}" FontSize="13" Padding="10,6" VerticalOptions="Center" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Sala con su Pomodoro: fase y cuenta atrás, bloque 2 de 4 (SegmentedBarView, hechos en Brand) y el montón. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_RoomOverline}" Style="{StaticResource Overline}" />
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_RoomName}" Style="{StaticResource Title3}" />
+                    <Border Style="{StaticResource Chip}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{x:Static helpers:Icons.Timer}" Style="{StaticResource ChipIcon}" />
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_RoomPhase}" Style="{StaticResource ChipText}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <helpers:SegmentedBarView Count="4" DoneCount="1" CurrentIndex="1" HeightRequest="10"
+                                              DoneColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_RoomBlock}" Style="{StaticResource Footnote}" />
+                    <HorizontalStackLayout Spacing="-10">
+                        <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{x:Static res:AppResources.Together_SampleName1}" Seed="sample-1" />
+                        <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{x:Static res:AppResources.Together_SampleName2}" Seed="sample-2" />
+                        <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{x:Static res:AppResources.Together_SampleName3}" Seed="sample-4" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </helpers:AdaptiveColumns>
+    </VerticalStackLayout>
+</ContentView>

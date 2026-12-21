@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/server/">
+    <Project Path="server/StudyFlow.Api/StudyFlow.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StudyFlow.Api.Tests/StudyFlow.Api.Tests.csproj" />
+    <Project Path="tests/StudyFlow.Tests/StudyFlow.Tests.csproj" />
+  </Folder>
+  <Project Path="StudyFlow.csproj" />
+</Solution>

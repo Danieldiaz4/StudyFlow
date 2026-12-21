@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Resumen al terminar una sesión (Wow, fase 1): minutos de la sesión, meta semanal o total de la semana, racha, progreso
+     del objetivo, logros nuevos y las acciones «Hecho» y «Otra sesión». Sustituye al cronómetro dentro de SessionTimerView y
+     hereda su BindingContext. El anillo y la racha animan solos del valor de antes al de después (§13) y respetan
+     «reducir movimiento». -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.SessionSummaryView"
+             x:DataType="vm:SessionViewModel">
+    <ContentView.Resources>
+        <Style x:Key="SummaryValue" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="48" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+        </Style>
+    </ContentView.Resources>
+
+    <VerticalStackLayout Spacing="20">
+        <Label Text="{x:Static res:AppResources.Session_SummaryTitle}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"
+               SemanticProperties.HeadingLevel="Level1" />
+
+        <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
+
+        <!-- Cifra de la sesión y su pie. -->
+        <VerticalStackLayout>
+            <Label Text="{Binding SummaryMinutes}" Style="{StaticResource SummaryValue}" />
+            <Label Text="{x:Static res:AppResources.Session_SummaryMinutesCaption}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+        <!-- Meta semanal: el anillo lleva la descripción completa (progreso y lo que falta); los textos visibles no se repiten al lector. -->
+        <VerticalStackLayout IsVisible="{Binding SummaryHasWeeklyGoal}" Spacing="8">
+            <Label Text="{x:Static res:AppResources.Session_SummaryWeeklyGoal}" Style="{StaticResource Overline}" HorizontalTextAlignment="Center"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Grid WidthRequest="176" HeightRequest="176" HorizontalOptions="Center"
+                  SemanticProperties.Description="{Binding SummaryWeekGoalDescription}">
+                <helpers:ProgressRingView Progress="{Binding SummaryWeekProgress}" AnimateChanges="{Binding AnimateSummary}" Thickness="12"
+                                          TrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                          ProgressColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                <Label Text="{Binding SummaryWeekGoalLabel}" Style="{StaticResource LabelText}" HorizontalTextAlignment="Center"
+                       VerticalOptions="Center" HorizontalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+            </Grid>
+            <Label Text="{Binding SummaryWeekGoalRemaining}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center"
+                   AutomationProperties.IsInAccessibleTree="False" />
+        </VerticalStackLayout>
+
+        <!-- Sin meta semanal: solo el total de la semana. -->
+        <Label IsVisible="{Binding SummaryShowWeekTotal}" Text="{Binding SummaryWeekTotal}" Style="{StaticResource BodyMuted}"
+               HorizontalTextAlignment="Center" />
+
+        <!-- Racha: el chip salta al subir el número; «+1» si hoy es el primer día que suma. -->
+        <HorizontalStackLayout IsVisible="{Binding SummaryHasStreak}" Spacing="8" HorizontalOptions="Center">
+            <Border Style="{StaticResource Chip}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}">
+                <Border.Behaviors>
+                    <helpers:PopOnIncreaseBehavior Value="{Binding SummaryStreakDays}" AnimateChanges="{Binding AnimateSummary}" />
+                </Border.Behaviors>
+                <HorizontalStackLayout Spacing="4">
+                    <Label Text="{x:Static helpers:Icons.Fire}" Style="{StaticResource ChipIcon}" FontFamily="{x:Static helpers:Icons.FilledFont}"
+                           TextColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                    <Label Text="{Binding SummaryStreakLabel}" Style="{StaticResource ChipText}" />
+                </HorizontalStackLayout>
+            </Border>
+            <Border IsVisible="{Binding SummaryStreakIncreased}" Style="{StaticResource Chip}" Padding="10,4"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}">
+                <Label Text="{x:Static res:AppResources.Session_SummaryStreakIncrease}" Style="{StaticResource ChipText}"
+                       TextColor="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}"
+                       SemanticProperties.Description="{x:Static res:AppResources.Session_SummaryStreakIncreaseDescription}" />
+            </Border>
+        </HorizontalStackLayout>
+
+        <!-- Progreso del objetivo (solo con duración estimada). La barra es decorativa: «x de y min» ya lo dice. -->
+        <Border IsVisible="{Binding HasGoalProgress}" Style="{StaticResource Card}">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                <Label Grid.ColumnSpan="2" Text="{x:Static res:AppResources.Session_SummaryGoal}" Style="{StaticResource Overline}" />
+                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding GoalTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                <helpers:ProgressBarView Grid.Row="2" Progress="{Binding GoalProgress}" VerticalOptions="Center" Margin="0,6,0,0"
+                                         AutomationProperties.IsInAccessibleTree="False"
+                                         TrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                         ProgressColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding GoalMinutes}" Style="{StaticResource Footnote}" Margin="0,6,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Logros del lote ya reclamado. Sin Description en el contenedor: en iOS ocultaría el botón a VoiceOver. -->
+        <Border IsVisible="{Binding HasCelebration}" Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding CelebrationText}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                <Label Text="{Binding CelebrationDetail}" Style="{StaticResource BodyMuted}" />
+                <Button Text="{x:Static res:AppResources.Main_SeeMyAchievements}" Command="{Binding OpenProfileCommand}" Style="{StaticResource LinkButton}"
+                        HorizontalOptions="Start" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Acciones: «Hecho» es la única principal; «Otra sesión» se deshabilita si no puede empezar otra (CanExecute). -->
+        <VerticalStackLayout Spacing="8">
+            <Button Text="{x:Static res:AppResources.Session_SummaryDone}" Style="{StaticResource ActionButton}" Command="{Binding SummaryDoneCommand}"
+                    SemanticProperties.Hint="{x:Static res:AppResources.Session_SummaryDoneHint}" />
+            <Button Text="{x:Static res:AppResources.Session_SummaryAnother}" Style="{StaticResource SoftActionButton}" Command="{Binding AnotherSessionCommand}"
+                    SemanticProperties.Hint="{x:Static res:AppResources.Session_SummaryAnotherHint}" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

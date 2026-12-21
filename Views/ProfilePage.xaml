@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.ProfilePage" x:DataType="vm:ProfileViewModel"
+             Title="{x:Static res:AppResources.Profile_Title}" Shell.TabBarIsVisible="False">
+    <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+        <CollectionView.Behaviors>
+            <helpers:FadeInBehavior />
+        </CollectionView.Behaviors>
+        <CollectionView.Header>
+            <helpers:ContentColumn>
+                <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,16', Desktop='0,24,0,16'}" Spacing="16">
+                    <!-- Persona: avatar de 72 (decorativo, al lado va el nombre), nombre, nota local y «Editar alias». -->
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
+                        <helpers:AvatarView Grid.RowSpan="2" Size="72" IsSelf="True" Name="{Binding AvatarName}" Seed="{Binding AvatarSeed}"
+                                            VerticalOptions="Start" AutomationProperties.IsInAccessibleTree="False" />
+                        <Label Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource Title1}" VerticalOptions="End" SemanticProperties.HeadingLevel="Level1" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Profile_LocalNote}" Style="{StaticResource BodyMuted}" />
+                    </Grid>
+                    <Button Text="{x:Static res:AppResources.Profile_EditAlias}" Command="{Binding EditAliasCommand}" Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
+                    <Label IsVisible="{Binding HasSharingNotice}" Text="{Binding SharingNotice}" Style="{StaticResource Footnote}" />
+                    <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" SemanticProperties.Description="{x:Static res:AppResources.Profile_Loading}" />
+                    <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                    <Button IsVisible="{Binding HasError}" Text="{x:Static res:AppResources.Common_Retry}" Command="{Binding RetryCommand}" Style="{StaticResource LinkButton}" />
+                    <Label Text="{x:Static res:AppResources.Profile_ShowcaseTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                    <Label IsVisible="{Binding NoFeatured}" Text="{x:Static res:AppResources.Profile_NoFeatured}" Style="{StaticResource BodyMuted}" />
+                    <!-- Acotada a tres elementos; el catálogo se virtualiza abajo. -->
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Featured}" IsEnabled="{Binding CanEdit}" Spacing="12">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AchievementItem">
+                                <Border Style="{StaticResource Card}">
+                                    <VerticalStackLayout Spacing="8">
+                                        <Label Text="{Binding Name}" Style="{StaticResource Title3}" />
+                                        <FlexLayout Wrap="Wrap">
+                                            <!-- El primero no se puede subir ni el último bajar: se deshabilitan sin moverse de sitio. -->
+                                            <Button Text="{x:Static res:AppResources.Profile_MoveUp}" Style="{StaticResource LinkButton}" IsEnabled="{Binding CanMoveUp}" Command="{Binding MoveUpCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding UpDescription}" />
+                                            <Button Text="{x:Static res:AppResources.Profile_MoveDown}" Style="{StaticResource LinkButton}" IsEnabled="{Binding CanMoveDown}" Command="{Binding MoveDownCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding DownDescription}" />
+                                            <Button Text="{x:Static res:AppResources.Profile_RemoveFeatured}" Style="{StaticResource LinkButton}" Command="{Binding RemoveFeaturedCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}" CommandParameter="{Binding .}" SemanticProperties.Description="{Binding RemoveDescription}" />
+                                        </FlexLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{x:Static res:AppResources.Profile_AchievementsTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                    <Label IsVisible="{Binding ShowEmptyState}" Text="{x:Static res:AppResources.Profile_Empty}" Style="{StaticResource BodyMuted}" />
+                </VerticalStackLayout>
+            </helpers:ContentColumn>
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:AchievementItem">
+                <helpers:ContentColumn>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <VerticalStackLayout Spacing="8">
+                            <!-- La tarjeta se describe una sola vez, en el nombre: el resto de etiquetas sale del árbol accesible
+                                 para que no se lean dos veces. Sin Description en el contenedor: en iOS ocultaría «Destacar» a VoiceOver. -->
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Label Text="{Binding Icon}" Style="{StaticResource Icon}" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Title3}" SemanticProperties.Description="{Binding Description}" />
+                            </Grid>
+                            <Label Text="{Binding Condition}" Style="{StaticResource BodyMuted}" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{Binding ProgressLabel}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                            <helpers:ProgressBarView Progress="{Binding Progress}" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{Binding Status}" Style="{StaticResource LabelText}" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{Binding Recognition}" IsVisible="{Binding IsUnlocked}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                            <!-- Compartir (solo con sesión y desbloqueado): estado con icono y texto, no solo color. -->
+                            <Grid IsVisible="{Binding ShowSharing}" ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                                  SemanticProperties.Description="{Binding ShareStatusDescription}">
+                                <Label Text="{Binding ShareIcon}" Style="{StaticResource Icon}" FontSize="20" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{Binding ShareStatus}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </Grid>
+                            <FlexLayout Wrap="Wrap">
+                                <Button Text="{x:Static res:AppResources.Profile_Feature}" Style="{StaticResource LinkButton}" IsVisible="{Binding CanFeature}"
+                                        IsEnabled="{Binding CanEdit, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                        Command="{Binding AddFeaturedCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                        CommandParameter="{Binding .}" SemanticProperties.Description="{Binding FeatureDescription}" />
+                                <Button Text="{x:Static res:AppResources.Friends_Share}" Style="{StaticResource LinkButton}" IsVisible="{Binding CanShare}"
+                                        Command="{Binding ShareCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                        CommandParameter="{Binding .}" SemanticProperties.Description="{Binding ShareDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Profile_ShareHint}" />
+                                <Button Text="{x:Static res:AppResources.Profile_Retract}" Style="{StaticResource LinkButton}" IsVisible="{Binding CanRetract}"
+                                        Command="{Binding RetractCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                        CommandParameter="{Binding .}" SemanticProperties.Description="{Binding RetractDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Profile_RetractHint}" />
+                            </FlexLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </helpers:ContentColumn>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+        <!-- Ajustes (§10 «Fila de ajustes»): filas tocables en una tarjeta con divisores. Sin iconos: el subconjunto de
+             Material Symbols no tiene persona ni candado. -->
+        <CollectionView.Footer>
+            <helpers:ContentColumn Padding="{OnIdiom Default='0,8,0,32', Desktop='0,8,0,40'}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static res:AppResources.Profile_SettingsTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                    <Border Style="{StaticResource Card}" Padding="0">
+                        <VerticalStackLayout>
+                            <Grid Style="{StaticResource SettingsRow}"
+                                  SemanticProperties.Description="{Binding AccountDescription}"
+                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_AccountHint}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenAccountCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="{x:Static res:AppResources.Profile_Account}" Style="{StaticResource SettingsRowTitle}" />
+                                <Label Grid.Column="1" Text="{Binding AccountSummary}" Style="{StaticResource SettingsRowValue}" LineBreakMode="TailTruncation" />
+                                <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" IsVisible="{Binding IsSignedIn}" />
+                            <Grid Style="{StaticResource SettingsRow}" IsVisible="{Binding IsSignedIn}"
+                                  SemanticProperties.Description="{x:Static res:AppResources.Privacy_Title}"
+                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_PrivacyHint}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenPrivacyCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="{x:Static res:AppResources.Privacy_Title}" Style="{StaticResource SettingsRowTitle}" />
+                                <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" />
+                            <Grid Style="{StaticResource SettingsRow}"
+                                  SemanticProperties.Description="{Binding RemindersDescription}"
+                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_RemindersHint}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenRemindersCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="{x:Static res:AppResources.Reminders_Title}" Style="{StaticResource SettingsRowTitle}" />
+                                <Label Grid.Column="1" Text="{Binding RemindersSummary}" Style="{StaticResource SettingsRowValue}" />
+                                <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" />
+                            <Grid Style="{StaticResource SettingsRow}"
+                                  SemanticProperties.Description="{x:Static res:AppResources.Profile_DataDescription}"
+                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_DataHint}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenBackupCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="{x:Static res:AppResources.Backup_Title}" Style="{StaticResource SettingsRowTitle}" />
+                                <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </helpers:ContentColumn>
+        </CollectionView.Footer>
+    </CollectionView>
+</ContentPage>

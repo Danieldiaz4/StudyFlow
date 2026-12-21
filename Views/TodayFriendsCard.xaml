@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- «Amigos ahora» de Hoy (docs/design-system.md §11): personas de la propia sala de estudio, su bloque y «Volver a la
+     sala». Hereda el BindingContext de MainPage. Se usa dos veces: en la columna en móvil (tras el Hero) y en el panel en
+     escritorio; cada uso decide su visibilidad (HasFriendsNow y la clase de ancho). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.TodayFriendsCard"
+             x:DataType="vm:MainViewModel">
+    <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="12">
+            <Label Text="{x:Static res:AppResources.Main_FriendsNowTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <!-- Montón decorativo: el texto de al lado nombra a las personas. -->
+                <HorizontalStackLayout Spacing="-10" VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="-10" BindableLayout.ItemsSource="{Binding FriendsNowAvatars}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FriendAvatarItem">
+                                <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{Binding Name}" Seed="{Binding Seed}" IsSelf="{Binding IsSelf}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                    <Border Style="{StaticResource AvatarOverflow}" IsVisible="{Binding HasFriendsNowOverflow}">
+                        <Label Text="{Binding FriendsNowOverflow}" Style="{StaticResource AvatarOverflowText}" />
+                    </Border>
+                </HorizontalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding FriendsNowText}" Style="{StaticResource LabelText}" />
+                    <Label Text="{Binding FriendsNowPhase}" Style="{StaticResource Footnote}" />
+                </VerticalStackLayout>
+            </Grid>
+            <!-- Ya se está dentro de la sala: «Volver a la sala», no «Unirme». -->
+            <Button Text="{x:Static res:AppResources.Main_BackToRoom}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start"
+                    Command="{Binding OpenRoomCommand}" SemanticProperties.Hint="{x:Static res:AppResources.Main_BackToRoomHint}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

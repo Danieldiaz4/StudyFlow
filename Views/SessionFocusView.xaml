@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.SessionFocusView"
+             x:DataType="vm:SessionViewModel"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}">
+    <Grid>
+        <BoxView x:Name="BreakTint" Color="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}"
+                 Opacity="0" InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+        <ScrollView VerticalOptions="Center">
+            <!-- Una columna (título, anillo y controles) o, si la vista es más ancha que alta (móvil en horizontal), el anillo a
+                 la izquierda y el resto a la derecha. Lo decide el code-behind con el tamaño (ApplyShape). -->
+            <Grid x:Name="Shape" Padding="16,20" RowSpacing="22" ColumnSpacing="32" HorizontalOptions="Center"
+                  RowDefinitions="Auto,Auto,Auto">
+                <Label x:Name="GoalLabel" Text="{Binding GoalTitle}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"
+                       SemanticProperties.HeadingLevel="Level1" MaxLines="2" LineBreakMode="TailTruncation" />
+                <Grid x:Name="Ring" Grid.Row="1" WidthRequest="288" HeightRequest="288" HorizontalOptions="Center" VerticalOptions="Center">
+                    <helpers:ProgressRingView Progress="{Binding GoalProgress}" Thickness="12"
+                                              TrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                              ProgressColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}">
+                        <helpers:ProgressRingView.Triggers>
+                            <DataTrigger TargetType="helpers:ProgressRingView" Binding="{Binding IsPaused}" Value="True">
+                                <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                            </DataTrigger>
+                        </helpers:ProgressRingView.Triggers>
+                    </helpers:ProgressRingView>
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="6">
+                        <Label Text="{Binding StatusLabel}" Style="{StaticResource Overline}" HorizontalTextAlignment="Center" />
+                        <!-- El tamaño sale del anillo (ResizeClock), que ya es grande: el texto del sistema no lo vuelve a escalar
+                             para que quepa dentro. -->
+                        <Label x:Name="TimeLabel" Text="{Binding Elapsed}" FontFamily="OpenSansSemibold" FontSize="48"
+                               FontAutoScalingEnabled="False" LineBreakMode="NoWrap"
+                               HorizontalTextAlignment="Center" SemanticProperties.Hint="{Binding StopwatchDescription}" />
+                        <Label Text="{Binding GoalMinutes}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Grid>
+                <VerticalStackLayout x:Name="Controls" Grid.Row="2" Spacing="22" MaximumWidthRequest="480" VerticalOptions="Center">
+                    <Label IsVisible="{Binding ShowPomodoroProgress}" Text="{Binding BlockLabel}"
+                           Style="{StaticResource Title3}" HorizontalTextAlignment="Center" />
+                    <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}"
+                           Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Button Text="{Binding PauseButtonText}" Command="{Binding PauseCommand}" Style="{StaticResource ActionButton}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}"
+                                TextColor="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}" />
+                        <Button Grid.Column="1" Text="{x:Static res:AppResources.Session_Finish}" Command="{Binding FinishCommand}"
+                                Style="{StaticResource ActionButton}" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="2">
+                        <Button Text="{x:Static res:AppResources.Focus_Exit}" Command="{Binding ToggleFocusCommand}"
+                                HorizontalOptions="Center" Style="{StaticResource LinkButton}" />
+                        <Label IsVisible="{OnPlatform Default=False, WinUI=True}" Text="{x:Static res:AppResources.Focus_Shortcuts}"
+                               HorizontalTextAlignment="Center" Style="{StaticResource Footnote}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+    </Grid>
+</ContentView>

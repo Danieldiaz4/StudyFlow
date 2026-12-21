@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pantalla de inicio: el icono de la app (tesela Brand #244B3D con el libro OnBrand y el marcapáginas Accent #F2A44A)
+     sobre el fondo Bg, definido en StudyFlow.csproj (claro) y en Platforms/Android/Resources/values-night (oscuro). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
+  <rect x="0" y="0" width="456" height="456" rx="104" fill="#244B3D"/>
+  <g transform="translate(228 228) scale(1.45) translate(-228 -236)">
+    <path d="M262 170 L292 164 V236 L277 222 L262 236 Z" fill="#F2A44A"/>
+    <path d="M228 184 C204 166 172 158 136 160 V290 C172 288 204 296 228 312 C252 296 284 288 320 290 V160 C284 158 252 166 228 184 Z M228 184 V312"
+          fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

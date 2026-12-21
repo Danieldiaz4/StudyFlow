@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.SessionPage"
+             x:DataType="vm:SessionViewModel"
+             Title="{Binding GoalTitle}"
+             Shell.TabBarIsVisible="False">
+    <ContentPage.Resources>
+        <!-- Raíz (§11): en Compacto y Medio, una sola lista con el cronómetro en la cabecera; en Expandido, el cronómetro a la
+             izquierda y la nota y el historial a la derecha. -->
+        <Style x:Key="SessionLayout" TargetType="Grid">
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="0,*" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*,*" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <Style x:Key="HistoryHeaderStack" TargetType="VerticalStackLayout">
+            <Setter Property="Spacing" Value="24" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="Padding" Value="{OnIdiom Default='0,16,0,0', Desktop='0,32,0,0'}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="Padding" Value="0,32,16,0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <!-- Nota: en Compacto y Medio, una línea que crece al escribir; en Expandido, 150 de alto. -->
+        <Style x:Key="NoteEditor" TargetType="Editor">
+            <Setter Property="AutoSize" Value="TextChanges" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="HeightRequest" Value="150" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <ContentPage.Triggers>
+        <DataTrigger TargetType="ContentPage" Binding="{Binding IsFocusMode}" Value="True">
+            <Setter Property="Shell.NavBarIsVisible" Value="False" />
+        </DataTrigger>
+    </ContentPage.Triggers>
+    <Grid>
+    <Grid Style="{StaticResource SessionLayout}" IsVisible="{Binding ShowSessionDetails}">
+        <!-- Expandido: cronómetro a la izquierda (anillo de 340). -->
+        <ScrollView StyleClass="ExpandedOnly">
+            <helpers:ContentColumn MaxContentWidth="520" Padding="40,32,24,40">
+                <views:SessionTimerView />
+            </helpers:ContentColumn>
+        </ScrollView>
+
+        <!-- El historial puede crecer: es la lista, con la nota (y en móvil el cronómetro) en la cabecera. -->
+        <CollectionView Grid.Column="1" ItemsSource="{Binding HistoryItems}" SelectionMode="None"
+                        ItemTemplate="{StaticResource SessionHistoryRowTemplate}">
+            <CollectionView.Behaviors>
+                <helpers:FadeInBehavior />
+            </CollectionView.Behaviors>
+            <CollectionView.Header>
+                <helpers:ContentColumn>
+                    <VerticalStackLayout Style="{StaticResource HistoryHeaderStack}">
+                        <views:SessionTimerView StyleClass="NarrowOnly" />
+
+                        <!-- Nota opcional (oculta durante el resumen: la sesión ya está guardada). -->
+                        <VerticalStackLayout IsVisible="{Binding ShowTimer}" Spacing="8">
+                            <Label Text="{x:Static res:AppResources.Session_NoteQuestion}" Style="{StaticResource LabelText}" />
+                            <Border Style="{StaticResource Card}" Padding="8,2" StrokeShape="RoundRectangle 12">
+                                <Editor Text="{Binding Note}" Placeholder="{x:Static res:AppResources.Session_NotePlaceholder}" Style="{StaticResource NoteEditor}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Session_NoteDescription}" />
+                            </Border>
+                            <Label Text="{x:Static res:AppResources.Session_NoteOptional}" Style="{StaticResource SmallLabel}" FontFamily="OpenSansRegular" />
+                        </VerticalStackLayout>
+
+                        <!-- Historial: una fila con el resumen. En móvil la fila despliega las sesiones; en Expandido se ven siempre. -->
+                        <VerticalStackLayout Spacing="0">
+                            <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" Margin="0,0,0,12" />
+                            <Border Padding="16,12" StrokeShape="RoundRectangle 20"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsHistoryCardOpen}" Value="True">
+                                        <Setter Property="StrokeShape" Value="RoundRectangle 20,20,0,0" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <!-- En móvil la fila es un botón enfocable (RowOverlayButton, el último hijo); en Expandido no
+                                     despliega nada y se leen el título y el resumen. -->
+                                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" MinimumHeightRequest="44">
+                                    <Label Grid.RowSpan="2" Text="{x:Static helpers:Icons.Schedule}" Style="{StaticResource Icon}"
+                                           AutomationProperties.IsInAccessibleTree="False" />
+                                    <Label Grid.Column="1" Text="{x:Static res:AppResources.Session_History}" Style="{StaticResource Title3}"
+                                           SemanticProperties.HeadingLevel="Level2" />
+                                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding HistorySummary}" Style="{StaticResource Footnote}" />
+                                    <Label Grid.RowSpan="2" Grid.Column="2" Text="{x:Static helpers:Icons.ExpandMore}" Style="{StaticResource Icon}" FontSize="24"
+                                           IsVisible="{Binding ShowHistoryToggle}" AutomationProperties.IsInAccessibleTree="False">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsHistoryExpanded}" Value="True">
+                                                <Setter Property="Text" Value="{x:Static helpers:Icons.ExpandLess}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Button Grid.RowSpan="2" Grid.ColumnSpan="3" Style="{StaticResource RowOverlayButton}"
+                                            IsVisible="{Binding ShowHistoryToggle}" Command="{Binding ToggleHistoryCommand}"
+                                            SemanticProperties.Description="{Binding HistoryRowDescription}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Session_HistoryToggleHint}" />
+                                </Grid>
+                            </Border>
+                            <BoxView Style="{StaticResource Divider}" IsVisible="{Binding IsHistoryCardOpen}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </helpers:ContentColumn>
+            </CollectionView.Header>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="{OnIdiom Default=32, Desktop=40}" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </Grid>
+    <!-- El contenido de enfoque solo se crea mientras está activo, sin otro reloj en segundo plano. -->
+    <ContentView x:Name="FocusHost" IsVisible="{Binding IsFocusMode}" />
+    </Grid>
+</ContentPage>

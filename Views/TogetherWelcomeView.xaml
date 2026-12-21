@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bienvenida de Juntos sin cuenta (docs/design-system.md §12 «Sin cuenta»): una sola pantalla común en las cuatro
+     subsecciones en lugar de un aviso «Necesitas una cuenta» por página. Los botones ejecutan AccountCommand.
+     Debajo, en las cuatro pestañas (Preview != None) y solo en modo bienvenida, una vista previa decorativa de la pestaña
+     (Views/Together*Preview). El code-behind la crea la primera vez que hace falta: con cuenta no se crea nunca. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.TogetherWelcomeView"
+             x:DataType="views:TogetherWelcomeView"
+             x:Name="Root">
+    <VerticalStackLayout Spacing="16">
+        <Border Style="{StaticResource HeroCard}">
+            <!-- En anchos cómodos, acciones junto al mensaje. En móvil se apilan en orden de lectura. -->
+            <helpers:AdaptiveColumns MaxColumns="2" MinColumnWidth="280" ColumnSpacing="24" RowSpacing="16">
+                <VerticalStackLayout Spacing="8">
+                    <!-- Montón de avatares de ejemplo (decorativo, §10): 40 de diámetro, solapados 10 y alineados a la izquierda.
+                         Con borde Surface (IsStacked): separa los círculos entre sí y, en oscuro, del fondo Hero. -->
+                    <HorizontalStackLayout Spacing="-10" HorizontalOptions="Start" Margin="0,0,0,4" AutomationProperties.IsInAccessibleTree="False">
+                        <helpers:AvatarView Size="40" IsStacked="True" Name="{x:Static res:AppResources.Together_SampleName1}" Seed="sample-1"
+                                            AutomationProperties.IsInAccessibleTree="False" />
+                        <helpers:AvatarView Size="40" IsStacked="True" Name="{x:Static res:AppResources.Together_SampleName2}" Seed="sample-2"
+                                            AutomationProperties.IsInAccessibleTree="False" />
+                        <helpers:AvatarView Size="40" IsStacked="True" Name="{x:Static res:AppResources.Together_SampleName3}" Seed="sample-4"
+                                            AutomationProperties.IsInAccessibleTree="False" />
+                    </HorizontalStackLayout>
+                    <Label Text="{x:Static res:AppResources.Together_WelcomeTitle}" Style="{StaticResource HeroTitle}" FontSize="20"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{x:Static res:AppResources.Together_WelcomeMessage}" Style="{StaticResource HeroFootnote}" FontSize="15"
+                           IsVisible="{Binding IsWelcome, Source={x:Reference Root}}" />
+                    <!-- Sesión caducada: ya hay cuenta, así que se explica y solo se ofrece volver a entrar. -->
+                    <Label Text="{Binding Message, Source={x:Reference Root}}" Style="{StaticResource HeroFootnote}" FontSize="15"
+                           IsVisible="{Binding IsSessionExpired, Source={x:Reference Root}}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                    <Button Text="{x:Static res:AppResources.Together_CreateAccount}" Style="{StaticResource AccentButton}"
+                            IsVisible="{Binding IsWelcome, Source={x:Reference Root}}"
+                            Command="{Binding AccountCommand, Source={x:Reference Root}}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.Together_AccountHint}" />
+                    <Button Text="{x:Static res:AppResources.Together_SignInAgain}" Style="{StaticResource AccentButton}"
+                            IsVisible="{Binding IsSessionExpired, Source={x:Reference Root}}"
+                            Command="{Binding AccountCommand, Source={x:Reference Root}}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.Together_AccountHint}" />
+                    <!-- Enlace sobre Hero: texto OnHero (el Brand del LinkButton no tiene contraste sobre el verde oscuro). -->
+                    <Button Text="{x:Static res:AppResources.Together_HaveAccount}" Style="{StaticResource HeroLinkButton}" HorizontalOptions="Center"
+                            IsVisible="{Binding IsWelcome, Source={x:Reference Root}}"
+                            Command="{Binding AccountCommand, Source={x:Reference Root}}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.Together_AccountHint}" />
+                </VerticalStackLayout>
+            </helpers:AdaptiveColumns>
+        </Border>
+
+        <!-- Vista previa de la pestaña: vacía y oculta hasta que el code-behind le asigna su Content (una vez). Decorativa:
+             fuera del árbol accesible (también sus hijos, ver HideFromAccessibility), sin entrada y con las tarjetas atenuadas. -->
+        <ContentView x:Name="PreviewHost" IsVisible="False"
+                     InputTransparent="True" CascadeInputTransparent="True"
+                     AutomationProperties.IsInAccessibleTree="False" />
+    </VerticalStackLayout>
+</ContentView>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.FriendProfilePage"
+             x:DataType="vm:FriendProfileViewModel"
+             Title="{Binding DisplayName}"
+             Shell.TabBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Sin conexión (§12): aviso fijo arriba; las tarjetas en caché, al 70 %. -->
+        <helpers:ContentColumn IsVisible="{Binding HasStaleNotice}" Padding="{OnIdiom Default='20,12,20,0', Desktop='24,16,24,0'}">
+            <views:OfflineBannerView Message="{Binding StaleNotice}" RetryCommand="{Binding RefreshCommand}" />
+        </helpers:ContentColumn>
+
+        <!-- Una sola superficie de scroll: los logros compartidos (pueden crecer) en la CollectionView virtualizada; la
+             vitrina (como mucho tres) va en la cabecera con BindableLayout, en columnas si caben. Detalle: columna de 680. -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Achievements}" SelectionMode="None">
+            <CollectionView.Behaviors>
+                <helpers:FadeInBehavior />
+            </CollectionView.Behaviors>
+            <CollectionView.Header>
+                <helpers:ContentColumn>
+                    <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,16', Desktop='0,24,0,16'}" Spacing="16">
+                        <!-- Cabecera (§10): avatar de 72 con el color de su Id público (decorativo: el nombre va al lado). -->
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <helpers:AvatarView Size="72" VerticalOptions="Start" Name="{Binding DisplayName}" Seed="{Binding AvatarSeed}"
+                                                AutomationProperties.IsInAccessibleTree="False" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label Text="{Binding DisplayName}" Style="{StaticResource Title1}" SemanticProperties.HeadingLevel="Level1" />
+                                <Label Text="{x:Static res:AppResources.FriendProfile_Intro}" Style="{StaticResource BodyMuted}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}"
+                                           SemanticProperties.Description="{x:Static res:AppResources.FriendProfile_Loading}" />
+                        <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+                        <!-- Error sin datos ni copia anterior (§12). -->
+                        <views:EmptyStateView IsVisible="{Binding ShowUnknown}" IsError="True"
+                                              Title="{x:Static res:AppResources.FriendProfile_LoadFailedTitle}"
+                                              Message="{x:Static res:AppResources.FriendProfile_Unknown}"
+                                              ActionText="{x:Static res:AppResources.Common_Retry}"
+                                              ActionHint="{x:Static res:AppResources.FriendProfile_RefreshHint}"
+                                              ActionCommand="{Binding RefreshCommand}" />
+
+                        <!-- Sin sesión o sesión caducada. -->
+                        <Border Style="{StaticResource Card}" IsVisible="{Binding RequiresSignIn}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{x:Static res:AppResources.Friends_SignInRequiredTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{Binding SignInMessage}" Style="{StaticResource BodyMuted}" />
+                                <Button Text="{x:Static res:AppResources.Friends_GoToAccount}" Command="{Binding OpenAccountCommand}" Style="{StaticResource ActionButton}" HorizontalOptions="Start"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Friends_GoToAccountHint}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <VerticalStackLayout IsVisible="{Binding ShowContent}" Spacing="12">
+                            <Label Text="{Binding ShowcaseTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label IsVisible="{Binding NoShowcase}" Text="{x:Static res:AppResources.FriendProfile_NoShowcase}" Style="{StaticResource BodyMuted}" />
+                            <!-- Acotada a tres elementos: 1 columna en el móvil y hasta 3 en la columna de 680. -->
+                            <helpers:AdaptiveColumns BindableLayout.ItemsSource="{Binding Showcase}" MinColumnWidth="200" ColumnSpacing="12" RowSpacing="12">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SharedAchievementEntry">
+                                        <Border Style="{StaticResource Card}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding HasStaleNotice, Source={RelativeSource AncestorType={x:Type vm:FriendProfileViewModel}}, x:DataType=vm:FriendProfileViewModel}" Value="True">
+                                                    <Setter Property="Opacity" Value="{StaticResource CachedContentOpacity}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2"
+                                                  SemanticProperties.Description="{Binding Description}">
+                                                <Label Grid.RowSpan="2" Text="{Binding Icon}" Style="{StaticResource IconFilled}" VerticalOptions="Start" AutomationProperties.IsInAccessibleTree="False"
+                                                       TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                                <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Title3}"
+                                                       AutomationProperties.IsInAccessibleTree="False" />
+                                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Detail}" Style="{StaticResource Footnote}"
+                                                       AutomationProperties.IsInAccessibleTree="False" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </helpers:AdaptiveColumns>
+                            <Label Text="{x:Static res:AppResources.FriendProfile_SharedAchievementsTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" Margin="0,8,0,0" />
+                            <Label IsVisible="{Binding ShowEmptyState}" Text="{x:Static res:AppResources.FriendProfile_Empty}" Style="{StaticResource BodyMuted}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </helpers:ContentColumn>
+            </CollectionView.Header>
+
+            <!-- Plantilla sin sombra (rendimiento de la lista). La tarjeta se describe una vez. -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:SharedAchievementEntry">
+                    <helpers:ContentColumn>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding HasStaleNotice, Source={RelativeSource AncestorType={x:Type vm:FriendProfileViewModel}}, x:DataType=vm:FriendProfileViewModel}" Value="True">
+                                    <Setter Property="Opacity" Value="{StaticResource CachedContentOpacity}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2"
+                                  SemanticProperties.Description="{Binding Description}">
+                                <Label Grid.RowSpan="3" Text="{Binding Icon}" Style="{StaticResource Icon}" VerticalOptions="Start" />
+                                <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Title3}"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Condition}" Style="{StaticResource BodyMuted}"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Detail}" Style="{StaticResource Footnote}"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </Grid>
+                        </Border>
+                    </helpers:ContentColumn>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="32" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </Grid>
+</ContentPage>

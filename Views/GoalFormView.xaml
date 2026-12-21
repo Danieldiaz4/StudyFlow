@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Campos y acciones del formulario «Nuevo objetivo» de Plan (design-system §6). Hereda el BindingContext de StudyPlanPage.
+     Se usa dos veces: dentro de la tarjeta plegable de la lista (Compacto y Medio) y en el panel de detalle (Expandido);
+     cada uso decide su visibilidad. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:models="clr-namespace:StudyFlow.Models"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.GoalFormView"
+             x:DataType="vm:StudyPlanViewModel">
+    <Grid ColumnSpacing="12" RowSpacing="6" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{OnIdiom Default=80, Desktop=112}" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Label Grid.ColumnSpan="2" Text="{x:Static res:AppResources.StudyPlan_Topic}" Style="{StaticResource FieldLabel}" />
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Field}">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference TopicEntry}, x:DataType=Entry}" Value="True">
+                    <Setter Property="StrokeThickness" Value="2" />
+                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Entry x:Name="TopicEntry" Placeholder="{x:Static res:AppResources.StudyPlan_TopicPlaceholder}" Text="{Binding TopicName}"
+                   SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_TopicDescription}" />
+        </Border>
+
+        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{x:Static res:AppResources.StudyPlan_Goal}" Style="{StaticResource FieldLabel}" />
+        <Border Grid.Row="3" Grid.ColumnSpan="2" Style="{StaticResource Field}">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference GoalEntry}, x:DataType=Entry}" Value="True">
+                    <Setter Property="StrokeThickness" Value="2" />
+                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Entry x:Name="GoalEntry" Placeholder="{x:Static res:AppResources.StudyPlan_GoalPlaceholder}" Text="{Binding GoalTitle}"
+                   SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_GoalDescription}" />
+        </Border>
+
+        <Label Grid.Row="4" Text="{x:Static res:AppResources.StudyPlan_Minutes}" Style="{StaticResource FieldLabel}" />
+        <Label Grid.Row="4" Grid.Column="1" Text="{x:Static res:AppResources.StudyPlan_Priority}" Style="{StaticResource FieldLabel}" />
+        <Border Grid.Row="5" Style="{StaticResource Field}">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference MinutesEntry}, x:DataType=Entry}" Value="True">
+                    <Setter Property="StrokeThickness" Value="2" />
+                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Entry x:Name="MinutesEntry" Keyboard="Numeric" Text="{Binding EstimatedMinutes}"
+                   SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_MinutesDescription}" />
+        </Border>
+        <Border Grid.Row="5" Grid.Column="1" Style="{StaticResource Field}" Padding="4"
+                SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_Priority}">
+            <Grid ColumnDefinitions="*,1.3*,*" ColumnSpacing="4">
+                <Button Text="{x:Static res:AppResources.StudyGoal_PriorityLow}" Style="{StaticResource SegmentButton}"
+                        Command="{Binding SelectPriorityCommand}" CommandParameter="{x:Static models:GoalPriority.Baja}"
+                        SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_PriorityLowDescription}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding Priority}" Value="{x:Static models:GoalPriority.Baja}">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Grid.Column="1" Text="{x:Static res:AppResources.StudyGoal_PriorityMedium}" Style="{StaticResource SegmentButton}"
+                        Command="{Binding SelectPriorityCommand}" CommandParameter="{x:Static models:GoalPriority.Media}"
+                        SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_PriorityMediumDescription}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding Priority}" Value="{x:Static models:GoalPriority.Media}">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Grid.Column="2" Text="{x:Static res:AppResources.StudyGoal_PriorityHigh}" Style="{StaticResource SegmentButton}"
+                        Command="{Binding SelectPriorityCommand}" CommandParameter="{x:Static models:GoalPriority.Alta}"
+                        SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_PriorityHighDescription}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding Priority}" Value="{x:Static models:GoalPriority.Alta}">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
+        </Border>
+
+        <HorizontalStackLayout x:Name="Actions" Grid.Row="6" Grid.ColumnSpan="2" HorizontalOptions="End" Spacing="8" Margin="0,10,0,0">
+            <Button Text="{x:Static res:AppResources.Common_Cancel}" Style="{StaticResource TextButton}" Command="{Binding CancelFormCommand}" />
+            <Button Text="{x:Static res:AppResources.StudyPlan_SaveGoal}" Command="{Binding AddCommand}" />
+        </HorizontalStackLayout>
+    </Grid>
+</ContentView>

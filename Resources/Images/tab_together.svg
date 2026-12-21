@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Juntos (contorno). Icono propio: el subconjunto de Material Symbols no incluye «group» (ver Helpers/Icons.cs). -->
+  <circle cx="9" cy="8" r="3" fill="none" stroke="#000000" stroke-width="2"/>
+  <path d="M2 19.5v-1c0-2.3 3.1-3.5 7-3.5s7 1.2 7 3.5v1z" fill="none" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M15.5 5.6a3 3 0 1 1 0 5.8" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+  <path d="M18 15c2.3.4 4 1.5 4 3.5v1h-3" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

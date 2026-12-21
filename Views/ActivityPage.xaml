@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             x:Class="StudyFlow.Views.ActivityPage"
+             x:DataType="vm:ActivityViewModel"
+             Title="{x:Static res:AppResources.Activity_Title}">
+    <!-- Juntos (§5): el título de la sección y, solo en móvil, el avatar que abre Tú. El Title de la página es la
+         etiqueta de su pestaña superior. -->
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="{OnIdiom Default='0,0,16,0', Desktop='0'}">
+            <Label Text="{x:Static res:AppResources.Shell_Together}" Style="{StaticResource Title2}" VerticalOptions="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <helpers:AvatarView Grid.Column="1" Style="{StaticResource HeaderAvatar}"
+                                Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                SemanticProperties.Description="{Binding CurrentUser.Description}">
+                <helpers:AvatarView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
+                </helpers:AvatarView.GestureRecognizers>
+            </helpers:AvatarView>
+        </Grid>
+    </Shell.TitleView>
+
+    <!-- Las novedades se leen en una columna centrada de 760 en todos los anchos (§11 «Juntos · Actividad»): es una sola
+         lista de frases cortas, y a 1200 las tarjetas quedarían como líneas larguísimas con el icono lejos del texto. 760
+         es el mismo ancho que el detalle de Plan. Al ser un valor fijo, las filas no llevan AdaptiveTrigger (coste por fila). -->
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Escritorio: pestañas Actividad · Salas · Retos · Amigos (en móvil, las nativas del Tab de Shell). -->
+        <views:TogetherTabsView BindingContext="{Binding TogetherTabs}" IsVisible="{OnPlatform Default=False, WinUI=True}" />
+
+        <!-- Sin conexión (§12): aviso fijo arriba y la copia en caché debajo, al 70 %. -->
+        <helpers:ContentColumn Grid.Row="1" MaxContentWidth="760" Padding="{OnIdiom Default='20,12,20,0', Desktop='24,16,24,0'}"
+                               IsVisible="{Binding HasStaleNotice}">
+            <views:OfflineBannerView Message="{Binding StaleNotice}" RetryCommand="{Binding RefreshCommand}" />
+        </helpers:ContentColumn>
+
+        <!-- Una sola superficie de scroll: RefreshView con la CollectionView virtualizada (nunca dentro de un ScrollView).
+             La cabecera lleva los estados (carga, error, vacío) y el pie, la carga de más páginas. -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}"
+                     RefreshColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}">
+            <CollectionView ItemsSource="{Binding Items}" SelectionMode="None"
+                            RemainingItemsThreshold="5" RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
+                <CollectionView.Behaviors>
+                    <helpers:FadeInBehavior />
+                </CollectionView.Behaviors>
+                <CollectionView.Header>
+                    <helpers:ContentColumn MaxContentWidth="760">
+                        <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,8', Desktop='0,24,0,8'}" Spacing="16">
+                            <!-- Sin cuenta solo se ve la bienvenida. -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding ShowContent}">
+                                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                    <Label Text="{x:Static res:AppResources.Activity_Intro}" Style="{StaticResource BodyMuted}" />
+                                    <Label Text="{x:Static res:AppResources.Activity_Footnote}" Style="{StaticResource Footnote}" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="{x:Static res:AppResources.Activity_Refresh}" Command="{Binding RefreshCommand}"
+                                        Style="{StaticResource LinkButton}" VerticalOptions="Start"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Activity_RefreshHint}" />
+                            </Grid>
+
+                            <ActivityIndicator IsVisible="{Binding ShowBusyIndicator}" IsRunning="{Binding ShowBusyIndicator}"
+                                               SemanticProperties.Description="{x:Static res:AppResources.Activity_Loading}" />
+                            <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                            <!-- Sin conexión: reaccionar y retirar se deshabilitan y se dice una vez, no en cada tarjeta. -->
+                            <Label IsVisible="{Binding HasStaleNotice}" Text="{x:Static res:AppResources.Activity_NeedsConnectionNote}" Style="{StaticResource Footnote}" />
+
+                            <!-- Sin sesión o sesión caducada: bienvenida común de Juntos (§12), con la vista previa de esta pestaña. -->
+                            <views:TogetherWelcomeView Preview="Activity" IsVisible="{Binding RequiresSignIn}" AccountCommand="{Binding OpenAccountCommand}"
+                                                       IsSessionExpired="{Binding IsSessionExpired}" Message="{Binding SignInMessage}" />
+
+                            <!-- Error sin datos ni copia anterior (p. ej. sin conexión la primera vez). -->
+                            <views:EmptyStateView IsVisible="{Binding ShowUnknown}" IsError="True"
+                                                  Title="{x:Static res:AppResources.Activity_LoadFailedTitle}"
+                                                  Message="{x:Static res:AppResources.Activity_LoadFailed}"
+                                                  ActionText="{x:Static res:AppResources.Common_Retry}"
+                                                  ActionHint="{x:Static res:AppResources.Activity_RefreshHint}"
+                                                  ActionCommand="{Binding RefreshCommand}" />
+
+                            <!-- Vacío (en la cabecera, no como EmptyView, para que se vea junto a ella en todas las plataformas). -->
+                            <views:EmptyStateView IsVisible="{Binding ShowEmptyState}" Glyph="{x:Static helpers:Icons.Flag}"
+                                                  Title="{x:Static res:AppResources.Activity_EmptyTitle}"
+                                                  Message="{x:Static res:AppResources.Activity_EmptyMessage}"
+                                                  ActionText="{x:Static res:AppResources.Activity_GoToFriends}"
+                                                  ActionHint="{x:Static res:AppResources.Activity_GoToFriendsHint}"
+                                                  ActionCommand="{Binding OpenFriendsCommand}" />
+                        </VerticalStackLayout>
+                    </helpers:ContentColumn>
+                </CollectionView.Header>
+
+                <!-- Tarjeta sin sombra (rendimiento de la lista): avatar, «**Jorge** cumplió su meta semanal de 6 h», hora relativa
+                     y el icono del logro a la derecha; debajo, las reacciones o, en las propias, el recuento y Retirar. En las
+                     ajenas, un botón transparente sobre la cabecera abre el perfil del autor (toque, ratón y foco de teclado) y es
+                     el que la describe; los botones de reacción van fuera de él para que los lectores de pantalla los vean. -->
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ActivityEntry">
+                        <helpers:ContentColumn MaxContentWidth="760">
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                                <Border.Triggers>
+                                    <!-- Solo las ajenas son tocables: el resalte con el ratón, solo en ellas. -->
+                                    <DataTrigger TargetType="Border" Binding="{Binding CanReact}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource TappableCard}" />
+                                    </DataTrigger>
+                                    <!-- Sin conexión (§12): solo las tarjetas en caché bajan al 70 %; los estados de la cabecera, no. -->
+                                    <DataTrigger TargetType="Border" Binding="{Binding HasStaleNotice, Source={RelativeSource AncestorType={x:Type vm:ActivityViewModel}}, x:DataType=vm:ActivityViewModel}" Value="True">
+                                        <Setter Property="Opacity" Value="{StaticResource CachedContentOpacity}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="12">
+                                    <Grid>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2"
+                                              SemanticProperties.Description="{Binding HeaderDescription}">
+                                            <helpers:AvatarView Grid.RowSpan="2" Size="40" VerticalOptions="Start"
+                                                                Name="{Binding AuthorName}" Seed="{Binding AvatarSeed}" IsSelf="{Binding IsOwn}"
+                                                                AutomationProperties.IsInAccessibleTree="False" />
+                                            <Label Grid.Column="1" Style="{StaticResource LabelText}" LineBreakMode="WordWrap"
+                                                   AutomationProperties.IsInAccessibleTree="False">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="{Binding AuthorName}" FontFamily="OpenSansSemibold" FontAttributes="Bold" />
+                                                        <Span Text=" " />
+                                                        <Span Text="{Binding StoryAction}" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding RelativeDate}" Style="{StaticResource Footnote}"
+                                                   AutomationProperties.IsInAccessibleTree="False" />
+                                            <Label Grid.RowSpan="2" Grid.Column="2" Text="{Binding Icon}" Style="{StaticResource IconFilled}" AutomationProperties.IsInAccessibleTree="False"
+                                                   VerticalOptions="Start"
+                                                   TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                        </Grid>
+                                        <Button IsVisible="{Binding CanReact}" Style="{StaticResource RowOverlayButton}"
+                                                CommandParameter="{Binding .}"
+                                                Command="{Binding OpenAuthorCommand, Source={RelativeSource AncestorType={x:Type vm:ActivityViewModel}}, x:DataType=vm:ActivityViewModel}"
+                                                SemanticProperties.Description="{Binding Description}"
+                                                SemanticProperties.Hint="{Binding AuthorHint}" />
+                                    </Grid>
+
+                                    <!-- Reacciones (ajenas), con el estilo global ReactionChip. Mi reacción: «✓» en el texto,
+                                         BrandSoft y borde Brand (no solo color). Una reacción en vuelo deshabilita las cuatro. -->
+                                    <FlexLayout IsVisible="{Binding CanReact}" IsEnabled="{Binding CanUseNetwork, Source={RelativeSource AncestorType={x:Type vm:ActivityViewModel}}, x:DataType=vm:ActivityViewModel}" Wrap="Wrap" AlignItems="Center">
+                                        <Border Style="{StaticResource ReactionChip}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Applause.IsMine}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Button Text="{Binding Applause.Text}" Style="{StaticResource ReactionButton}"
+                                                    Command="{Binding ReactCommand}" CommandParameter="{Binding Applause}"
+                                                    SemanticProperties.Description="{Binding Applause.Description}"
+                                                    SemanticProperties.Hint="{Binding Applause.Hint}" />
+                                        </Border>
+                                        <Border Style="{StaticResource ReactionChip}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Cheer.IsMine}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Button Text="{Binding Cheer.Text}" Style="{StaticResource ReactionButton}"
+                                                    Command="{Binding ReactCommand}" CommandParameter="{Binding Cheer}"
+                                                    SemanticProperties.Description="{Binding Cheer.Description}"
+                                                    SemanticProperties.Hint="{Binding Cheer.Hint}" />
+                                        </Border>
+                                        <Border Style="{StaticResource ReactionChip}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Fire.IsMine}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Button Text="{Binding Fire.Text}" Style="{StaticResource ReactionButton}"
+                                                    Command="{Binding ReactCommand}" CommandParameter="{Binding Fire}"
+                                                    SemanticProperties.Description="{Binding Fire.Description}"
+                                                    SemanticProperties.Hint="{Binding Fire.Hint}" />
+                                        </Border>
+                                        <Border Style="{StaticResource ReactionChip}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Party.IsMine}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Button Text="{Binding Party.Text}" Style="{StaticResource ReactionButton}"
+                                                    Command="{Binding ReactCommand}" CommandParameter="{Binding Party}"
+                                                    SemanticProperties.Description="{Binding Party.Description}"
+                                                    SemanticProperties.Hint="{Binding Party.Hint}" />
+                                        </Border>
+                                    </FlexLayout>
+
+                                    <!-- Propias: no se reacciona; se pueden retirar. -->
+                                    <Grid IsVisible="{Binding IsOwn}" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <Label Text="{Binding ReactionsSummary}" Style="{StaticResource Footnote}" VerticalOptions="Center" />
+                                        <Button Grid.Column="1" IsEnabled="{Binding CanUseNetwork, Source={RelativeSource AncestorType={x:Type vm:ActivityViewModel}}, x:DataType=vm:ActivityViewModel}" Text="{x:Static res:AppResources.Activity_Retract}" Style="{StaticResource LinkButton}"
+                                                Command="{Binding RetractCommand}"
+                                                SemanticProperties.Description="{Binding RetractDescription}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.Activity_RetractHint}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </helpers:ContentColumn>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.Footer>
+                    <helpers:ContentColumn MaxContentWidth="760" Padding="{OnIdiom Default='20,0,20,32', Desktop='24,0,24,40'}">
+                        <VerticalStackLayout Spacing="8">
+                            <ActivityIndicator IsVisible="{Binding IsLoadingMore}" IsRunning="{Binding IsLoadingMore}"
+                                               SemanticProperties.Description="{x:Static res:AppResources.Activity_LoadingMore}" />
+                            <Label IsVisible="{Binding HasLoadMoreError}" Text="{Binding LoadMoreError}" Style="{StaticResource ErrorText}" />
+                            <Button IsVisible="{Binding HasLoadMoreError}" Text="{x:Static res:AppResources.Common_Retry}" Command="{Binding RetryLoadMoreCommand}"
+                                    Style="{StaticResource LinkButton}" HorizontalOptions="Start"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Activity_RetryLoadMoreHint}" />
+                        </VerticalStackLayout>
+                    </helpers:ContentColumn>
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

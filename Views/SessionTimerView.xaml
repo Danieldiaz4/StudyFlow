@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Cronómetro de Sesión (design-system §6 y §11): tema, avisos, selector Libre / Pomodoro, anillo con el chip de estado y
+     controles. Hereda el BindingContext de SessionPage. Se usa dos veces: en la cabecera de la lista en Compacto y Medio
+     (anillo de 264) y en la columna izquierda en Expandido (anillo de 340); cada uso decide su visibilidad. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.SessionTimerView"
+             x:DataType="vm:SessionViewModel">
+    <ContentView.Resources>
+        <Style x:Key="Stopwatch" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="44" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="LineBreakMode" Value="NoWrap" />
+            <Style.Triggers>
+                <!-- Más de 999 h («1000:00:00»): letra menor para que quepa en los 216 de ancho sin saltar de línea. -->
+                <DataTrigger TargetType="Label" Binding="{Binding IsLongElapsed, x:DataType=vm:SessionViewModel}" Value="True">
+                    <Setter Property="FontSize" Value="36" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ControlLabel" TargetType="Label" BasedOn="{StaticResource SmallLabel}">
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        </Style>
+        <!-- Anillo (§11): 264 en Compacto y Medio, 340 en Expandido. -->
+        <Style x:Key="SessionRing" TargetType="Grid">
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="WidthRequest" Value="264" />
+                                <Setter Property="HeightRequest" Value="264" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="WidthRequest" Value="340" />
+                                <Setter Property="HeightRequest" Value="340" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentView.Resources>
+
+    <!-- Tras finalizar, el resumen sustituye al cronómetro (IsVisible: los dos no se ven a la vez). -->
+    <Grid>
+        <VerticalStackLayout IsVisible="{Binding ShowTimer}" Spacing="24">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label Text="{Binding TopicName}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="{x:Static res:AppResources.Focus_Enter}" Style="{StaticResource SoftActionButton}"
+                        Command="{Binding ToggleFocusCommand}" IsVisible="{Binding HasStarted}"
+                        ToolTipProperties.Text="{OnPlatform WinUI='F'}" SemanticProperties.Hint="{x:Static res:AppResources.Focus_EnterHint}" />
+            </Grid>
+
+            <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasCelebration}">
+                <VerticalStackLayout Spacing="8">
+                    <!-- Sin Description en el contenedor: en iOS ocultaría los botones a VoiceOver. El ViewModel anuncia el aviso al aparecer. -->
+                    <Label Text="{Binding CelebrationText}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding CelebrationDetail}" Style="{StaticResource BodyMuted}" />
+                    <Button Text="{x:Static res:AppResources.Main_SeeMyAchievements}" Command="{Binding OpenProfileCommand}" Style="{StaticResource MultilineButton}" />
+                    <Button Text="{x:Static res:AppResources.Common_Close}" Command="{Binding DismissCelebrationCommand}" Style="{StaticResource LinkButton}"
+                            Padding="16,10" SemanticProperties.Description="{x:Static res:AppResources.Main_CloseCelebrationDescription}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Modo (solo antes de empezar): selector segmentado Libre/Pomodoro y, en Pomodoro, los bloques con «Cambiar». -->
+            <VerticalStackLayout IsVisible="{Binding CanChangeMode}" Spacing="4">
+                <Border Style="{StaticResource Field}" Padding="4" HeightRequest="-1" MinimumWidthRequest="280" HorizontalOptions="Center">
+                    <!-- Sin Description en el contenedor: en iOS ocultaría los botones a VoiceOver. -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                        <Button Text="{x:Static res:AppResources.Session_Free}" Style="{StaticResource ModeSegmentButton}" Command="{Binding SelectFreeModeCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Session_FreeModeDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Session_FreeModeHint}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsPomodoro}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.Session_FreeModeSelected}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="1" Text="{x:Static res:AppResources.Session_Pomodoro}" Style="{StaticResource ModeSegmentButton}" Command="{Binding SelectPomodoroModeCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Session_PomodoroModeDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Session_PomodoroModeHint}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsPomodoro}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.Session_PomodoroModeSelected}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                </Border>
+                <!-- FlexLayout: en una línea si cabe; con texto grande, «Cambiar» baja a la siguiente. -->
+                <FlexLayout IsVisible="{Binding ShowPlanEditor}" Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                    <Label Text="{Binding PlanSummary}" Style="{StaticResource Footnote}" VerticalTextAlignment="Center"
+                           SemanticProperties.Description="{Binding PlanDescription}" />
+                    <Button Text="{x:Static res:AppResources.Session_Change}" Style="{StaticResource TextButton}" Padding="12,0" Command="{Binding EditPomodoroPlanCommand}"
+                            SemanticProperties.Description="{x:Static res:AppResources.Session_ChangeBlocksDescription}" />
+                </FlexLayout>
+            </VerticalStackLayout>
+
+            <!-- Anillo: minutos estudiados del objetivo / estimados; dentro, el cronómetro de la sesión actual. -->
+            <Grid Style="{StaticResource SessionRing}">
+                <helpers:ProgressRingView Progress="{Binding GoalProgress}" Thickness="12"
+                                          TrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                          ProgressColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}">
+                    <helpers:ProgressRingView.Triggers>
+                        <DataTrigger TargetType="helpers:ProgressRingView" Binding="{Binding IsPaused}" Value="True">
+                            <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                        </DataTrigger>
+                    </helpers:ProgressRingView.Triggers>
+                </helpers:ProgressRingView>
+                <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
+                    <!-- Ancho fijo: el texto cambia cada 500 ms y no debe volver a medir la cabecera de la lista. -->
+                    <!-- Hint y no Description: en un Label, Description sustituye al texto y no se leería el tiempo. -->
+                    <Label Text="{Binding Elapsed}" Style="{StaticResource Stopwatch}" WidthRequest="216"
+                           SemanticProperties.Hint="{Binding StopwatchDescription}" />
+                    <!-- Pomodoro en marcha: fase y bloques. Cambian solo al cambiar de fase, no en cada tic. -->
+                    <Label IsVisible="{Binding ShowPomodoroProgress}" Text="{Binding BlockLabel}" Style="{StaticResource LabelText}"
+                           HorizontalTextAlignment="Center" />
+                    <Label IsVisible="{Binding ShowPomodoroProgress}" Text="{Binding CompletedBlocksLabel}" Style="{StaticResource Footnote}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding GoalMinutes}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                    <!-- Estado: Sin empezar (Surface2/Muted), En curso o, en Pomodoro, Estudio/Descanso (BrandSoft) o En pausa (AccentSoft). -->
+                    <Border Style="{StaticResource Chip}" HorizontalOptions="Center" Margin="0,4,0,0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsPaused}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <HorizontalStackLayout Spacing="6">
+                            <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                     Color="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}">
+                                <BoxView.Triggers>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsRunning}" Value="True">
+                                        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsPaused}" Value="True">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                </BoxView.Triggers>
+                            </BoxView>
+                            <Label Text="{Binding StatusLabel}" Style="{StaticResource ChipText}"
+                                   TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsRunning}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsPaused}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Controles: siempre hay un único botón principal (72, Accent, sombra); los demás miden 56.
+                 Sin empezar → Empezar; en curso o en pausa → Pausar/Reanudar. -->
+            <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="72,Auto" ColumnSpacing="28" RowSpacing="8" HorizontalOptions="Center">
+                <Button x:Name="StartButton" Text="{x:Static helpers:Icons.PlayArrow}" Style="{StaticResource RoundButton}"
+                        Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.Session_Start}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding HasStarted}" Value="False">
+                            <Setter Property="WidthRequest" Value="72" />
+                            <Setter Property="HeightRequest" Value="72" />
+                            <Setter Property="CornerRadius" Value="36" />
+                            <Setter Property="FontSize" Value="34" />
+                            <Setter Property="Shadow" Value="{StaticResource ElevatedShadow}" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Label Grid.Row="1" Text="{x:Static res:AppResources.Session_Start}" Style="{StaticResource ControlLabel}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsEnabled, Source={x:Reference StartButton}, x:DataType=Button}" Value="False">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                            <Setter Property="Opacity" Value="{AppThemeBinding Light={StaticResource RoundButtonDisabledOpacityLight}, Dark={StaticResource RoundButtonDisabledOpacityDark}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+
+                <Button x:Name="PauseButton" Grid.Column="1" Text="{x:Static helpers:Icons.Pause}" Style="{StaticResource RoundButton}"
+                        Command="{Binding PauseCommand}" SemanticProperties.Description="{Binding PauseButtonText}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding HasStarted}" Value="True">
+                            <Setter Property="WidthRequest" Value="72" />
+                            <Setter Property="HeightRequest" Value="72" />
+                            <Setter Property="CornerRadius" Value="36" />
+                            <Setter Property="FontSize" Value="34" />
+                            <Setter Property="Shadow" Value="{StaticResource ElevatedShadow}" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsPaused}" Value="True">
+                            <Setter Property="Text" Value="{x:Static helpers:Icons.PlayArrow}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding PauseButtonText}" Style="{StaticResource ControlLabel}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsEnabled, Source={x:Reference PauseButton}, x:DataType=Button}" Value="False">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                            <Setter Property="Opacity" Value="{AppThemeBinding Light={StaticResource RoundButtonDisabledOpacityLight}, Dark={StaticResource RoundButtonDisabledOpacityDark}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+
+                <Button x:Name="FinishButton" Grid.Column="2" Text="{x:Static helpers:Icons.Stop}" Style="{StaticResource RoundButton}"
+                        Command="{Binding FinishCommand}" SemanticProperties.Description="{x:Static res:AppResources.Session_Finish}" />
+                <Label Grid.Row="1" Grid.Column="2" Text="{x:Static res:AppResources.Session_Finish}" Style="{StaticResource ControlLabel}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsEnabled, Source={x:Reference FinishButton}, x:DataType=Button}" Value="False">
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                            <Setter Property="Opacity" Value="{AppThemeBinding Light={StaticResource RoundButtonDisabledOpacityLight}, Dark={StaticResource RoundButtonDisabledOpacityDark}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Grid>
+
+            <!-- Avisos del Pomodoro (solo Android e iOS). -->
+            <Label IsVisible="{Binding ShowAlertsUnavailable}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center"
+                   Text="{x:Static res:AppResources.Session_AlertsUnavailable}" />
+            <VerticalStackLayout IsVisible="{Binding ShowOnTimeHint}">
+                <Label Text="{x:Static res:AppResources.Session_AlertsMayBeLate}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                <Button Text="{x:Static res:AppResources.Session_AllowExactAlarms}" Style="{StaticResource TextButton}" Padding="12,0" HorizontalOptions="Center"
+                        Command="{Binding RequestOnTimeAlertsCommand}" SemanticProperties.Hint="{x:Static res:AppResources.Session_AllowExactAlarmsHint}" />
+            </VerticalStackLayout>
+
+            <!-- Atajos de teclado (§9), solo en Windows. -->
+            <Label IsVisible="{OnPlatform Default=False, WinUI=True}" Text="{x:Static res:AppResources.Session_ShortcutsHint}"
+                   Style="{StaticResource Footnote}" FontSize="12" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+        <views:SessionSummaryView IsVisible="{Binding IsSummaryVisible}" />
+    </Grid>
+</ContentView>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Vista previa de Amigos para la bienvenida de Juntos sin cuenta (TogetherWelcomeView, que la crea solo cuando hace
+     falta). Decorativa: datos de ejemplo de los recursos (nunca del usuario; el código es claramente ficticio), sin bindings
+     ni botones; la bienvenida la saca del árbol accesible y le quita la entrada; PreviewColumns atenúa las tarjetas.
+     Imita FriendInvitePanel (código
+     en una caja discontinua) y las filas de amigos de FriendsPage. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.TogetherFriendsPreview"
+             x:DataType="views:TogetherFriendsPreview">
+    <VerticalStackLayout Spacing="12">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Border Style="{StaticResource PreviewChip}">
+                <Label Text="{x:Static res:AppResources.TogetherPreview_Badge}" Style="{StaticResource ChipText}" />
+            </Border>
+            <Label Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_FriendsCaption}" Style="{StaticResource Title3}"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <!-- 1 columna en Compacto y Medio; 2 en Expandido (el código y los amigos, uno al lado del otro). -->
+        <helpers:AdaptiveColumns Style="{StaticResource PreviewColumns}">
+            <!-- Código de invitación: la caja discontinua de FriendInvitePanel (Surface2 con borde Line). -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_CodeTitle}" Style="{StaticResource Title3}" />
+                    <Border StrokeShape="RoundRectangle 16" StrokeThickness="2" StrokeDashArray="4,3" Padding="16,14"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}"
+                            Stroke="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}">
+                        <Label Text="{x:Static res:AppResources.TogetherPreview_Code}" FontFamily="OpenSansSemibold" FontSize="28"
+                               CharacterSpacing="2" HorizontalTextAlignment="Center" />
+                    </Border>
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_CodeFootnote}" Style="{StaticResource Footnote}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Amigos: avatar de 40, nombre y minutos de la semana. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_FriendsTitle}" Style="{StaticResource Title3}" />
+                    <Grid ColumnDefinitions="40,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                        <helpers:AvatarView Grid.RowSpan="2" Size="40" VerticalOptions="Center"
+                                            Name="{x:Static res:AppResources.Together_SampleName1}" Seed="sample-1" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Together_SampleName1}" Style="{StaticResource LabelText}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_FriendMinutes1}" Style="{StaticResource Footnote}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="40,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                        <helpers:AvatarView Grid.RowSpan="2" Size="40" VerticalOptions="Center"
+                                            Name="{x:Static res:AppResources.Together_SampleName2}" Seed="sample-2" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Together_SampleName2}" Style="{StaticResource LabelText}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_FriendMinutes2}" Style="{StaticResource Footnote}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="40,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                        <helpers:AvatarView Grid.RowSpan="2" Size="40" VerticalOptions="Center"
+                                            Name="{x:Static res:AppResources.Together_SampleName3}" Seed="sample-4" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Together_SampleName3}" Style="{StaticResource LabelText}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_FriendMinutes3}" Style="{StaticResource Footnote}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </helpers:AdaptiveColumns>
+    </VerticalStackLayout>
+</ContentView>

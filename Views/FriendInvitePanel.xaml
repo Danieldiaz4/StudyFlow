@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Código de invitación y «Añadir con un código» de Amigos (§11 «Juntos · Amigos»). Lo usa solo FriendsPage, dos veces: en
+     la cabecera de la lista (Compacto y Medio) y en el panel lateral (Expandido). Hereda el BindingContext de la página.
+     Con IsHero, el código va en una tarjeta Hero (sin amigos todavía, o en el panel de escritorio); sin él, en una tarjeta
+     normal. El aspecto de cada variante lo eligen los recursos dinámicos Invite* (ver el code-behind). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.FriendInvitePanel"
+             x:DataType="vm:FriendsViewModel">
+    <ContentView.Resources>
+        <!-- Caja discontinua del código (exclusiva de esta vista), sobre Card y sobre Hero. -->
+        <Style x:Key="InviteCodeBoxCard" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeDashArray" Value="4,3" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        </Style>
+        <Style x:Key="InviteCodeBoxHero" TargetType="Border" BasedOn="{StaticResource InviteCodeBoxCard}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HeroSoftLight}, Dark={StaticResource HeroSoftDark}}" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource HeroMutedLight}, Dark={StaticResource HeroMutedDark}}" />
+        </Style>
+        <Style x:Key="InviteCodeTextCard" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="CharacterSpacing" Value="2" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="InviteCodeTextHero" TargetType="Label" BasedOn="{StaticResource InviteCodeTextCard}">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+        </Style>
+    </ContentView.Resources>
+
+    <VerticalStackLayout Spacing="16">
+        <!-- Mi código de invitación. -->
+        <Border Style="{DynamicResource InviteCard}">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="{x:Static res:AppResources.Friends_InvitationCodeTitle}" Style="{DynamicResource InviteTitle}"
+                       SemanticProperties.HeadingLevel="Level2" />
+
+                <!-- Código conocido (creado en esta ejecución): caja discontinua, Compartir y Copiar. -->
+                <Border IsVisible="{Binding HasInvitationCode}" Style="{DynamicResource InviteCodeBox}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding InvitationCode}" Style="{DynamicResource InviteCodeText}"
+                               SemanticProperties.Description="{Binding InvitationCodeDescription}" />
+                        <Label Text="{Binding InvitationExpiry}" Style="{DynamicResource InviteBody}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+                <FlexLayout IsVisible="{Binding HasInvitationCode}" Style="{StaticResource ButtonRow}">
+                    <Button Text="{x:Static res:AppResources.Friends_Share}" Command="{Binding ShareCodeCommand}" Style="{DynamicResource InvitePrimary}"
+                            Margin="0,0,8,8"
+                            SemanticProperties.Description="{x:Static res:AppResources.Friends_ShareCodeDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Friends_ShareCodeHint}" />
+                    <Button Text="{x:Static res:AppResources.Friends_Copy}" Command="{Binding CopyCodeCommand}" Style="{DynamicResource InviteSecondary}"
+                            Margin="0,0,8,8"
+                            SemanticProperties.Description="{x:Static res:AppResources.Friends_CopyCodeDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Friends_CopyCodeHint}" />
+                </FlexLayout>
+
+                <!-- Código vigente que ya no se puede mostrar (p. ej. tras reiniciar la app): se ofrece generarlo de nuevo. -->
+                <Label IsVisible="{Binding ShowActiveWithoutCode}" Style="{DynamicResource InviteBody}"
+                       Text="{x:Static res:AppResources.Friends_ActiveWithoutCode}" />
+                <Button IsVisible="{Binding ShowActiveWithoutCode}" Text="{x:Static res:AppResources.Friends_RegenerateAccept}"
+                        Command="{Binding CreateInvitationCommand}" Style="{DynamicResource InvitePrimary}" HorizontalOptions="Start"
+                        SemanticProperties.Hint="{x:Static res:AppResources.Friends_RegenerateHint}" />
+
+                <!-- Sin código vigente. -->
+                <Label IsVisible="{Binding ShowNoInvitation}" Style="{DynamicResource InviteBody}"
+                       Text="{x:Static res:AppResources.Friends_NoInvitation}" />
+                <Button IsVisible="{Binding ShowNoInvitation}" Text="{x:Static res:AppResources.Friends_CreateCode}" Command="{Binding CreateInvitationCommand}"
+                        Style="{DynamicResource InvitePrimary}" HorizontalOptions="Start"
+                        SemanticProperties.Hint="{x:Static res:AppResources.Friends_CreateCodeHint}" />
+
+                <!-- Crear otro (solo si el código se ve; si no, ya está arriba como acción principal) y Revocar. -->
+                <FlexLayout IsVisible="{Binding IsInvitationActive}" Style="{StaticResource ButtonRow}">
+                    <Button IsVisible="{Binding HasInvitationCode}" Text="{x:Static res:AppResources.Friends_RegenerateAccept}"
+                            Command="{Binding CreateInvitationCommand}" Style="{DynamicResource InviteLink}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.Friends_RegenerateHint}" />
+                    <Button Text="{x:Static res:AppResources.Friends_Revoke}" Command="{Binding RevokeInvitationCommand}" Style="{DynamicResource InviteLink}"
+                            SemanticProperties.Description="{x:Static res:AppResources.Friends_RevokeCodeDescription}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.Friends_RevokeHint}" />
+                </FlexLayout>
+
+                <Label IsVisible="{Binding ShowInvitationUnknown}" Text="{x:Static res:AppResources.Friends_InvitationUnknown}"
+                       Style="{DynamicResource InviteBody}" />
+                <Label IsVisible="{Binding HasInvitationError}" Text="{Binding InvitationError}" Style="{DynamicResource InviteError}" />
+                <Label IsVisible="{Binding HasInvitationNotice}" Text="{Binding InvitationNotice}" Style="{DynamicResource InviteBody}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Añadir amigo con un código. Mientras se envía, no se puede editar. -->
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="8" IsEnabled="{Binding IsIdle}">
+                <Label Text="{x:Static res:AppResources.Friends_AddFriendTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                <Label Text="{x:Static res:AppResources.Friends_AddFriendHelp}" Style="{StaticResource BodyMuted}" />
+                <Border Style="{StaticResource Field}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference FriendCodeEntry}, x:DataType=Entry}" Value="True">
+                            <Setter Property="StrokeThickness" Value="2" />
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Entry x:Name="FriendCodeEntry" Text="{Binding FriendCode}" Placeholder="{x:Static res:AppResources.Friends_FriendCodePlaceholder}" MaxLength="20"
+                           TextTransform="Uppercase" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                           ReturnType="Send" ReturnCommand="{Binding SendRequestCommand}"
+                           SemanticProperties.Description="{x:Static res:AppResources.Friends_FriendCodeDescription}"
+                           SemanticProperties.Hint="{Binding FriendCodeError}" />
+                </Border>
+                <Label IsVisible="{Binding HasFriendCodeError}" Text="{Binding FriendCodeError}" Style="{StaticResource ErrorText}" />
+                <Label IsVisible="{Binding HasFriendCodeNotice}" Text="{Binding FriendCodeNotice}" Style="{StaticResource Footnote}" />
+                <Button Text="{x:Static res:AppResources.Friends_SendRequest}" Command="{Binding SendRequestCommand}" Style="{StaticResource ActionButton}"
+                        HorizontalOptions="Start" SemanticProperties.Hint="{x:Static res:AppResources.Friends_SendRequestHint}" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

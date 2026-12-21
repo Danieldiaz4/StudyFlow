@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+    xmlns:models="clr-namespace:StudyFlow.Models"
+    xmlns:res="clr-namespace:StudyFlow.Resources.Strings">
+
+    <!-- Sistema de diseño de StudyFlow (docs/design-system.md). Colores en Colors.xaml. -->
+
+    <!-- ===================== Estilos implícitos (solo de los controles que usa la app) ===================== -->
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+    </Style>
+
+    <Style x:Key="BaseBorder" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+    </Style>
+
+    <Style TargetType="Border" BasedOn="{StaticResource BaseBorder}" />
+
+    <!-- Botón principal (Brand). Estados (design-system §10): ratón encima, opacidad 0,92; al pulsar se encoge un poco;
+         deshabilitado pasa a Surface2/Muted.
+         Foco: el anillo de teclado es el nativo de cada plataforma (en Windows, en Brand: Platforms/Windows/Helpers/
+         ButtonFocusVisuals). El estado Focused de MAUI no lleva setters porque en Windows también salta al hacer clic
+         con el ratón, y el botón se quedaría marcado tras cada clic. Va en su propio grupo para que no tape PointerOver. -->
+    <Style x:Key="BaseButton" TargetType="Button">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumWidthRequest" Value="44" />
+        <Setter Property="ContentLayout" Value="Left,6" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.92" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Scale" Value="0.97" />
+                            <Setter Property="Opacity" Value="0.88" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="FocusStates">
+                    <VisualState x:Name="Unfocused" />
+                    <VisualState x:Name="Focused" />
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Button" BasedOn="{StaticResource BaseButton}" />
+
+    <!-- Los campos van sin fondo propio dentro de un Border con estilo Field (ver más abajo). -->
+    <Style TargetType="Entry">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+
+    <Style TargetType="Editor">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+
+    <Style x:Key="BaseLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <Style TargetType="Label" BasedOn="{StaticResource BaseLabel}" />
+
+    <Style TargetType="Switch">
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="On">
+                        <VisualState.Setters>
+                            <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Off">
+                        <VisualState.Setters>
+                            <Setter Property="ThumbColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.5" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TimePicker">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- SessionPage (UpdateBreakTint) repite este fondo con un color fijo durante el modo enfoque: si cambia, cambiarlo allí. -->
+    <Style TargetType="Page" ApplyToDerivedTypes="True">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}" />
+    </Style>
+
+    <!-- Pestañas: fondo Surface, activa Brand y texto Text; inactivas Muted. -->
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}" />
+        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="Shell.NavBarHasShadow" Value="False" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+        <Setter Property="Shell.TabBarTitleColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="Shell.TabBarUnselectedColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <!-- FlyoutBackground y no FlyoutBackgroundColor: Shell trae un pincel por defecto (negro en oscuro) que tiene
+             prioridad sobre el color, y el menú lateral de Windows salía #000 en lugar de Surface. -->
+        <Setter Property="FlyoutBackground" Value="{AppThemeBinding Light={StaticResource SurfaceLightBrush}, Dark={StaticResource SurfaceDarkBrush}}" />
+    </Style>
+
+    <!-- ===================== Tipografía (§2) ===================== -->
+
+    <Style x:Key="Title1" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="Title2" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+
+    <Style x:Key="Title3" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <Style x:Key="BodyMuted" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <Style x:Key="LabelText" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <!-- Etiqueta encima de un campo de formulario. -->
+    <Style x:Key="FieldLabel" TargetType="Label" BasedOn="{StaticResource LabelText}">
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+
+    <!-- «Pie»: tema del objetivo, minutos, fechas. -->
+    <Style x:Key="Footnote" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <Style x:Key="SmallLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+    </Style>
+
+    <!-- Etiqueta en mayúsculas (12 Semibold, tracking 0,06 em). -->
+    <Style x:Key="Overline" TargetType="Label" BasedOn="{StaticResource SmallLabel}">
+        <Setter Property="CharacterSpacing" Value="0.7" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+    </Style>
+
+    <!-- Cifra de tarjeta (22–24). -->
+    <Style x:Key="TileValue" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="24" />
+    </Style>
+
+    <Style x:Key="ErrorText" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityHighTextLight}, Dark={StaticResource PriorityHighTextDark}}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <!-- Texto sobre Hero -->
+    <Style x:Key="HeroOverline" TargetType="Label" BasedOn="{StaticResource Overline}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HeroMutedLight}, Dark={StaticResource HeroMutedDark}}" />
+    </Style>
+
+    <Style x:Key="HeroTitle" TargetType="Label" BasedOn="{StaticResource Title3}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+    </Style>
+
+    <Style x:Key="HeroFootnote" TargetType="Label" BasedOn="{StaticResource Footnote}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HeroMutedLight}, Dark={StaticResource HeroMutedDark}}" />
+    </Style>
+
+    <Style x:Key="HeroValue" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="48" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+    </Style>
+
+    <!-- ===================== Iconos (§4) ===================== -->
+
+    <!-- Glifo decorativo: fuera del árbol de accesibilidad para que TalkBack, VoiceOver y Narrador no lean el carácter.
+         Un icono con significado propio necesita otro estilo con SemanticProperties.Description. -->
+    <Style x:Key="Icon" TargetType="Label">
+        <Setter Property="FontFamily" Value="{x:Static helpers:Icons.OutlineFont}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="IconFilled" TargetType="Label" BasedOn="{StaticResource Icon}">
+        <Setter Property="FontFamily" Value="{x:Static helpers:Icons.FilledFont}" />
+    </Style>
+
+    <!-- ===================== Layout ===================== -->
+
+    <!-- Columna de contenido (§7): 680 de ancho máximo y centrada. Margen lateral 20 en el móvil (§6) y 24 en escritorio. -->
+    <Style TargetType="helpers:ContentColumn">
+        <Setter Property="Padding" Value="{OnIdiom Default='20,0', Desktop='24,0'}" />
+    </Style>
+
+    <!-- Pantallas con pestañas: arriba 56 en el móvil (§6); en escritorio, 32 arriba y 40 abajo (§7). -->
+    <Style x:Key="ScreenColumn" TargetType="helpers:ContentColumn">
+        <Setter Property="Padding" Value="{OnIdiom Default='20,56,20,32', Desktop='24,32,24,40'}" />
+    </Style>
+
+    <!-- Pantallas v2 con tarjetas o panel lateral (§9), según el ancho de la ventana y no del dispositivo:
+         Compacto 680 y margen 20; Medio (≥ 600) 840 y margen 24; Expandido (≥ 1008) 1200 y margen 40.
+         Arriba y abajo, como ScreenColumn. Formularios y detalle siguen con ScreenColumn (680). -->
+    <Style x:Key="WideScreenColumn" TargetType="helpers:ContentColumn" BasedOn="{StaticResource ScreenColumn}">
+        <Setter Property="helpers:AdaptiveStates.Groups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="WindowWidthStates">
+                    <VisualState x:Name="Compact">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="Padding" Value="{OnIdiom Default='20,56,20,32', Desktop='20,32,20,40'}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Medium">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Medium}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="MaxContentWidth" Value="840" />
+                            <Setter Property="Padding" Value="{OnIdiom Default='24,56,24,32', Desktop='24,32,24,40'}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Expanded">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="MaxContentWidth" Value="1200" />
+                            <Setter Property="Padding" Value="{OnIdiom Default='40,56,40,32', Desktop='40,32,40,40'}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Visibilidad por ancho de ventana (§9), como clase de estilo para combinarla con el Style del elemento
+         (StyleClass="ExpandedOnly" junto a Style="{StaticResource Card}"). Los estados solo ponen IsVisible a False: en el
+         estado sin setters manda el valor del elemento (p. ej. un {Binding} a datos), así que un bloque sin datos sigue
+         oculto. No usar en elementos cuyo Style ya defina VisualStateGroups (TappableCard, botones): se pisarían.
+         Los estilos que usan varios elementos ponen sus estados con helpers:AdaptiveStates.Groups, no con
+         VisualStateManager.VisualStateGroups: los AdaptiveTrigger de un Style se comparten y solo sirven a un elemento.
+         - ExpandedOnly: solo con ventana Expandida (≥ 1008), p. ej. el panel lateral de Hoy.
+         - NarrowOnly: Compacto y Medio (< 1008), p. ej. «Siguiente objetivo» en lugar de «Para estudiar hoy». -->
+    <Style TargetType="View" Class="ExpandedOnly" ApplyToDerivedTypes="True">
+        <Setter Property="helpers:AdaptiveStates.Groups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="WindowWidthStates">
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="IsVisible" Value="False" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Expanded">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+    <Style TargetType="View" Class="NarrowOnly" ApplyToDerivedTypes="True">
+        <Setter Property="helpers:AdaptiveStates.Groups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="WindowWidthStates">
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                    <VisualState x:Name="Expanded">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="IsVisible" Value="False" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Botones en fila que saltan de línea con texto grande. Cada botón lleva Margin="0,0,8,8" para separarse. -->
+    <Style x:Key="ButtonRow" TargetType="FlexLayout">
+        <Setter Property="Wrap" Value="Wrap" />
+        <Setter Property="AlignItems" Value="Center" />
+    </Style>
+
+    <Style TargetType="helpers:ProgressBarView">
+        <Setter Property="HeightRequest" Value="6" />
+        <Setter Property="TrackColor" Value="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}" />
+        <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+    </Style>
+
+    <!-- ===================== Superficies (§3) ===================== -->
+
+    <!-- Sombra solo en elementos destacados, nunca en plantillas de listas. -->
+    <Shadow x:Key="ElevatedShadow"
+            Brush="{AppThemeBinding Light={StaticResource ShadowLight}, Dark={StaticResource ShadowDark}}"
+            Offset="0,8" Radius="24"
+            Opacity="{AppThemeBinding Light=0.14, Dark=0.5}" />
+
+    <Style x:Key="Card" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+    </Style>
+
+    <!-- Tarjeta destacada sobre Surface (estado vacío). -->
+    <Style x:Key="ElevatedCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
+        <Setter Property="Shadow" Value="{StaticResource ElevatedShadow}" />
+    </Style>
+
+    <!-- Tarjeta tocable entera (design-system §10): con el ratón encima, borde Brand y fondo Bg. En móvil no hay
+         PointerOver y se ve como Card. Un Border no recibe el foco del teclado en MAUI, así que no tiene estado Focused;
+         el foco de teclado en tarjetas y filas queda para la fase de atajos de escritorio. -->
+    <Style x:Key="TappableCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <!-- Pulso al tocar (§13): con el Tapped de sus TapGestureRecognizer o con el Clicked del RowOverlayButton de encima. -->
+        <Setter Property="helpers:PressFeedback.IsEnabled" Value="True" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Elemento elegido en lista y detalle (§9, §10): TappableCard con borde de 2 Brand mientras StudyGoal.IsSelected. -->
+    <Style x:Key="SelectableGoalCard" TargetType="Border" BasedOn="{StaticResource TappableCard}">
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsSelected, x:DataType=models:StudyGoal}" Value="True">
+                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                <Setter Property="StrokeThickness" Value="2" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ===================== Social (fase 5) ===================== -->
+
+    <!-- Aviso «Sin conexión» (§12): AccentSoft, radio 16. Lo usa Views/OfflineBannerView. -->
+    <Style x:Key="OfflineBanner" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+    </Style>
+
+    <!-- Contenido en caché bajo el aviso «Sin conexión» (§12): al 70 %. Se aplica con un DataTrigger a HasStaleNotice. -->
+    <x:Double x:Key="CachedContentOpacity">0.7</x:Double>
+
+    <!-- Vista previa de Juntos sin cuenta (Views/Together*Preview, debajo de la bienvenida): solo las tarjetas se atenúan,
+         con el chip «Ejemplo» (PreviewChip, en Chips) en la cabecera y las tarjetas en 1 columna (Compacto y Medio) o 2
+         (Expandido, ≥ 1008). -->
+
+    <Style x:Key="PreviewColumns" TargetType="helpers:AdaptiveColumns">
+        <Setter Property="Opacity" Value="0.94" />
+        <Setter Property="MaxColumns" Value="1" />
+        <Setter Property="MinColumnWidth" Value="280" />
+        <Setter Property="helpers:AdaptiveStates.Groups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="WindowWidthStates">
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                    <VisualState x:Name="Expanded">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="MaxColumns" Value="2" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Chip de reacción (§10): píldora de 32 (36 con dedo). Mi reacción en BrandSoft con borde Brand y «✓» en el texto (no
+         solo color); las demás en Surface con borde Line. El resalte lo pone un DataTrigger en el Border que envuelve al
+         ReactionButton: el botón nunca cambia de fondo (WinUI conserva el pincel del estado visual activo). -->
+    <Style x:Key="ReactionChip" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="MinimumHeightRequest" Value="{OnIdiom Default=36, Desktop=32}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+    </Style>
+
+    <!-- Presencia en una sala (§10): punto de 12 Brand con borde de 2 Surface, abajo a la derecha del avatar. Se pone en el
+         mismo Grid que el AvatarView (que no recorta fuera del círculo). El estado va también en texto al lado. -->
+    <Style x:Key="PresenceDot" TargetType="Ellipse">
+        <Setter Property="WidthRequest" Value="12" />
+        <Setter Property="HeightRequest" Value="12" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <!-- Barra segmentada de progreso de grupo (§10). Retos: hecho en Accent. Sala: añadir DoneColor Brand en la página. -->
+    <Style TargetType="helpers:SegmentedBarView">
+        <Setter Property="DoneColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+        <Setter Property="TrackColor" Value="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}" />
+        <Setter Property="CurrentColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+    </Style>
+
+    <!-- Fila de una persona en un reto o una sala (§10, avatar de 48): avatar, nombre y estado en texto, y a la derecha el
+         porcentaje o la acción. Sin sombra (va en listas). -->
+    <Style x:Key="PersonRow" TargetType="Grid">
+        <Setter Property="ColumnDefinitions" Value="48,*,Auto" />
+        <Setter Property="ColumnSpacing" Value="12" />
+        <Setter Property="MinimumHeightRequest" Value="56" />
+    </Style>
+
+    <!-- Invitación a un reto (§11): tarjeta AccentSoft arriba de la lista y del detalle, con Aceptar (Accent) y Rechazar. -->
+    <Style x:Key="InvitationCard" TargetType="Border" BasedOn="{StaticResource OfflineBanner}">
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+    </Style>
+
+    <Style x:Key="HeroCard" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HeroLight}, Dark={StaticResource HeroDark}}" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
+        <Setter Property="Shadow" Value="{StaticResource ElevatedShadow}" />
+    </Style>
+
+    <!-- Campo de formulario: Border que envuelve un Entry/Editor transparente. -->
+    <Style x:Key="Field" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="HeightRequest" Value="48" />
+    </Style>
+
+    <!-- Campo Surface que agrupa controles (selector de semana de Progreso: flechas de 44 y rango, §10). -->
+    <Style x:Key="SurfaceField" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
+
+    <Style x:Key="Divider" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+    </Style>
+
+    <!-- Fila del historial de sesiones (Sesión y detalle de Plan): las filas forman una tarjeta Surface sin borde. -->
+    <Style x:Key="HistoryRow" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="StrokeShape" Value="Rectangle" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+    </Style>
+
+    <!-- Plantilla de una sesión del historial (§6, Sesión): fecha · nota (o «Sin nota») · duración legible. La última fila
+         (StudySession.IsLastInHistory) cierra la tarjeta con las esquinas inferiores redondeadas; la cabecera de la lista
+         pone la parte de arriba. -->
+    <DataTemplate x:Key="SessionHistoryRowTemplate" x:DataType="models:StudySession">
+        <helpers:ContentColumn>
+            <Border Style="{StaticResource HistoryRow}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsLastInHistory}" Value="True">
+                        <Setter Property="StrokeShape" Value="RoundRectangle 0,0,20,20" />
+                        <Setter Property="Padding" Value="0,0,0,8" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Grid ColumnDefinitions="76,*,Auto" RowDefinitions="*,1" ColumnSpacing="12">
+                    <Label Text="{Binding DateLabel}" FontFamily="OpenSansSemibold" FontSize="13" Margin="16,14,0,14" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding Notes}" FontSize="13" LineBreakMode="TailTruncation" MaxLines="1" VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding HasNotes}" Value="False">
+                                <Setter Property="Text" Value="{x:Static res:AppResources.Session_NoNote}" />
+                                <Setter Property="FontAttributes" Value="Italic" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Grid.Column="2" Text="{Binding DurationLabel}" FontFamily="OpenSansSemibold" FontSize="13" Margin="0,0,16,0" VerticalOptions="Center" />
+                    <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" Margin="16,0">
+                        <BoxView.Triggers>
+                            <DataTrigger TargetType="BoxView" Binding="{Binding IsLastInHistory}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </BoxView.Triggers>
+                    </BoxView>
+                </Grid>
+            </Border>
+        </helpers:ContentColumn>
+    </DataTemplate>
+
+    <!-- Avatar de la propia persona en la cabecera de las secciones (§5): 44 y solo en móvil; en escritorio Tú se abre
+         desde la tarjeta del pie del menú. -->
+    <Style x:Key="HeaderAvatar" TargetType="helpers:AvatarView">
+        <Setter Property="Size" Value="44" />
+        <Setter Property="IsSelf" Value="True" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="IsVisible" Value="{OnIdiom Default=True, Desktop=False}" />
+    </Style>
+
+    <!-- Montón de avatares (§10): 32, solapados con Spacing negativo en el contenedor y borde de 2 Surface. A partir del
+         cuarto, la ficha AvatarOverflow («+N», Surface2/Muted). Decorativos: el texto de al lado nombra a las personas. -->
+    <Style x:Key="StackedAvatar" TargetType="helpers:AvatarView">
+        <Setter Property="Size" Value="32" />
+        <Setter Property="IsStacked" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+    <Style x:Key="AvatarOverflow" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="WidthRequest" Value="32" />
+        <Setter Property="HeightRequest" Value="32" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+    <Style x:Key="AvatarOverflowText" TargetType="Label" BasedOn="{StaticResource SmallLabel}">
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Atajo de teclado dentro de la acción principal de la cabecera de escritorio (§9): 12, OnBrand al 70 %, encima del
+         botón a la derecha. El botón deja sitio con su Padding y dice el atajo en SemanticProperties.Hint. -->
+    <Style x:Key="ShortcutHint" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+        <Setter Property="Opacity" Value="0.7" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0,0,16,0" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <!-- Fila de ajustes (§10): 56 de alto, título 15 Semibold, valor 13 Muted a la derecha y chevrón. Van agrupadas en una
+         tarjeta (Card con Padding 0) separadas por Divider. -->
+    <Style x:Key="SettingsRow" TargetType="Grid">
+        <Setter Property="MinimumHeightRequest" Value="56" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="ColumnDefinitions" Value="*,Auto,Auto" />
+        <Setter Property="ColumnSpacing" Value="8" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+    <Style x:Key="SettingsRowTitle" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+    <Style x:Key="SettingsRowValue" TargetType="Label" BasedOn="{StaticResource Footnote}">
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+        <Setter Property="MaximumWidthRequest" Value="220" />
+    </Style>
+    <!-- Chevrón hacia la derecha: expand_more girado (no hay chevron_right en el subconjunto de iconos). -->
+    <Style x:Key="SettingsRowChevron" TargetType="Label" BasedOn="{StaticResource Icon}">
+        <Setter Property="Text" Value="{x:Static helpers:Icons.ExpandMore}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="Rotation" Value="-90" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+    </Style>
+
+    <!-- ===================== Botones ===================== -->
+
+    <Style x:Key="LargeButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="HeightRequest" Value="48" />
+    </Style>
+
+    <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource LargeButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}" />
+    </Style>
+
+    <Style x:Key="SoftButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+    </Style>
+
+    <Style x:Key="TextButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+    </Style>
+
+    <!-- Opción de un control segmentado (prioridad en Plan, modo en Sesión) dentro de un Border Field con Padding 4.
+         La elegida pasa a Brand/OnBrand con un DataTrigger en la página. -->
+    <Style x:Key="SegmentButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+
+    <!-- Botón de icono 44×44 (Surface2): el texto es un glifo; necesita SemanticProperties.Description. -->
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="FontFamily" Value="{x:Static helpers:Icons.OutlineFont}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="44" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+    </Style>
+
+    <!-- Botón de alto libre: mínimo 44 (área táctil) y crece con el texto grande en lugar de recortarlo. Es la base de los
+         botones de acción y de texto; las páginas no fijan HeightRequest="-1" por su cuenta. -->
+    <Style x:Key="MultilineButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="HeightRequest" Value="-1" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="Padding" Value="16,10" />
+    </Style>
+
+    <!-- Acción principal de una tarjeta o pantalla (Brand, mínimo 48). La alineación y el margen los pone cada página:
+         a lo ancho en formularios, HorizontalOptions="Start" en tarjetas y Margin="0,0,8,8" dentro de un ButtonRow. -->
+    <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource MultilineButton}">
+        <Setter Property="MinimumHeightRequest" Value="48" />
+    </Style>
+
+    <!-- Acción secundaria (BrandSoft, mínimo 44). -->
+    <Style x:Key="SoftActionButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+    </Style>
+
+    <!-- Acción secundaria sobre Hero (capa HeroSoft y texto OnHero): «Fijar meta» en el Hero de Hoy. -->
+    <Style x:Key="HeroSoftButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HeroSoftLight}, Dark={StaticResource HeroSoftDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <!-- Acción irreversible: colores de error del sistema de diseño (prioridad alta), en claro y oscuro. -->
+    <Style x:Key="DestructiveButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PriorityHighBgLight}, Dark={StaticResource PriorityHighBgDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityHighTextLight}, Dark={StaticResource PriorityHighTextDark}}" />
+    </Style>
+
+    <!-- Botón de texto (enlace): sin fondo, texto Brand, mínimo 44 y alto libre. Único estilo para las acciones de texto. -->
+    <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource MultilineButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+
+    <!-- Botón de texto sobre una tarjeta Hero (Social, fase 5): OnHero, porque el Brand del LinkButton no tiene contraste
+         sobre el verde oscuro. Lo usa el código de invitación de Amigos (Views/FriendInvitePanel). -->
+    <Style x:Key="HeroLinkButton" TargetType="Button" BasedOn="{StaticResource LinkButton}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+    </Style>
+
+    <!-- Acción de texto destructiva (Social, fase 5: «Abandonar el reto», «Terminar sala»): LinkButton en PriorityHighText. -->
+    <Style x:Key="DestructiveLinkButton" TargetType="Button" BasedOn="{StaticResource LinkButton}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityHighTextLight}, Dark={StaticResource PriorityHighTextDark}}" />
+    </Style>
+
+    <!-- Filtro en píldora (§10, Plan: Activos · Completados · Archivados): Surface, borde Line y texto Muted. El activo pasa a
+         Brand/OnBrand con un DataTrigger en la página. El diseño pide 36 (32 con ratón); se deja en 44 (40 con ratón) por el
+         área táctil mínima. Van en un ButtonRow con Margin="0,0,8,8". -->
+    <Style x:Key="FilterPill" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="HeightRequest" Value="{OnIdiom Default=44, Desktop=40}" />
+        <Setter Property="CornerRadius" Value="{OnIdiom Default=22, Desktop=20}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+    </Style>
+
+    <!-- «Más acciones» (§10): botón de icono de 44 en Surface2 con tres puntos. Necesita SemanticProperties.Description y abre
+         una hoja de acciones nativa (IDialogService.ChooseAsync). Los puntos son de Open Sans (Icons.MoreDots). -->
+    <Style x:Key="MoreActionsButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Text" Value="{x:Static helpers:Icons.MoreDots}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CharacterSpacing" Value="1" />
+    </Style>
+
+    <!-- Fila desplegable enfocable (historial de Sesión, «Nuevo objetivo» plegable de Plan): un Button transparente que va
+         como último hijo del Grid de la fila, sobre todas sus filas y columnas, y es el que recibe el foco del teclado, el
+         toque y el comando. Lleva SemanticProperties.Description y Hint; el icono, el texto y el chevrón de debajo son solo
+         visuales. No hereda de BaseButton: sus estados (Disabled pinta Surface2) taparían la fila. -->
+    <Style x:Key="RowOverlayButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <!-- Al pulsarlo, pulsa la tarjeta tocable que tapa (si la hay). -->
+        <Setter Property="helpers:PressFeedback.IsEnabled" Value="True" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver" />
+                    <VisualState x:Name="Pressed" />
+                    <VisualState x:Name="Disabled" />
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Botón flotante (§10, «Nuevo objetivo» en Plan): 56 de alto, radio 18, Accent/OnAccent, sombra elevada y 16 sobre la
+         barra inferior. Solo con ventana Compacta o Media: en Expandida lo sustituye la acción de la cabecera. Redefine los
+         estados de BaseButton porque añade el grupo del ancho de ventana (una clase de estilo los pisaría). -->
+    <Style x:Key="FloatingActionButton" TargetType="Button" BasedOn="{StaticResource AccentButton}">
+        <Setter Property="HeightRequest" Value="56" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Margin" Value="0,0,20,16" />
+        <Setter Property="Shadow" Value="{StaticResource ElevatedShadow}" />
+        <Setter Property="helpers:AdaptiveStates.Groups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.92" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Scale" Value="0.97" />
+                            <Setter Property="Opacity" Value="0.88" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.55" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="FocusStates">
+                    <VisualState x:Name="Unfocused" />
+                    <VisualState x:Name="Focused" />
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="WindowWidthStates">
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                    <VisualState x:Name="Expanded">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="IsVisible" Value="False" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Selector de dos modos (Entrar / Crear cuenta, Libre / Pomodoro): segmento de 44 como mínimo (área táctil) en lugar
+         de los 40 del selector de prioridad. -->
+    <Style x:Key="ModeSegmentButton" TargetType="Button" BasedOn="{StaticResource SegmentButton}">
+        <Setter Property="HeightRequest" Value="-1" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+
+    <!-- Preajuste de días en Recordatorios («Todos los días»…), dentro de un FlexLayout que salta de línea. -->
+    <Style x:Key="PresetButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+    </Style>
+
+    <!-- Día del editor de Recordatorios: 44 de alto y ancho flexible (siete caben en 320 px). Su BindingContext es un
+         ReminderDayOption. Elegido: Brand/OnBrand; sin elegir: Surface2/Text. -->
+    <Style x:Key="DayButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinimumWidthRequest" Value="0" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Text" Value="{Binding Letter, x:DataType=models:ReminderDayOption}" />
+        <Setter Property="Command" Value="{Binding ToggleCommand, x:DataType=models:ReminderDayOption}" />
+        <Setter Property="CommandParameter" Value="{Binding ., x:DataType=models:ReminderDayOption}" />
+        <Setter Property="SemanticProperties.Description" Value="{Binding Description, x:DataType=models:ReminderDayOption}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Button" Binding="{Binding IsSelected, x:DataType=models:ReminderDayOption}" Value="True">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Reacción de Actividad. El resalte de la propia lo pinta el Border ReactionChip de la página con un DataTrigger.
+         El botón nunca cambia de fondo ni de color de texto: en Windows, WinUI conserva el pincel del estado visual activo
+         y el botón se quedaba con el color de «elegido». Por eso puntero, pulsado y deshabilitado solo cambian la opacidad. -->
+    <Style x:Key="ReactionButton" TargetType="Button" BasedOn="{StaticResource MultilineButton}">
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.92" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.7" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.55" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Control redondo de Sesión: 56, Brand/OnBrand. El principal (72, Accent, sombra) se aplica con un DataTrigger en la
+         página. Deshabilitado (§6, Sesión): borde Line e icono Muted; en oscuro, fondo Surface y opacidad 55 %; en claro,
+         fondo Surface2 y opacidad 80 % (icono 3,6:1 sobre el botón y etiqueta 3,9:1 sobre Bg). -->
+    <x:Double x:Key="RoundButtonDisabledOpacityLight">0.8</x:Double>
+    <x:Double x:Key="RoundButtonDisabledOpacityDark">0.55</x:Double>
+    <Style x:Key="RoundButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="FontFamily" Value="{x:Static helpers:Icons.FilledFont}" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="56" />
+        <Setter Property="HeightRequest" Value="56" />
+        <Setter Property="CornerRadius" Value="28" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.92" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Scale" Value="0.97" />
+                            <Setter Property="Opacity" Value="0.88" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource SurfaceDark}}" />
+                            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+                            <Setter Property="BorderWidth" Value="1" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                            <Setter Property="Opacity" Value="{AppThemeBinding Light={StaticResource RoundButtonDisabledOpacityLight}, Dark={StaticResource RoundButtonDisabledOpacityDark}}" />
+                            <Setter Property="Shadow" Value="{x:Null}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Chips (§1) ===================== -->
+
+    <Style x:Key="Chip" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+        <Setter Property="StrokeShape" Value="RoundRectangle 999" />
+        <Setter Property="Padding" Value="8,4,10,4" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ChipText" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="ChipIcon" TargetType="Label" BasedOn="{StaticResource Icon}">
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- Chip «Ejemplo» de la vista previa de Juntos sin cuenta: Surface2 con borde Line. -->
+    <Style x:Key="PreviewChip" TargetType="Border" BasedOn="{StaticResource Chip}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="10,4" />
+    </Style>
+
+    <!-- Chip sobre Hero («54 min hoy», «12 días de racha»): capa HeroSoft y texto OnHero. -->
+    <Style x:Key="HeroChip" TargetType="Border" BasedOn="{StaticResource Chip}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HeroSoftLight}, Dark={StaticResource HeroSoftDark}}" />
+        <Setter Property="Padding" Value="8,4,10,4" />
+    </Style>
+    <Style x:Key="HeroChipText" TargetType="Label" BasedOn="{StaticResource ChipText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+    </Style>
+    <Style x:Key="HeroChipIcon" TargetType="Label" BasedOn="{StaticResource ChipIcon}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+    </Style>
+
+    <!-- Distintivo «Reto conseguido» (lista de retos y detalle): icono + texto, no solo color. -->
+    <Style x:Key="BadgeChip" TargetType="Border" BasedOn="{StaticResource Chip}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+    </Style>
+    <Style x:Key="BadgeChipText" TargetType="Label" BasedOn="{StaticResource ChipText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+    </Style>
+    <Style x:Key="BadgeChipIcon" TargetType="Label" BasedOn="{StaticResource ChipIcon}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+    </Style>
+
+    <!-- Chip de prioridad: un solo estilo alimentado por StudyGoal.Priority (valor base: Media). -->
+    <Style x:Key="PriorityChip" TargetType="Border" BasedOn="{StaticResource Chip}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PriorityMediumBgLight}, Dark={StaticResource PriorityMediumBgDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding Priority, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalPriority.Baja}">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PriorityLowBgLight}, Dark={StaticResource PriorityLowBgDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding Priority, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalPriority.Alta}">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PriorityHighBgLight}, Dark={StaticResource PriorityHighBgDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PriorityChipIcon" TargetType="Label" BasedOn="{StaticResource ChipIcon}">
+        <Setter Property="Text" Value="{x:Static helpers:Icons.PriorityMedium}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityMediumTextLight}, Dark={StaticResource PriorityMediumTextDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Label" Binding="{Binding Priority, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalPriority.Baja}">
+                <Setter Property="Text" Value="{x:Static helpers:Icons.PriorityLow}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityLowTextLight}, Dark={StaticResource PriorityLowTextDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Label" Binding="{Binding Priority, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalPriority.Alta}">
+                <Setter Property="Text" Value="{x:Static helpers:Icons.PriorityHigh}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityHighTextLight}, Dark={StaticResource PriorityHighTextDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PriorityChipText" TargetType="Label" BasedOn="{StaticResource ChipText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityMediumTextLight}, Dark={StaticResource PriorityMediumTextDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Label" Binding="{Binding Priority, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalPriority.Baja}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityLowTextLight}, Dark={StaticResource PriorityLowTextDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Label" Binding="{Binding Priority, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalPriority.Alta}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityHighTextLight}, Dark={StaticResource PriorityHighTextDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Chip de estado: alimentado por StudyGoal.Status (valor base: Por empezar). -->
+    <Style x:Key="StatusChip" TargetType="Border" BasedOn="{StaticResource Chip}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource StatusTodoBgLight}, Dark={StaticResource StatusTodoBgDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.EnProgreso}">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.Completado}">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.Archivado}">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeDashArray" Value="3,2" />
+                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource StatusArchivedLineLight}, Dark={StaticResource StatusArchivedLineDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="StatusChipIcon" TargetType="Label" BasedOn="{StaticResource ChipIcon}">
+        <Setter Property="Text" Value="{x:Static helpers:Icons.StatusTodo}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource StatusTodoTextLight}, Dark={StaticResource StatusTodoTextDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Label" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.EnProgreso}">
+                <Setter Property="Text" Value="{x:Static helpers:Icons.StatusInProgress}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Label" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.Completado}">
+                <Setter Property="Text" Value="{x:Static helpers:Icons.StatusDone}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Label" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.Archivado}">
+                <Setter Property="Text" Value="{x:Static helpers:Icons.StatusArchived}" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource StatusArchivedTextLight}, Dark={StaticResource StatusArchivedTextDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="StatusChipText" TargetType="Label" BasedOn="{StaticResource ChipText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource StatusTodoTextLight}, Dark={StaticResource StatusTodoTextDark}}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Label" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.EnProgreso}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Label" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.Completado}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Label" Binding="{Binding Status, x:DataType=models:StudyGoal}" Value="{x:Static models:GoalStatus.Archivado}">
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource StatusArchivedTextLight}, Dark={StaticResource StatusArchivedTextDark}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

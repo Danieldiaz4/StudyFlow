@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.RoomsPage"
+             x:DataType="vm:RoomsViewModel"
+             Title="{x:Static res:AppResources.Rooms_Title}">
+    <!-- Juntos (§5): el título de la sección y, solo en móvil, el avatar que abre Tú. El Title de la página es la
+         etiqueta de su pestaña superior. -->
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="{OnIdiom Default='0,0,16,0', Desktop='0'}">
+            <Label Text="{x:Static res:AppResources.Shell_Together}" Style="{StaticResource Title2}" VerticalOptions="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <helpers:AvatarView Grid.Column="1" Style="{StaticResource HeaderAvatar}"
+                                Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                SemanticProperties.Description="{Binding CurrentUser.Description}">
+                <helpers:AvatarView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
+                </helpers:AvatarView.GestureRecognizers>
+            </helpers:AvatarView>
+        </Grid>
+    </Shell.TitleView>
+    <!-- Sin listas que crezcan (los objetivos van en un Picker): un único ScrollView. -->
+    <!-- Escritorio: pestañas Actividad · Salas · Retos · Amigos (en móvil, las nativas del Tab de Shell). -->
+    <Grid RowDefinitions="Auto,*">
+        <views:TogetherTabsView BindingContext="{Binding TogetherTabs}" IsVisible="{OnPlatform Default=False, WinUI=True}" />
+        <ScrollView Grid.Row="1">
+            <ScrollView.Behaviors>
+                <helpers:FadeInBehavior />
+            </ScrollView.Behaviors>
+            <helpers:ContentColumn>
+                <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,32', Desktop='0,24,0,40'}" Spacing="16">
+                    <!-- Sin cuenta solo se ve la bienvenida. -->
+                    <Label Text="{x:Static res:AppResources.Rooms_Intro}" Style="{StaticResource BodyMuted}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding RequiresSignIn}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}"
+                                       SemanticProperties.Description="{Binding BusyDescription}" />
+                    <!-- Sin conexión (§12): crear y unirse necesitan red; volver a la sala guardada sigue funcionando. -->
+                    <views:OfflineBannerView IsVisible="{Binding ShowOfflineNotice}" Message="{x:Static res:AppResources.Rooms_OfflineMessage}"
+                                             RetryCommand="{Binding RetryCommand}" />
+                    <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasFinishedNotice}">
+                        <Label Text="{Binding FinishedNotice}" Style="{StaticResource LabelText}" LineBreakMode="WordWrap" />
+                    </Border>
+
+                    <!-- Sin sesión o sesión caducada: bienvenida común de Juntos (§12), con la vista previa de esta pestaña. -->
+                    <views:TogetherWelcomeView Preview="Rooms" IsVisible="{Binding RequiresSignIn}" AccountCommand="{Binding OpenAccountCommand}"
+                                               IsSessionExpired="{Binding IsSessionExpired}" Message="{Binding SignInMessage}" />
+
+                    <!-- Sala abierta en este dispositivo: tarjeta destacada con la fase y las caras del estado local. -->
+                    <Border Style="{StaticResource HeroCard}" IsVisible="{Binding HasOpenRoom}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{x:Static res:AppResources.Rooms_InRoomTitle}" Style="{StaticResource HeroOverline}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="{Binding OpenRoomText}" Style="{StaticResource HeroTitle}" />
+                            <!-- Montón (§10): solapado, borde Surface y «+N». Decorativo: la línea de debajo nombra a las personas. -->
+                            <HorizontalStackLayout IsVisible="{Binding HasOpenRoomFaces}" Spacing="-10" AutomationProperties.IsInAccessibleTree="False">
+                                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding OpenRoomFaces}" Spacing="-10">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:RoomParticipantEntry">
+                                            <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{Binding DisplayName}" Seed="{Binding Seed}" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
+                                <Border Style="{StaticResource AvatarOverflow}" IsVisible="{Binding HasOpenRoomOverflow}">
+                                    <Label Text="{Binding OpenRoomOverflowText}" Style="{StaticResource AvatarOverflowText}" />
+                                </Border>
+                            </HorizontalStackLayout>
+                            <Label IsVisible="{Binding HasOpenRoomPeople}" Text="{Binding OpenRoomPeopleText}" Style="{StaticResource HeroFootnote}" />
+                            <Label Text="{x:Static res:AppResources.Rooms_InRoomMessage}" Style="{StaticResource HeroFootnote}" />
+                            <Button Text="{x:Static res:AppResources.Rooms_BackToRoom}" Command="{Binding OpenRoomCommand}" Style="{StaticResource AccentButton}" HorizontalOptions="Start"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Rooms_BackToRoomHint}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Sala abierta de la cuenta que este dispositivo no sigue. -->
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasOtherDeviceRoom}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{x:Static res:AppResources.Rooms_OtherDeviceRoomTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="{x:Static vm:RoomsViewModel.OtherDeviceRoomMessage}" Style="{StaticResource BodyMuted}" />
+                            <Button Text="{x:Static res:AppResources.Rooms_OpenUntrackedRoom}" Command="{Binding OpenUntrackedRoomCommand}" Style="{StaticResource ActionButton}" HorizontalOptions="Start"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Rooms_OpenUntrackedRoomHint}" />
+                            <Button Text="{x:Static res:AppResources.Rooms_LeaveUntrackedButton}" Command="{Binding LeaveUntrackedRoomCommand}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Rooms_LeaveUntrackedHint}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Sesión local iniciada: no se puede entrar en una sala. -->
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasLocalSession}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{x:Static res:AppResources.Rooms_LocalSessionTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="{Binding LocalSessionMessage}" Style="{StaticResource BodyMuted}" />
+                            <Button Text="{x:Static res:AppResources.Rooms_GoToSession}" Command="{Binding GoToSessionCommand}" Style="{StaticResource ActionButton}" HorizontalOptions="Start"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Rooms_GoToSessionHint}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Estado vacío (§12): sin sala, «Crear sala» como acción principal y «Unirme con un código» debajo. -->
+                    <VerticalStackLayout IsVisible="{Binding ShowEmptyChoice}" Spacing="8">
+                        <views:EmptyStateView Glyph="{x:Static helpers:Icons.Timer}"
+                                              Title="{x:Static res:AppResources.Rooms_EmptyTitle}"
+                                              Message="{x:Static res:AppResources.Rooms_EmptyMessage}"
+                                              ActionText="{x:Static res:AppResources.Rooms_CreateRoom}"
+                                              ActionHint="{x:Static res:AppResources.Rooms_OpenCreateHint}"
+                                              ActionCommand="{Binding ShowCreateFormCommand}" />
+                        <Button Text="{x:Static res:AppResources.Rooms_JoinTitle}" Command="{Binding ShowJoinFormCommand}" Style="{StaticResource LinkButton}"
+                                HorizontalOptions="Start" SemanticProperties.Hint="{x:Static res:AppResources.Rooms_OpenJoinHint}" />
+                    </VerticalStackLayout>
+
+                    <!-- Crear o unirse. Mientras se crea o se entra, el formulario no se puede editar. -->
+                    <VerticalStackLayout IsVisible="{Binding ShowGoalSection}" IsEnabled="{Binding IsIdle}" Spacing="16">
+                        <!-- Qué se comparte (decisiones de producto 5 y 6). -->
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{x:Static res:AppResources.Rooms_SharedTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{x:Static vm:RoomMessages.SharedWithRoomText}" Style="{StaticResource BodyMuted}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Objetivo local en el que se guarda el estudio (para crear y para unirse). -->
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{x:Static res:AppResources.Rooms_GoalTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="{x:Static res:AppResources.Rooms_GoalExplanation}" Style="{StaticResource Footnote}" />
+                            <Border Style="{StaticResource Field}" IsVisible="{Binding HasGoals}">
+                                <Picker ItemsSource="{Binding Goals}" SelectedItem="{Binding SelectedGoal}" Title="{x:Static res:AppResources.Rooms_GoalPickerTitle}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Rooms_GoalPickerDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Rooms_GoalPickerHint}" />
+                            </Border>
+                            <Label IsVisible="{Binding HasGoalError}" Text="{Binding GoalError}" Style="{StaticResource ErrorText}" />
+                            <Label IsVisible="{Binding ShowNoGoals}" Text="{x:Static vm:RoomsViewModel.NoGoalsMessage}" Style="{StaticResource BodyMuted}" />
+                            <Button IsVisible="{Binding ShowNoGoals}" Text="{x:Static res:AppResources.Rooms_GoToPlan}" Command="{Binding OpenPlanCommand}"
+                                    Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" SemanticProperties.Hint="{x:Static res:AppResources.Rooms_GoToPlanHint}" />
+                            <Label IsVisible="{Binding ShowGoalsFailed}" Text="{x:Static vm:RoomsViewModel.GoalsFailedMessage}" Style="{StaticResource ErrorText}" />
+                            <Button IsVisible="{Binding ShowGoalsFailed}" Text="{x:Static res:AppResources.Common_Retry}" Command="{Binding RetryCommand}"
+                                    Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" SemanticProperties.Hint="{x:Static res:AppResources.Rooms_RetryGoalsHint}" />
+                        </VerticalStackLayout>
+
+                        <!-- Crear sala: plan fijo con la duración total en vivo. -->
+                        <Border Style="{StaticResource Card}" IsVisible="{Binding ShowCreateForm}">
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                  ColumnDefinitions="*,Auto" ColumnSpacing="12" RowSpacing="6">
+                                <Label Grid.ColumnSpan="2" Text="{x:Static res:AppResources.Rooms_CreateRoom}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{x:Static res:AppResources.Rooms_CreateExplanation}"
+                                       Style="{StaticResource BodyMuted}" />
+
+                                <Label Grid.Row="2" Text="{x:Static res:AppResources.Rooms_StudyMinutesLabel}" Style="{StaticResource LabelText}" VerticalOptions="Center" Margin="0,8,0,0" />
+                                <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Field}" WidthRequest="96" Margin="0,8,0,0">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference StudyMinutesEntry}, x:DataType=Entry}" Value="True">
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Entry x:Name="StudyMinutesEntry" Text="{Binding StudyMinutesText}" Keyboard="Numeric" MaxLength="3"
+                                           SemanticProperties.Description="{x:Static res:AppResources.Rooms_StudyMinutesDescription}"
+                                           SemanticProperties.Hint="{x:Static vm:RoomsViewModel.StudyRangeText}" />
+                                </Border>
+                                <Label Grid.Row="3" Grid.ColumnSpan="2" Text="{x:Static vm:RoomsViewModel.StudyRangeText}" Style="{StaticResource Footnote}" />
+                                <Label Grid.Row="4" Grid.ColumnSpan="2" IsVisible="{Binding HasStudyError}" Text="{Binding StudyError}" Style="{StaticResource ErrorText}" />
+
+                                <Label Grid.Row="5" Text="{x:Static res:AppResources.Rooms_BreakMinutesLabel}" Style="{StaticResource LabelText}" VerticalOptions="Center" />
+                                <Border Grid.Row="5" Grid.Column="1" Style="{StaticResource Field}" WidthRequest="96">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference BreakMinutesEntry}, x:DataType=Entry}" Value="True">
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Entry x:Name="BreakMinutesEntry" Text="{Binding BreakMinutesText}" Keyboard="Numeric" MaxLength="3"
+                                           SemanticProperties.Description="{x:Static res:AppResources.Rooms_BreakMinutesDescription}"
+                                           SemanticProperties.Hint="{x:Static vm:RoomsViewModel.BreakRangeText}" />
+                                </Border>
+                                <Label Grid.Row="6" Grid.ColumnSpan="2" Text="{x:Static vm:RoomsViewModel.BreakRangeText}" Style="{StaticResource Footnote}" />
+                                <Label Grid.Row="7" Grid.ColumnSpan="2" IsVisible="{Binding HasBreakError}" Text="{Binding BreakError}" Style="{StaticResource ErrorText}" />
+
+                                <Label Grid.Row="8" Text="{x:Static res:AppResources.Rooms_BlocksLabel}" Style="{StaticResource LabelText}" VerticalOptions="Center" />
+                                <Border Grid.Row="8" Grid.Column="1" Style="{StaticResource Field}" WidthRequest="96">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference BlocksEntry}, x:DataType=Entry}" Value="True">
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Entry x:Name="BlocksEntry" Text="{Binding BlocksText}" Keyboard="Numeric" MaxLength="2"
+                                           SemanticProperties.Description="{x:Static res:AppResources.Rooms_BlocksDescription}"
+                                           SemanticProperties.Hint="{x:Static vm:RoomsViewModel.BlocksRangeText}" />
+                                </Border>
+                                <Label Grid.Row="9" Grid.ColumnSpan="2" Text="{x:Static vm:RoomsViewModel.BlocksRangeText}" Style="{StaticResource Footnote}" />
+                                <Label Grid.Row="10" Grid.ColumnSpan="2" IsVisible="{Binding HasBlocksError}" Text="{Binding BlocksError}" Style="{StaticResource ErrorText}" />
+
+                                <Label Grid.Row="11" Grid.ColumnSpan="2" IsVisible="{Binding HasTotalText}" Text="{Binding TotalText}" Style="{StaticResource Title3}"
+                                       Margin="0,8,0,0" />
+                                <Label Grid.Row="12" Grid.ColumnSpan="2" Text="{x:Static vm:RoomsViewModel.TotalLimitText}" Style="{StaticResource Footnote}" />
+                                <Label Grid.Row="13" Grid.ColumnSpan="2" IsVisible="{Binding HasTotalError}" Text="{Binding TotalError}" Style="{StaticResource ErrorText}" />
+                                <FlexLayout Grid.Row="14" Grid.ColumnSpan="2" Style="{StaticResource ButtonRow}" Margin="0,8,0,0">
+                                    <Button Text="{x:Static res:AppResources.Rooms_CreateRoom}" Command="{Binding CreateCommand}"
+                                            Style="{StaticResource ActionButton}" Margin="0,0,8,8"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Rooms_CreateHint}" />
+                                    <Button Text="{x:Static res:AppResources.Rooms_JoinTitle}" Command="{Binding ShowJoinFormCommand}" Style="{StaticResource LinkButton}"
+                                            Margin="0,0,8,8" SemanticProperties.Hint="{x:Static res:AppResources.Rooms_OpenJoinHint}" />
+                                    <Button Text="{x:Static res:AppResources.Common_Cancel}" Command="{Binding CancelFormCommand}" Style="{StaticResource LinkButton}"
+                                            Margin="0,0,8,8" SemanticProperties.Hint="{x:Static res:AppResources.Rooms_CancelFormHint}" />
+                                </FlexLayout>
+                                <Label Grid.Row="15" Grid.ColumnSpan="2" IsVisible="{Binding IsOffline}" Text="{x:Static res:AppResources.Rooms_NeedsConnection}" Style="{StaticResource Footnote}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Unirme con un código. -->
+                        <Border Style="{StaticResource Card}" IsVisible="{Binding ShowJoinForm}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{x:Static res:AppResources.Rooms_JoinTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{x:Static res:AppResources.Rooms_JoinExplanation}" Style="{StaticResource BodyMuted}" />
+                                <Border Style="{StaticResource Field}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference JoinCodeEntry}, x:DataType=Entry}" Value="True">
+                                            <Setter Property="StrokeThickness" Value="2" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Entry x:Name="JoinCodeEntry" Text="{Binding JoinCode}" Placeholder="{x:Static res:AppResources.Rooms_CodePlaceholder}" MaxLength="12" Keyboard="Text"
+                                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Go"
+                                           ReturnCommand="{Binding JoinCommand}"
+                                           SemanticProperties.Description="{x:Static res:AppResources.Room_CodeTitle}"
+                                           SemanticProperties.Hint="{x:Static res:AppResources.Rooms_JoinCodeHint}" />
+                                </Border>
+                                <Label IsVisible="{Binding HasJoinCodeError}" Text="{Binding JoinCodeError}" Style="{StaticResource ErrorText}" />
+                                <FlexLayout Style="{StaticResource ButtonRow}">
+                                    <Button Text="{x:Static res:AppResources.Rooms_JoinButton}" Command="{Binding JoinCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8"
+                                            SemanticProperties.Description="{x:Static res:AppResources.Rooms_JoinDescription}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Rooms_JoinHint}" />
+                                    <Button Text="{x:Static res:AppResources.Rooms_CreateRoom}" Command="{Binding ShowCreateFormCommand}" Style="{StaticResource LinkButton}"
+                                            Margin="0,0,8,8" SemanticProperties.Hint="{x:Static res:AppResources.Rooms_OpenCreateHint}" />
+                                    <Button Text="{x:Static res:AppResources.Common_Cancel}" Command="{Binding CancelFormCommand}" Style="{StaticResource LinkButton}"
+                                            Margin="0,0,8,8" SemanticProperties.Hint="{x:Static res:AppResources.Rooms_CancelFormHint}" />
+                                </FlexLayout>
+                                <Label IsVisible="{Binding IsOffline}" Text="{x:Static res:AppResources.Rooms_NeedsConnection}" Style="{StaticResource Footnote}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </helpers:ContentColumn>
+        </ScrollView>
+    </Grid>
+</ContentPage>

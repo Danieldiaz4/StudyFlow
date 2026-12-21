@@ -1,0 +1,596 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:models="clr-namespace:StudyFlow.Models"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.StudyPlanPage"
+             x:DataType="vm:StudyPlanViewModel"
+             Title="{x:Static res:AppResources.Shell_Plan}"
+             Shell.NavBarIsVisible="False">
+    <ContentPage.Resources>
+        <!-- Raíz (§9): en Compacto y Medio, solo la lista; en Expandido, la lista de 400 y el detalle (lista y detalle). A 1008 de ventana el menú lateral deja 776 a la página: el detalle se queda con unos 376. -->
+        <Style x:Key="PlanLayout" TargetType="Grid">
+            <Setter Property="RowDefinitions" Value="Auto,*" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*,0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="400,*" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <!-- Cabecera de la lista: en Compacto y Medio lleva el título (arriba 56 en móvil); en Expandido el título va en la
+             cabecera de escritorio y la lista empieza justo debajo. -->
+        <Style x:Key="ListHeaderStack" TargetType="VerticalStackLayout">
+            <Setter Property="Spacing" Value="20" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="Padding" Value="{OnIdiom Default='0,56,0,8', Desktop='0,32,0,8'}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="Padding" Value="0,4,0,8" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <!-- Tarjeta de objetivo: tocable (hover y borde de elegido) solo en lista y detalle; si no, Card. -->
+        <helpers:BoolToObjectConverter x:Key="GoalCardStyle" TrueObject="{StaticResource SelectableGoalCard}" FalseObject="{StaticResource Card}" />
+        <!-- Cifras del detalle: sesiones, por estudiar y última sesión. A 18 caben tres columnas en el detalle más estrecho. -->
+        <Style x:Key="DetailFigureValue" TargetType="Label" BasedOn="{StaticResource TileValue}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <!-- Detalle estrecho y ancho. A 1008 de ventana (menú de 232 y lista de 400) el detalle mide unos 376: el anillo va
+             encima del título y «Estudiar» ocupa una fila, con los botones de icono debajo. Desde 1280 (detalle de unos 650)
+             el anillo va a la izquierda del título y los botones de icono a la derecha de «Estudiar». Cambian las
+             definiciones del Grid y la posición del segundo hijo (DetailSecondCell). -->
+        <Style x:Key="DetailPairGrid" TargetType="Grid">
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="DetailWidthStates">
+                        <VisualState x:Name="NarrowDetail">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*" />
+                                <Setter Property="RowDefinitions" Value="Auto,Auto" />
+                                <Setter Property="ColumnSpacing" Value="0" />
+                                <Setter Property="RowSpacing" Value="12" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="WideDetail">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1280" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="Auto,*" />
+                                <Setter Property="RowDefinitions" Value="Auto" />
+                                <Setter Property="ColumnSpacing" Value="20" />
+                                <Setter Property="RowSpacing" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <!-- Como DetailPairGrid, pero en el detalle ancho lo que se estira («Estudiar») va a la izquierda y los botones de
+             icono, a su derecha. -->
+        <Style x:Key="DetailActionsGrid" TargetType="Grid">
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="DetailWidthStates">
+                        <VisualState x:Name="NarrowDetail">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*" />
+                                <Setter Property="RowDefinitions" Value="Auto,Auto" />
+                                <Setter Property="ColumnSpacing" Value="0" />
+                                <Setter Property="RowSpacing" Value="12" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="WideDetail">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1280" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*,Auto" />
+                                <Setter Property="RowDefinitions" Value="Auto" />
+                                <Setter Property="ColumnSpacing" Value="8" />
+                                <Setter Property="RowSpacing" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <!-- Segundo hijo de DetailPairGrid y DetailActionsGrid: debajo del primero en el detalle estrecho, a su derecha en el ancho. -->
+        <Style x:Key="DetailSecondCell" TargetType="View">
+            <Setter Property="helpers:AdaptiveStates.Groups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="DetailWidthStates">
+                        <VisualState x:Name="NarrowDetail">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="Grid.Row" Value="1" />
+                                <Setter Property="Grid.Column" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="WideDetail">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="1280" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="Grid.Row" Value="0" />
+                                <Setter Property="Grid.Column" Value="1" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+
+        <!-- Meta semanal del tema: píldora BrandSoft que no parte el texto. A la izquierda deja 12 de margen, el icono de
+             16 (WeeklyGoalIcon, encima del botón) y 8 de separación. -->
+        <Style x:Key="WeeklyGoalButton" TargetType="Button" BasedOn="{StaticResource SoftActionButton}">
+            <Setter Property="Padding" Value="36,0,12,0" />
+            <Setter Property="LineBreakMode" Value="NoWrap" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="WeeklyGoalIcon" TargetType="Label">
+            <Setter Property="FontFamily" Value="{x:Static helpers:Icons.OutlineFont}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="HorizontalOptions" Value="Start" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="InputTransparent" Value="True" />
+            <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Style="{StaticResource PlanLayout}">
+        <!-- Cabecera de escritorio (§9): título y resumen; a la derecha, «Nuevo objetivo  Ctrl+N». -->
+        <Grid Grid.ColumnSpan="2" StyleClass="ExpandedOnly" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
+              ColumnSpacing="12" RowSpacing="2" Padding="40,32,40,16">
+            <Label Text="{x:Static res:AppResources.Shell_Plan}" Style="{StaticResource Title1}" />
+            <Label Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource Footnote}" />
+            <Grid Grid.RowSpan="2" Grid.Column="1" VerticalOptions="Center">
+                <Button Text="{x:Static res:AppResources.StudyPlan_NewGoal}" Style="{StaticResource ActionButton}" Padding="16,10,72,10"
+                        Command="{Binding NewGoalCommand}" SemanticProperties.Hint="{x:Static res:AppResources.StudyPlan_NewGoalShortcutHint}">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="{x:Static helpers:Icons.OutlineFont}" Glyph="{x:Static helpers:Icons.Add}" Size="20"
+                                         Color="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                    </Button.ImageSource>
+                </Button>
+                <Label Text="{x:Static res:AppResources.Main_NewGoalShortcut}" Style="{StaticResource ShortcutHint}" />
+            </Grid>
+            <helpers:AvatarView Grid.RowSpan="2" Grid.Column="2" Style="{StaticResource HeaderAvatar}"
+                                Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                SemanticProperties.Description="{Binding CurrentUser.Description}">
+                <helpers:AvatarView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
+                </helpers:AvatarView.GestureRecognizers>
+            </helpers:AvatarView>
+        </Grid>
+
+        <!-- Lista agrupada por tema (filtrada). En Expandido es la columna izquierda de lista y detalle. -->
+        <CollectionView x:Name="GoalList" Grid.Row="1" ItemsSource="{Binding VisibleTopics}" IsGrouped="True" SelectionMode="None">
+            <CollectionView.Behaviors>
+                <helpers:FadeInBehavior />
+            </CollectionView.Behaviors>
+            <CollectionView.Header>
+                <helpers:ContentColumn>
+                    <VerticalStackLayout Style="{StaticResource ListHeaderStack}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2" StyleClass="NarrowOnly">
+                            <Label Text="{x:Static res:AppResources.Shell_Plan}" Style="{StaticResource Title1}" />
+                            <Label Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource Footnote}" />
+                            <helpers:AvatarView Grid.RowSpan="2" Grid.Column="1" Style="{StaticResource HeaderAvatar}"
+                                                Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                                SemanticProperties.Description="{Binding CurrentUser.Description}">
+                                <helpers:AvatarView.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
+                                </helpers:AvatarView.GestureRecognizers>
+                            </helpers:AvatarView>
+                        </Grid>
+
+                        <!-- Nuevo objetivo plegable (Compacto y Medio). La hoja inferior del diseño v2 está pendiente de decidir
+                             (plugin o nativo); en Expandido el formulario se abre en el panel de detalle. -->
+                        <Border Style="{StaticResource Card}" Padding="0" StrokeShape="RoundRectangle 16" StyleClass="NarrowOnly">
+                            <VerticalStackLayout>
+                                <!-- Fila enfocable: el RowOverlayButton (último hijo) recibe el foco y el comando; lo de debajo es visual. -->
+                                <Grid HeightRequest="56" ColumnDefinitions="12,Auto,*,Auto,16" ColumnSpacing="0">
+                                    <Border Grid.Column="1" WidthRequest="32" HeightRequest="32" StrokeShape="RoundRectangle 10" VerticalOptions="Center"
+                                            AutomationProperties.IsInAccessibleTree="False" Margin="0,0,12,0"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}">
+                                        <Label Text="{x:Static helpers:Icons.Add}" Style="{StaticResource Icon}" FontSize="20"
+                                               TextColor="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    </Border>
+                                    <Label Grid.Column="2" Text="{x:Static res:AppResources.StudyPlan_NewGoal}" FontFamily="OpenSansSemibold" VerticalOptions="Center"
+                                           AutomationProperties.IsInAccessibleTree="False" />
+                                    <Label Grid.Column="3" Text="{x:Static helpers:Icons.ExpandMore}" Style="{StaticResource Icon}" FontSize="24" Margin="12,0,0,0"
+                                           AutomationProperties.IsInAccessibleTree="False">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsFormExpanded}" Value="True">
+                                                <Setter Property="Text" Value="{x:Static helpers:Icons.ExpandLess}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Button Grid.ColumnSpan="5" Style="{StaticResource RowOverlayButton}" Command="{Binding ToggleFormCommand}"
+                                            SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_NewGoal}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.StudyPlan_ToggleFormHint}" />
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" IsVisible="{Binding IsFormExpanded}" />
+                                <views:GoalFormView x:Name="HeaderForm" IsVisible="{Binding IsFormExpanded}" Padding="16,8,16,16" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" />
+                        <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+                        <!-- Estado vacío (§12) dentro de la cabecera y no como EmptyView: en Windows e iOS la EmptyView
+                             puede tapar la cabecera, que contiene el formulario para crear el primer objetivo. -->
+                        <Border IsVisible="{Binding ShowEmptyState}" Style="{StaticResource ElevatedCard}" Padding="24">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="{x:Static helpers:Icons.Checklist}" Style="{StaticResource Icon}" FontSize="40"
+                                       TextColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                <Label Text="{x:Static res:AppResources.StudyPlan_EmptyTitle}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"
+                                       SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{x:Static res:AppResources.StudyPlan_EmptyMessage}" Style="{StaticResource BodyMuted}" HorizontalTextAlignment="Center" />
+                                <Button Text="{x:Static res:AppResources.StudyPlan_CreateFirstGoal}" Style="{StaticResource LargeButton}" Margin="0,8,0,0"
+                                        Command="{Binding NewGoalCommand}" SemanticProperties.Hint="{x:Static res:AppResources.StudyPlan_NewGoalHint}">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="{x:Static helpers:Icons.OutlineFont}" Glyph="{x:Static helpers:Icons.Add}" Size="20"
+                                                         Color="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    </Button.ImageSource>
+                                </Button>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Meta semanal de todos los temas; las de cada tema van en la cabecera de su grupo.
+                             Solo tras cargar bien: si la carga falla no se muestra un «Sin meta» que puede ser falso. -->
+                        <Border Style="{StaticResource Card}" Padding="16,10" IsVisible="{Binding ShowGlobalWeeklyGoal}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                                <Label Grid.RowSpan="2" Text="{x:Static helpers:Icons.Flag}" Style="{StaticResource Icon}"
+                                       TextColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                <Label Grid.Column="1" Text="{x:Static res:AppResources.StudyPlan_WeeklyGoal}" Style="{StaticResource LabelText}" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding GlobalWeeklyGoalLabel}" Style="{StaticResource Footnote}" />
+                                <Button Grid.RowSpan="2" Grid.Column="2" Text="{x:Static helpers:Icons.Edit}" Style="{StaticResource IconButton}"
+                                        Command="{Binding EditGlobalWeeklyGoalCommand}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_EditGlobalWeeklyGoalDescription}" ToolTipProperties.Text="{x:Static res:AppResources.StudyPlan_EditWeeklyGoalTooltip}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Filtros en píldora (§10): Activos · Completados · Archivados, con su recuento. -->
+                        <FlexLayout Style="{StaticResource ButtonRow}" IsVisible="{Binding ShowFilters}" Margin="0,0,0,-8">
+                            <Button Text="{Binding ActiveFilterLabel}" Style="{StaticResource FilterPill}" Margin="0,0,8,8"
+                                    Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:GoalFilter.Active}"
+                                    SemanticProperties.Description="{Binding ActiveFilterDescription}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SelectedFilter}" Value="{x:Static vm:GoalFilter.Active}">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Text="{Binding CompletedFilterLabel}" Style="{StaticResource FilterPill}" Margin="0,0,8,8"
+                                    Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:GoalFilter.Completed}"
+                                    SemanticProperties.Description="{Binding CompletedFilterDescription}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SelectedFilter}" Value="{x:Static vm:GoalFilter.Completed}">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Text="{Binding ArchivedFilterLabel}" Style="{StaticResource FilterPill}" Margin="0,0,8,8"
+                                    Command="{Binding SelectFilterCommand}" CommandParameter="{x:Static vm:GoalFilter.Archived}"
+                                    SemanticProperties.Description="{Binding ArchivedFilterDescription}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SelectedFilter}" Value="{x:Static vm:GoalFilter.Archived}">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </FlexLayout>
+
+                        <!-- Hay objetivos, pero ninguno con el filtro elegido. -->
+                        <Border Style="{StaticResource Card}" Padding="20" IsVisible="{Binding ShowFilterEmptyState}">
+                            <Label Text="{Binding FilterEmptyMessage}" Style="{StaticResource BodyMuted}" HorizontalTextAlignment="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+                </helpers:ContentColumn>
+            </CollectionView.Header>
+
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="models:TopicGroup">
+                    <helpers:ContentColumn>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" Padding="0,16,0,12">
+                            <Label Text="{Binding Name}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Grid.Row="1" Text="{Binding GoalCountLabel}" Style="{StaticResource Footnote}" />
+                            <!-- Meta semanal del tema: «120 min/sem» o «Fijar meta». El icono es una Label encima del botón (el hueco
+                                 está en el Padding del estilo) y no un ImageSource: en Android el botón se medía antes de cargar el
+                                 icono y el texto del primer tema salía recortado («Fijar m»). -->
+                            <Grid Grid.RowSpan="2" Grid.Column="1" VerticalOptions="Center">
+                                <Button Text="{Binding WeeklyGoalLabel}" Style="{StaticResource WeeklyGoalButton}"
+                                        CommandParameter="{Binding .}"
+                                        Command="{Binding EditTopicWeeklyGoalCommand, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel}"
+                                        SemanticProperties.Description="{Binding WeeklyGoalDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.StudyPlan_TopicWeeklyGoalHint}" />
+                                <Label Text="{x:Static helpers:Icons.Flag}" Style="{StaticResource WeeklyGoalIcon}" />
+                            </Grid>
+                        </Grid>
+                    </helpers:ContentColumn>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <!-- Plantilla sin sombra (rendimiento de la lista). En Expandido, tocar la tarjeta (o «Ver detalle», enfocable) la
+                 elige para el detalle (borde de 2 Brand); en Compacto y Medio no abre nada, es una Card sin hover y las
+                 acciones van en «Más acciones». -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:StudyGoal">
+                    <helpers:ContentColumn>
+                        <Border Margin="0,0,0,12"
+                                Style="{Binding IsSplitView, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel, Converter={StaticResource GoalCardStyle}}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer CommandParameter="{Binding .}"
+                                                      Command="{Binding SelectGoalCommand, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel}" />
+                            </Border.GestureRecognizers>
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+                                <Label Text="{Binding Title}" Style="{StaticResource Title3}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsArchived}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <HorizontalStackLayout Grid.Row="1" Spacing="8">
+                                    <Border Style="{StaticResource PriorityChip}">
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Style="{StaticResource PriorityChipIcon}" />
+                                            <Label Text="{Binding PriorityLabel}" Style="{StaticResource PriorityChipText}" />
+                                        </HorizontalStackLayout>
+                                    </Border>
+                                    <Border Style="{StaticResource StatusChip}">
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Style="{StaticResource StatusChipIcon}" />
+                                            <Label Text="{Binding StatusLabel}" Style="{StaticResource StatusChipText}" />
+                                        </HorizontalStackLayout>
+                                    </Border>
+                                </HorizontalStackLayout>
+
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <helpers:ProgressBarView Progress="{Binding Progress}" VerticalOptions="Center">
+                                        <helpers:ProgressBarView.Triggers>
+                                            <DataTrigger TargetType="helpers:ProgressBarView" Binding="{Binding IsArchived}" Value="True">
+                                                <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                            </DataTrigger>
+                                        </helpers:ProgressBarView.Triggers>
+                                    </helpers:ProgressBarView>
+                                    <Label Grid.Column="1" Text="{Binding ProgressLabel}" Style="{StaticResource Footnote}" />
+                                </Grid>
+
+                                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Button Text="{x:Static res:AppResources.Main_Study}" CommandParameter="{Binding .}"
+                                            Command="{Binding StartSessionCommand, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Main_StudyHint}">
+                                        <Button.Triggers>
+                                            <!-- Completado: se pueden consultar sus sesiones, pero no empezar otra. -->
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsCompleted}" Value="True">
+                                                <Setter Property="Text" Value="{x:Static res:AppResources.StudyPlan_ViewSessions}" />
+                                                <Setter Property="SemanticProperties.Hint" Value="{x:Static res:AppResources.StudyPlan_ViewSessionsHint}" />
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsArchived}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                    <!-- En lista y detalle: elige el objetivo para el detalle con el teclado (un Border no recibe el foco). -->
+                                    <Button Grid.Column="1" Text="{x:Static res:AppResources.StudyPlan_ShowDetail}" Style="{StaticResource LinkButton}" CommandParameter="{Binding .}"
+                                            IsVisible="{Binding IsSplitView, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel}"
+                                            Command="{Binding SelectGoalCommand, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.StudyPlan_ShowDetailHint}" />
+                                    <Button Grid.Column="1" Style="{StaticResource MoreActionsButton}" CommandParameter="{Binding .}"
+                                            IsVisible="{Binding ShowCardMenu, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel}"
+                                            Command="{Binding MoreActionsCommand, Source={RelativeSource AncestorType={x:Type vm:StudyPlanViewModel}}, x:DataType=vm:StudyPlanViewModel}"
+                                            SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_MoreActions}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.StudyPlan_MoreActionsHint}"
+                                            ToolTipProperties.Text="{x:Static res:AppResources.StudyPlan_MoreActions}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </helpers:ContentColumn>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <!-- Hueco para que el botón flotante no tape la última tarjeta. -->
+            <CollectionView.Footer>
+                <BoxView HeightRequest="96" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- Borde derecho de la lista (§9). -->
+        <BoxView Grid.Row="1" StyleClass="ExpandedOnly" WidthRequest="1" HorizontalOptions="End"
+                 Color="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+
+        <!-- Detalle (Expandido): el objetivo elegido, el formulario de nuevo objetivo o una invitación a elegir. -->
+        <Grid Grid.Row="1" Grid.Column="1" StyleClass="ExpandedOnly">
+            <VerticalStackLayout IsVisible="{Binding ShowDetailPlaceholder}" Spacing="8" Padding="40" VerticalOptions="Center" MaximumWidthRequest="480">
+                <Label Text="{x:Static helpers:Icons.Checklist}" Style="{StaticResource Icon}" FontSize="40" />
+                <Label Text="{x:Static res:AppResources.StudyPlan_DetailPlaceholderTitle}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" />
+                <Label Text="{x:Static res:AppResources.StudyPlan_DetailPlaceholderMessage}" Style="{StaticResource BodyMuted}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- El historial puede crecer: la página de detalle es una lista con el objetivo en la cabecera. -->
+            <CollectionView IsVisible="{Binding ShowDetail}" ItemsSource="{Binding SelectedGoalSessions}" SelectionMode="None"
+                            ItemTemplate="{StaticResource SessionHistoryRowTemplate}">
+                <CollectionView.Header>
+                    <helpers:ContentColumn MaxContentWidth="760" Padding="24,4,24,0">
+                        <VerticalStackLayout Spacing="20">
+                            <Border Style="{StaticResource Card}" Padding="24">
+                                <VerticalStackLayout Spacing="20">
+                                    <!-- Anillo y título: el anillo encima en el detalle estrecho, a la izquierda en el ancho. -->
+                                    <Grid Style="{StaticResource DetailPairGrid}">
+                                        <!-- Anillo del objetivo: minutos estudiados de los estimados. -->
+                                        <Grid WidthRequest="128" HeightRequest="128" HorizontalOptions="Start" VerticalOptions="Center"
+                                              SemanticProperties.Description="{Binding SelectedRingDescription}">
+                                            <helpers:ProgressRingView Progress="{Binding SelectedGoal.Progress}" Thickness="12"
+                                                                      TrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                                                      ProgressColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                            <Label Text="{Binding SelectedGoal.ProgressLabel}" Style="{StaticResource LabelText}"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                        </Grid>
+
+                                        <VerticalStackLayout Style="{StaticResource DetailSecondCell}" Spacing="6" VerticalOptions="Center">
+                                            <Label Text="{Binding SelectedTopicName}" Style="{StaticResource Footnote}" />
+                                            <Label Text="{Binding SelectedGoal.Title}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                                            <!-- Chips en FlexLayout: pasan a otra línea si no caben. -->
+                                            <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Start" BindingContext="{Binding SelectedGoal}" Margin="0,4,0,-8">
+                                                <Border x:DataType="models:StudyGoal" Style="{StaticResource PriorityChip}" Margin="0,0,8,8">
+                                                    <HorizontalStackLayout Spacing="4">
+                                                        <Label Style="{StaticResource PriorityChipIcon}" />
+                                                        <Label Text="{Binding PriorityLabel}" Style="{StaticResource PriorityChipText}" />
+                                                    </HorizontalStackLayout>
+                                                </Border>
+                                                <Border x:DataType="models:StudyGoal" Style="{StaticResource StatusChip}" Margin="0,0,8,8">
+                                                    <HorizontalStackLayout Spacing="4">
+                                                        <Label Style="{StaticResource StatusChipIcon}" />
+                                                        <Label Text="{Binding StatusLabel}" Style="{StaticResource StatusChipText}" />
+                                                    </HorizontalStackLayout>
+                                                </Border>
+                                            </FlexLayout>
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <!-- Tres cifras: sesiones, por estudiar y última sesión. -->
+                                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                                        <Label Text="{Binding SelectedSessionCountLabel}" Style="{StaticResource DetailFigureValue}" />
+                                        <Label Grid.Row="1" Text="{x:Static res:AppResources.StudyPlan_DetailSessions}" Style="{StaticResource Footnote}" />
+                                        <Label Grid.Column="1" Text="{Binding SelectedRemainingLabel}" Style="{StaticResource DetailFigureValue}" />
+                                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.StudyPlan_DetailRemaining}" Style="{StaticResource Footnote}" />
+                                        <Label Grid.Column="2" Text="{Binding SelectedLastSessionLabel}" Style="{StaticResource DetailFigureValue}" />
+                                        <Label Grid.Row="1" Grid.Column="2" Text="{x:Static res:AppResources.StudyPlan_DetailLastSession}" Style="{StaticResource Footnote}" />
+                                    </Grid>
+
+                                    <!-- Estudiar a lo ancho y, como botones de icono, Editar, Completar y Archivar o Desarchivar (§10):
+                                         debajo en el detalle estrecho, a la derecha en el ancho. -->
+                                    <Grid Style="{StaticResource DetailActionsGrid}">
+                                        <Button Text="{x:Static res:AppResources.Main_Study}" Style="{StaticResource ActionButton}"
+                                                Command="{Binding StartSessionCommand}" CommandParameter="{Binding SelectedGoal}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.Main_StudyHint}">
+                                            <Button.ImageSource>
+                                                <FontImageSource FontFamily="{x:Static helpers:Icons.FilledFont}" Glyph="{x:Static helpers:Icons.PlayArrow}" Size="20"
+                                                                 Color="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                            </Button.ImageSource>
+                                            <Button.Triggers>
+                                                <DataTrigger TargetType="Button" Binding="{Binding SelectedGoal.IsCompleted}" Value="True">
+                                                    <Setter Property="Text" Value="{x:Static res:AppResources.StudyPlan_ViewSessions}" />
+                                                    <Setter Property="SemanticProperties.Hint" Value="{x:Static res:AppResources.StudyPlan_ViewSessionsHint}" />
+                                                    <Setter Property="ImageSource" Value="{x:Null}" />
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Button" Binding="{Binding SelectedGoal.IsArchived}" Value="True">
+                                                    <Setter Property="IsEnabled" Value="False" />
+                                                    <Setter Property="ImageSource" Value="{x:Null}" />
+                                                </DataTrigger>
+                                            </Button.Triggers>
+                                        </Button>
+                                        <HorizontalStackLayout Style="{StaticResource DetailSecondCell}" Spacing="8">
+                                            <Button Text="{x:Static helpers:Icons.Edit}" Style="{StaticResource IconButton}"
+                                                    IsVisible="{Binding SelectedGoal.IsNotArchived}" Command="{Binding EditCommand}" CommandParameter="{Binding SelectedGoal}"
+                                                    SemanticProperties.Description="{x:Static res:AppResources.Common_Edit}" ToolTipProperties.Text="{x:Static res:AppResources.Common_Edit}" />
+                                            <Button Text="{x:Static helpers:Icons.Check}" Style="{StaticResource IconButton}"
+                                                    IsVisible="{Binding SelectedGoal.IsActive}" Command="{Binding CompleteCommand}" CommandParameter="{Binding SelectedGoal}"
+                                                    SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_Complete}" ToolTipProperties.Text="{x:Static res:AppResources.StudyPlan_Complete}" />
+                                            <Button Text="{x:Static helpers:Icons.Archive}" Style="{StaticResource IconButton}"
+                                                    IsVisible="{Binding SelectedGoal.IsNotArchived}" Command="{Binding ArchiveCommand}" CommandParameter="{Binding SelectedGoal}"
+                                                    SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_Archive}" ToolTipProperties.Text="{x:Static res:AppResources.StudyPlan_Archive}" />
+                                            <Button Text="{x:Static helpers:Icons.Unarchive}" Style="{StaticResource IconButton}"
+                                                    IsVisible="{Binding SelectedGoal.IsArchived}" Command="{Binding UnarchiveCommand}" CommandParameter="{Binding SelectedGoal}"
+                                                    SemanticProperties.Description="{x:Static res:AppResources.StudyPlan_Unarchive}" ToolTipProperties.Text="{x:Static res:AppResources.StudyPlan_Unarchive}" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="{x:Static res:AppResources.Session_History}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label IsVisible="{Binding HasDetailError}" Text="{Binding DetailErrorMessage}" Style="{StaticResource ErrorText}" />
+                                <Label IsVisible="{Binding ShowSelectedHistoryEmpty}" Text="{x:Static res:AppResources.Session_HistoryEmpty}" Style="{StaticResource Footnote}" />
+                                <!-- Borde superior de la tarjeta del historial; las filas completan la tarjeta. -->
+                                <Border IsVisible="{Binding HasSelectedSessions}" HeightRequest="8" StrokeShape="RoundRectangle 20,20,0,0"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </helpers:ContentColumn>
+                </CollectionView.Header>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="40" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+
+            <!-- Formulario de nuevo objetivo (Ctrl+N o «Nuevo objetivo» de la cabecera). -->
+            <ScrollView IsVisible="{Binding ShowDetailForm}">
+                <helpers:ContentColumn MaxContentWidth="640" Padding="24,4,24,40">
+                    <Border Style="{StaticResource Card}" Padding="24,20" StrokeShape="RoundRectangle 16">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{x:Static res:AppResources.StudyPlan_NewGoal}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                            <views:GoalFormView x:Name="DetailForm" />
+                        </VerticalStackLayout>
+                    </Border>
+                </helpers:ContentColumn>
+            </ScrollView>
+        </Grid>
+
+        <!-- Botón flotante (§10): solo en Compacto y Medio; abre el formulario plegable y lleva el foco al primer campo. -->
+        <Button Grid.Row="1" Text="{x:Static res:AppResources.StudyPlan_NewGoal}" Style="{StaticResource FloatingActionButton}"
+                Command="{Binding NewGoalCommand}" SemanticProperties.Hint="{x:Static res:AppResources.StudyPlan_NewGoalHint}">
+            <Button.ImageSource>
+                <FontImageSource FontFamily="{x:Static helpers:Icons.OutlineFont}" Glyph="{x:Static helpers:Icons.Add}" Size="22"
+                                 Color="{AppThemeBinding Light={StaticResource OnAccentLight}, Dark={StaticResource OnAccentDark}}" />
+            </Button.ImageSource>
+        </Button>
+    </Grid>
+</ContentPage>

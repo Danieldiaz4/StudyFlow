@@ -1,0 +1,44 @@
+﻿<maui:MauiWinUIApplication
+    x:Class="StudyFlow.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:maui="using:Microsoft.Maui"
+    xmlns:local="using:StudyFlow.WinUI">
+
+    <!-- Pestañas superiores de Shell (docs/design-system.md §7): fondo Surface, borde Line, texto Text/Muted
+         e indicador Brand; anillo de foco de teclado Brand sobre Bg. Los colores repiten los tokens de Resources/Styles/Colors.xaml. -->
+    <maui:MauiWinUIApplication.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#DCDBD1" />
+                    <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#545F59" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#17201C" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#17201C" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#17201C" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#17201C" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#17201C" />
+                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#244B3D" />
+                    <!-- Anillo de foco de teclado (design-system §10): exterior Brand e interior Bg como separación. -->
+                    <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#244B3D" />
+                    <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#F5F4EE" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#18201C" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#2E3933" />
+                    <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#A2B0A9" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#E7EDE9" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#E7EDE9" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#E7EDE9" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#E7EDE9" />
+                    <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#E7EDE9" />
+                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#8FCBB1" />
+                    <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#8FCBB1" />
+                    <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="#0F1512" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <x:Double x:Key="NavigationViewTopPaneHeight">48</x:Double>
+        </ResourceDictionary>
+    </maui:MauiWinUIApplication.Resources>
+</maui:MauiWinUIApplication>

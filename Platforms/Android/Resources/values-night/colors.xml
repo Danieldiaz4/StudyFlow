@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimaryDark">#0F1512</color>
+    <color name="systemBarColor">#0F1512</color>
+    <!-- Fondo de la pantalla de inicio en oscuro (BgDark); el claro (Bg) sale de MauiSplashScreen en StudyFlow.csproj. -->
+    <color name="maui_splash_color">#0F1512</color>
+</resources>

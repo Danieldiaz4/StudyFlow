@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             x:Class="StudyFlow.Views.ChallengesPage"
+             x:DataType="vm:ChallengesViewModel"
+             Title="{x:Static res:AppResources.Challenges_Title}">
+    <ContentPage.Resources>
+        <!-- Raíz (§9): en Compacto y Medio, solo la lista (el detalle se abre en otra página); en Expandido, la lista de 420
+             con borde Line y el reto elegido en el panel. -->
+        <Style x:Key="ChallengesLayout" TargetType="Grid">
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*,0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="420,*" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <!-- Fila de reto: tocable, con borde de 2 Brand si es el elegido (lista y detalle) y en AccentSoft si es una
+             invitación (§11). -->
+        <Style x:Key="ChallengeCard" TargetType="Border" BasedOn="{StaticResource TappableCard}">
+            <Style.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsInvitation, x:DataType=vm:ChallengeEntry}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+                    <Setter Property="StrokeThickness" Value="0" />
+                </DataTrigger>
+                <DataTrigger TargetType="Border" Binding="{Binding IsSelected, x:DataType=vm:ChallengeEntry}" Value="True">
+                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                    <Setter Property="StrokeThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <x:Double x:Key="FullOpacity">1</x:Double>
+        <!-- Sin conexión (§12): el contenido en caché al 70 %. -->
+        <helpers:BoolToObjectConverter x:Key="CachedOpacity" TrueObject="{StaticResource CachedContentOpacity}" FalseObject="{StaticResource FullOpacity}" />
+    </ContentPage.Resources>
+
+    <!-- Juntos (§5): el título de la sección y, solo en móvil, el avatar que abre Tú. El Title de la página es la
+         etiqueta de su pestaña superior. -->
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="{OnIdiom Default='0,0,16,0', Desktop='0'}">
+            <Label Text="{x:Static res:AppResources.Shell_Together}" Style="{StaticResource Title2}" VerticalOptions="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <helpers:AvatarView Grid.Column="1" Style="{StaticResource HeaderAvatar}"
+                                Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                SemanticProperties.Description="{Binding CurrentUser.Description}">
+                <helpers:AvatarView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
+                </helpers:AvatarView.GestureRecognizers>
+            </helpers:AvatarView>
+        </Grid>
+    </Shell.TitleView>
+
+    <!-- Escritorio: pestañas Actividad · Salas · Retos · Amigos (en móvil, las nativas del Tab de Shell). -->
+    <Grid RowDefinitions="Auto,*">
+        <views:TogetherTabsView BindingContext="{Binding TogetherTabs}" IsVisible="{OnPlatform Default=False, WinUI=True}" />
+        <Grid Grid.Row="1" Style="{StaticResource ChallengesLayout}">
+            <Grid.Behaviors>
+                <helpers:FadeInBehavior />
+            </Grid.Behaviors>
+            <!-- Una sola superficie de scroll por columna: RefreshView con la CollectionView agrupada y virtualizada (nunca dentro
+                 de un ScrollView). La cabecera lleva los estados (carga, error, sin conexión, vacío), «Nuevo reto» y el Hero. -->
+            <!-- Sin cuenta, la bienvenida ocupa las dos columnas, centrada como en Actividad y Salas. -->
+            <RefreshView IsRefreshing="{Binding IsRefreshing}"
+                         RefreshColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}">
+                <RefreshView.Triggers>
+                    <DataTrigger TargetType="RefreshView" Binding="{Binding RequiresSignIn}" Value="True">
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                    </DataTrigger>
+                </RefreshView.Triggers>
+                <CollectionView ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
+                    <CollectionView.Header>
+                        <helpers:ContentColumn>
+                            <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,8', Desktop='0,24,0,8'}" Spacing="16">
+                                <!-- Sin cuenta solo se ve la bienvenida. -->
+                                <Label Text="{x:Static res:AppResources.Challenges_Intro}" Style="{StaticResource BodyMuted}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding RequiresSignIn}" Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <ActivityIndicator IsVisible="{Binding ShowBusyIndicator}" IsRunning="{Binding ShowBusyIndicator}"
+                                                   SemanticProperties.Description="{x:Static res:AppResources.Challenges_Loading}" />
+                                <!-- Sin conexión (§12): aviso AccentSoft con Reintentar; la lista en caché sigue debajo al 70 %. -->
+                                <views:OfflineBannerView IsVisible="{Binding HasStaleNotice}" Message="{Binding StaleNotice}" RetryCommand="{Binding RefreshCommand}" />
+                                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+                                <!-- Sin sesión o sesión caducada: bienvenida común de Juntos (§12), con la vista previa de esta pestaña. -->
+                                <views:TogetherWelcomeView Preview="Challenges" IsVisible="{Binding RequiresSignIn}" AccountCommand="{Binding OpenAccountCommand}"
+                                                           IsSessionExpired="{Binding IsSessionExpired}" Message="{Binding SignInMessage}" />
+
+                                <!-- Las acciones que necesitan red se deshabilitan y lo dicen (§12). -->
+                                <FlexLayout IsVisible="{Binding ShowContent}" Wrap="Wrap" AlignItems="Center">
+                                    <Button Text="{x:Static res:AppResources.Challenges_NewChallenge}" Command="{Binding CreateCommand}" Style="{StaticResource ActionButton}" HorizontalOptions="Start" Margin="0,0,8,8"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Challenges_NewChallengeHint}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsOffline}" Value="True">
+                                                <Setter Property="Text" Value="{x:Static res:AppResources.Challenges_NewChallengeOffline}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding ShowEmptyState}" Value="True">
+                                                <Setter Property="IsVisible" Value="False" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                    <Button Text="{x:Static res:AppResources.Activity_Refresh}" Command="{Binding RefreshCommand}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" Margin="0,0,8,8"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Challenges_RefreshHint}" />
+                                </FlexLayout>
+
+                                <!-- Sin datos ni copia anterior (p. ej. sin conexión la primera vez). -->
+                                <Label IsVisible="{Binding ShowUnknown}" Style="{StaticResource BodyMuted}"
+                                       Text="{x:Static res:AppResources.Challenges_LoadFailed}" />
+
+                                <!-- Estado vacío (§12), en la cabecera para que se vea junto a ella en todas las plataformas. -->
+                                <views:EmptyStateView IsVisible="{Binding ShowEmptyState}" Glyph="{x:Static helpers:Icons.Flag}"
+                                                      Title="{x:Static res:AppResources.Challenges_EmptyTitle}"
+                                                      Message="{x:Static res:AppResources.Challenges_EmptyMessage}"
+                                                      ActionText="{x:Static res:AppResources.Challenges_NewChallenge}"
+                                                      ActionHint="{x:Static res:AppResources.Challenges_NewChallengeHint}"
+                                                      ActionCommand="{Binding CreateCommand}" />
+
+                                <!-- Hero del reto destacado (§11, solo móvil y tablet: en escritorio el reto elegido va en el panel). Caras
+                                     del grupo con su porcentaje si el detalle ya estaba en caché; si no, título, mi progreso y la barra. -->
+                                <Border Style="{StaticResource HeroCard}" StyleClass="NarrowOnly" IsVisible="{Binding HasHero}"
+                                        Opacity="{Binding IsOffline, Converter={StaticResource CachedOpacity}}">
+                                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+                                        <Label Text="{x:Static res:AppResources.Challenges_HeroOverline}" Style="{StaticResource HeroOverline}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.Row="1" Text="{Binding Hero.Entry.Title}" Style="{StaticResource HeroTitle}" LineBreakMode="WordWrap"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <HorizontalStackLayout Grid.Row="2" IsVisible="{Binding Hero.HasParticipants}" Spacing="12"
+                                                               BindableLayout.ItemsSource="{Binding Hero.Participants}"
+                                                               AutomationProperties.IsInAccessibleTree="False">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ChallengeParticipantEntry">
+                                                    <VerticalStackLayout Spacing="4" WidthRequest="52">
+                                                        <helpers:AvatarView Size="48" Name="{Binding DisplayName}" Seed="{Binding Seed}" IsSelf="{Binding IsMe}"
+                                                                            Ring="{Binding Ring}" HorizontalOptions="Center" />
+                                                        <Label Text="{Binding PercentText}" Style="{StaticResource HeroFootnote}" HorizontalTextAlignment="Center" />
+                                                    </VerticalStackLayout>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </HorizontalStackLayout>
+                                        <helpers:SegmentedBarView Grid.Row="3" IsVisible="{Binding Hero.Entry.ShowSegments}" HeightRequest="10"
+                                                                  Count="{Binding Hero.Entry.ActiveCount}" DoneCount="{Binding Hero.Entry.MetCount}"
+                                                                  TrackColor="{AppThemeBinding Light={StaticResource HeroSoftLight}, Dark={StaticResource HeroSoftDark}}" />
+                                        <Label Grid.Row="4" Style="{StaticResource HeroFootnote}" AutomationProperties.IsInAccessibleTree="False">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="{Binding Hero.Entry.MetText}" />
+                                                    <Span Text="{Binding Hero.Entry.ProgressSuffix}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                        <!-- Toda la tarjeta abre el reto; el botón transparente recibe el foco del teclado. -->
+                                        <Button Grid.RowSpan="5" Style="{StaticResource RowOverlayButton}" Command="{Binding OpenChallengeCommand}"
+                                                CommandParameter="{Binding Hero.Entry}"
+                                                SemanticProperties.Description="{Binding Hero.Entry.Description}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.Challenges_OpenHint}" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+                        </helpers:ContentColumn>
+                    </CollectionView.Header>
+
+                    <CollectionView.GroupHeaderTemplate>
+                        <DataTemplate x:DataType="vm:ChallengeGroup">
+                            <helpers:ContentColumn>
+                                <VerticalStackLayout Padding="0,16,0,12" Spacing="2">
+                                    <Label Text="{Binding Title}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2"
+                                           SemanticProperties.Description="{Binding Description}" />
+                                    <Label Text="{Binding Summary}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                                </VerticalStackLayout>
+                            </helpers:ContentColumn>
+                        </DataTemplate>
+                    </CollectionView.GroupHeaderTemplate>
+
+                    <!-- Plantilla sin sombra (rendimiento de la lista). La parte de arriba es un RowOverlayButton (foco de teclado, abre o
+                         elige el reto) que se describe una vez; Aceptar y Rechazar van debajo, fuera de él. -->
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChallengeEntry">
+                            <helpers:ContentColumn>
+                                <Border Style="{StaticResource ChallengeCard}" Padding="16,12" Margin="0,0,0,12" MinimumHeightRequest="44"
+                                        Opacity="{Binding IsOffline, Source={RelativeSource AncestorType={x:Type vm:ChallengesViewModel}}, x:DataType=vm:ChallengesViewModel, Converter={StaticResource CachedOpacity}}">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                                        <Label Text="{Binding Title}" Style="{StaticResource Title3}" LineBreakMode="WordWrap"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.RowSpan="2" Grid.Column="1" Text="{x:Static helpers:Icons.ExpandMore}" Style="{StaticResource Icon}"
+                                               FontSize="24" Rotation="-90" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                        <HorizontalStackLayout Grid.Row="1" Spacing="6" AutomationProperties.IsInAccessibleTree="False">
+                                            <Label Text="{Binding StatusIcon}" Style="{StaticResource Icon}" FontSize="18" VerticalOptions="Center" />
+                                            <Label Text="{Binding StatusText}" Style="{StaticResource LabelText}" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Grid.Row="2" Text="{Binding PeriodText}" Style="{StaticResource Footnote}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.Row="3" IsVisible="{Binding HasOrganizerText}" Text="{Binding OrganizerText}" Style="{StaticResource BodyMuted}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Grid.Row="4" IsVisible="{Binding ShowProgress}" Text="{Binding ProgressText}" Style="{StaticResource LabelText}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <!-- Barra del grupo (§10): un segmento por participante activo; el texto «3 de 4 han cumplido» va debajo. -->
+                                        <helpers:SegmentedBarView Grid.Row="5" Grid.ColumnSpan="2" IsVisible="{Binding ShowSegments}"
+                                                                  Count="{Binding ActiveCount}" DoneCount="{Binding MetCount}" Margin="0,4,0,0" />
+                                        <Label Grid.Row="6" Grid.ColumnSpan="2" IsVisible="{Binding HasFooterText}" Text="{Binding FooterText}"
+                                               Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                                        <Border Grid.Row="7" Grid.ColumnSpan="2" IsVisible="{Binding EarnedBadge}" Style="{StaticResource BadgeChip}"
+                                                AutomationProperties.IsInAccessibleTree="False">
+                                            <HorizontalStackLayout Spacing="6">
+                                                <Label Text="{x:Static helpers:Icons.StatusDone}" Style="{StaticResource BadgeChipIcon}" />
+                                                <Label Text="{x:Static res:AppResources.ChallengeMessages_Badge}" Style="{StaticResource BadgeChipText}" />
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                        <Button Grid.RowSpan="8" Grid.ColumnSpan="2" Style="{StaticResource RowOverlayButton}"
+                                                Command="{Binding OpenChallengeCommand, Source={RelativeSource AncestorType={x:Type vm:ChallengesViewModel}}, x:DataType=vm:ChallengesViewModel}"
+                                                CommandParameter="{Binding .}"
+                                                SemanticProperties.Description="{Binding Description}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.Challenges_OpenHint}" />
+                                        <!-- Invitación (§11): Aceptar (Accent, pide la meta) y Rechazar. Sin conexión no se puede responder. -->
+                                        <FlexLayout Grid.Row="8" Grid.ColumnSpan="2" IsVisible="{Binding IsInvitation}" Style="{StaticResource ButtonRow}" Margin="0,8,0,0">
+                                            <Button Text="{x:Static res:AppResources.Common_Accept}" Style="{StaticResource AccentButton}" Margin="0,0,8,8"
+                                                    IsEnabled="{Binding CanRespondToInvitations, Source={RelativeSource AncestorType={x:Type vm:ChallengesViewModel}}, x:DataType=vm:ChallengesViewModel}"
+                                                    Command="{Binding AcceptInvitationCommand, Source={RelativeSource AncestorType={x:Type vm:ChallengesViewModel}}, x:DataType=vm:ChallengesViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    SemanticProperties.Description="{Binding AcceptDescription}"
+                                                    SemanticProperties.Hint="{x:Static res:AppResources.ChallengeDetail_AcceptHint}" />
+                                            <Button Text="{x:Static res:AppResources.ChallengeDetail_DeclineAction}" Style="{StaticResource LinkButton}" Margin="0,0,8,8"
+                                                    IsEnabled="{Binding CanRespondToInvitations, Source={RelativeSource AncestorType={x:Type vm:ChallengesViewModel}}, x:DataType=vm:ChallengesViewModel}"
+                                                    Command="{Binding DeclineInvitationCommand, Source={RelativeSource AncestorType={x:Type vm:ChallengesViewModel}}, x:DataType=vm:ChallengesViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    SemanticProperties.Description="{Binding DeclineDescription}"
+                                                    SemanticProperties.Hint="{x:Static res:AppResources.ChallengeDetail_DeclineHint}" />
+                                            <Label Text="{x:Static res:AppResources.Challenges_NeedsConnection}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+                                                   IsVisible="{Binding IsOffline, Source={RelativeSource AncestorType={x:Type vm:ChallengesViewModel}}, x:DataType=vm:ChallengesViewModel}" />
+                                        </FlexLayout>
+                                    </Grid>
+                                </Border>
+                            </helpers:ContentColumn>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="32" Color="Transparent" />
+                    </CollectionView.Footer>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Borde derecho de la lista (§9). -->
+            <BoxView StyleClass="ExpandedOnly" WidthRequest="1" HorizontalOptions="End" IsVisible="{Binding ShowContent}"
+                     Color="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+
+            <!-- Panel de escritorio: resumen del reto elegido (datos de la lista y, si están en caché, las caras del grupo) y «Abrir
+                 detalle». El detalle completo sigue en ChallengeDetailPage (1 página = 1 ViewModel). -->
+            <ScrollView Grid.Column="1" StyleClass="ExpandedOnly" IsVisible="{Binding ShowContent}">
+                <helpers:ContentColumn MaxContentWidth="760" Padding="24,24,24,40">
+                    <VerticalStackLayout Spacing="16">
+                        <VerticalStackLayout IsVisible="{Binding ShowContent}" Spacing="8" Padding="16" MaximumWidthRequest="480">
+                            <VerticalStackLayout.Triggers>
+                                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding HasSelected}" Value="True">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </VerticalStackLayout.Triggers>
+                            <Label Text="{x:Static helpers:Icons.Flag}" Style="{StaticResource Icon}" FontSize="40" HorizontalOptions="Center"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{x:Static res:AppResources.Challenges_PanelPlaceholder}" Style="{StaticResource BodyMuted}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+
+                        <Border Style="{StaticResource Card}" Padding="24" IsVisible="{Binding HasSelected}"
+                                Opacity="{Binding IsOffline, Converter={StaticResource CachedOpacity}}">
+                            <VerticalStackLayout Spacing="12">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{Binding Selected.Entry.Title}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Label Text="{Binding Selected.Entry.StatusIcon}" Style="{StaticResource Icon}" FontSize="18" VerticalOptions="Center"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Text="{Binding Selected.Entry.StatusText}" Style="{StaticResource LabelText}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Selected.Entry.PeriodText}" Style="{StaticResource BodyMuted}" />
+                                    <Label IsVisible="{Binding Selected.Entry.HasTimeText}" Text="{Binding Selected.Entry.TimeText}" Style="{StaticResource LabelText}" />
+                                    <Label IsVisible="{Binding Selected.Entry.HasOrganizerText}" Text="{Binding Selected.Entry.OrganizerText}" Style="{StaticResource Footnote}" />
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout IsVisible="{Binding Selected.Entry.ShowSegments}" Spacing="8">
+                                    <Label Text="{Binding Selected.Entry.MetText}" Style="{StaticResource LabelText}" />
+                                    <helpers:SegmentedBarView Count="{Binding Selected.Entry.ActiveCount}" DoneCount="{Binding Selected.Entry.MetCount}" HeightRequest="10" />
+                                </VerticalStackLayout>
+                                <Label IsVisible="{Binding Selected.Entry.ShowProgress}" Text="{Binding Selected.Entry.ProgressText}" Style="{StaticResource LabelText}" />
+
+                                <!-- Caras del grupo (solo si el detalle ya estaba en caché): la propia persona primero y por nombre. -->
+                                <VerticalStackLayout IsVisible="{Binding Selected.HasParticipants}" BindableLayout.ItemsSource="{Binding Selected.Participants}" Spacing="4">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ChallengeParticipantEntry">
+                                            <Grid Style="{StaticResource PersonRow}" Padding="0,6" SemanticProperties.Description="{Binding Description}">
+                                                <helpers:AvatarView Size="48" Name="{Binding DisplayName}" Seed="{Binding Seed}" IsSelf="{Binding IsMe}"
+                                                                    Ring="{Binding Ring}" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
+                                                    <Label Text="{Binding NameText}" Style="{StaticResource LabelText}" FontFamily="OpenSansSemibold" LineBreakMode="WordWrap" />
+                                                    <Label Text="{Binding DetailLine}" Style="{StaticResource Footnote}" />
+                                                </VerticalStackLayout>
+                                                <Label Grid.Column="2" IsVisible="{Binding HasPercent}" Text="{Binding PercentText}" Style="{StaticResource LabelText}"
+                                                       FontFamily="OpenSansSemibold" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+
+                                <FlexLayout Style="{StaticResource ButtonRow}" Margin="0,4,0,0">
+                                    <Button IsVisible="{Binding Selected.Entry.IsInvitation}" Text="{x:Static res:AppResources.Common_Accept}" Style="{StaticResource AccentButton}" Margin="0,0,8,8"
+                                            IsEnabled="{Binding CanRespondToInvitations}"
+                                            Command="{Binding AcceptInvitationCommand}" CommandParameter="{Binding Selected.Entry}"
+                                            SemanticProperties.Description="{Binding Selected.Entry.AcceptDescription}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.ChallengeDetail_AcceptHint}" />
+                                    <Button IsVisible="{Binding Selected.Entry.IsInvitation}" Text="{x:Static res:AppResources.ChallengeDetail_DeclineAction}" Style="{StaticResource LinkButton}" Margin="0,0,8,8"
+                                            IsEnabled="{Binding CanRespondToInvitations}"
+                                            Command="{Binding DeclineInvitationCommand}" CommandParameter="{Binding Selected.Entry}"
+                                            SemanticProperties.Description="{Binding Selected.Entry.DeclineDescription}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.ChallengeDetail_DeclineHint}" />
+                                    <Button Text="{x:Static res:AppResources.Challenges_OpenDetail}" Style="{StaticResource SoftActionButton}" Margin="0,0,8,8"
+                                            Command="{Binding OpenSelectedCommand}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Challenges_OpenHint}" />
+                                </FlexLayout>
+                                <Label IsVisible="{Binding IsOffline}" Text="{x:Static res:AppResources.Challenges_NeedsConnection}" Style="{StaticResource Footnote}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </helpers:ContentColumn>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

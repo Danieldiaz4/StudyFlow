@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.RoomPage"
+             x:DataType="vm:RoomViewModel"
+             Title="{x:Static res:AppResources.Room_DefaultTitle}"
+             Shell.TabBarIsVisible="False">
+    <ContentPage.Resources>
+        <Style x:Key="Countdown" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="56" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="RoomCodeText" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="CharacterSpacing" Value="2" />
+        </Style>
+        <!-- Anillo de la cuenta atrás (§11): 264 en Compacto y Medio, 320 en Expandido. -->
+        <Style x:Key="RoomRing" TargetType="Grid">
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="WidthRequest" Value="264" />
+                                <Setter Property="HeightRequest" Value="264" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="WidthRequest" Value="320" />
+                                <Setter Property="HeightRequest" Value="320" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- Participantes acotados (máximo 6, RoomLimits): BindableLayout dentro del único ScrollView. Escritorio (SplitLayout):
+         la sala a la izquierda y los participantes, el plan y el código en el panel; por debajo de 1008 el panel va debajo. -->
+    <ScrollView>
+        <ScrollView.Behaviors>
+            <helpers:FadeInBehavior />
+        </ScrollView.Behaviors>
+        <helpers:ContentColumn Style="{StaticResource WideScreenColumn}">
+            <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,32', Desktop='0,24,0,40'}" Spacing="16">
+                <ActivityIndicator IsVisible="{Binding ShowLoading}" IsRunning="{Binding ShowLoading}"
+                                   SemanticProperties.Description="{x:Static vm:RoomViewModel.LoadingDescription}" />
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                <Label IsVisible="{Binding ShowUnknown}" Text="{x:Static vm:RoomViewModel.UnknownMessage}" Style="{StaticResource BodyMuted}" />
+                <Button IsVisible="{Binding ShowUnknown}" Text="{x:Static res:AppResources.Common_Retry}" Command="{Binding RetryCommand}"
+                        Style="{StaticResource SoftActionButton}" Margin="0,0,8,8" HorizontalOptions="Start"
+                        SemanticProperties.Hint="{x:Static res:AppResources.Room_RetryHint}" />
+
+                <!-- Sin sesión o sesión caducada: bienvenida común de Juntos (§12). -->
+                <views:TogetherWelcomeView IsVisible="{Binding RequiresSignIn}" AccountCommand="{Binding OpenAccountCommand}"
+                                           IsSessionExpired="{Binding IsSessionExpired}" Message="{Binding SignInMessage}" />
+
+                <!-- Resumen al terminar. -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowSummary}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Text="{x:Static helpers:Icons.StatusDone}" Style="{StaticResource Icon}" FontSize="24" VerticalOptions="Start"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Grid.Column="1" Text="{Binding SummaryText}" Style="{StaticResource Title2}" LineBreakMode="WordWrap"
+                                   SemanticProperties.HeadingLevel="Level1" />
+                        </Grid>
+                        <Label Text="{Binding SummaryReasonText}" Style="{StaticResource BodyMuted}" />
+                        <Label IsVisible="{Binding HasSummarySavedText}" Text="{Binding SummarySavedText}" Style="{StaticResource Footnote}" />
+                        <Button Text="{x:Static res:AppResources.Common_Back}" Command="{Binding BackCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8" HorizontalOptions="Start"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Room_BackHint}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Sin conexión con la sala (§12): aviso arriba, la sala al 70 % y los controles que necesitan red deshabilitados. -->
+                <views:OfflineBannerView IsVisible="{Binding IsConnectionLost}" Message="{x:Static vm:RoomMessages.ConnectionLostText}"
+                                         RetryCommand="{Binding RetryCommand}" />
+                <Label IsVisible="{Binding IsFromCache}" Text="{x:Static vm:RoomViewModel.FromCacheText}" Style="{StaticResource Footnote}" />
+
+                <helpers:SplitLayout IsVisible="{Binding HasRoom}">
+                    <helpers:SplitLayout.Triggers>
+                        <DataTrigger TargetType="helpers:SplitLayout" Binding="{Binding IsConnectionLost}" Value="True">
+                            <Setter Property="Opacity" Value="{StaticResource CachedContentOpacity}" />
+                        </DataTrigger>
+                    </helpers:SplitLayout.Triggers>
+
+                    <!-- La sala: anillo con la cuenta atrás, el chip de fase, el próximo descanso, mi tiempo y los controles. -->
+                    <VerticalStackLayout Spacing="16">
+                        <Border Style="{StaticResource Card}" Padding="24">
+                            <VerticalStackLayout Spacing="12">
+                                <!-- La descripción solo cambia con los minutos: no se anuncia cada segundo. -->
+                                <Grid Style="{StaticResource RoomRing}" SemanticProperties.Description="{Binding CountdownDescription}">
+                                    <helpers:ProgressRingView Progress="{Binding PhaseProgress}" Thickness="12"
+                                                              TrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                                              ProgressColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}"
+                                                              AutomationProperties.IsInAccessibleTree="False">
+                                        <helpers:ProgressRingView.Triggers>
+                                            <DataTrigger TargetType="helpers:ProgressRingView" Binding="{Binding IsPaused}" Value="True">
+                                                <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                            </DataTrigger>
+                                        </helpers:ProgressRingView.Triggers>
+                                    </helpers:ProgressRingView>
+                                    <VerticalStackLayout Spacing="8" VerticalOptions="Center" HorizontalOptions="Center"
+                                                         AutomationProperties.IsInAccessibleTree="False">
+                                        <!-- Chip «Estudio · bloque 2 de 4» (icono y texto: no solo color). -->
+                                        <Border Style="{StaticResource Chip}" HorizontalOptions="Center"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsPaused}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <HorizontalStackLayout Spacing="6">
+                                                <Label Text="{Binding PhaseIcon}" Style="{StaticResource ChipIcon}" />
+                                                <Label Text="{Binding PhaseText}" Style="{StaticResource ChipText}" />
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                        <!-- Ancho fijo: el texto cambia cada segundo y no debe volver a medir la página. -->
+                                        <Label Text="{Binding CountdownText}" Style="{StaticResource Countdown}" WidthRequest="200" HorizontalOptions="Center" />
+                                        <Label Text="{Binding TotalRemainingText}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Label IsVisible="{Binding HasNextBreak}" Text="{Binding NextBreakText}" Style="{StaticResource LabelText}" HorizontalTextAlignment="Center" />
+                                <Label IsVisible="{Binding HasMyStudiedText}" Text="{Binding MyStudiedText}" Style="{StaticResource BodyMuted}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Controles del organizador (§11): «Pausar para todos» en Accent y «Terminar sala». -->
+                        <FlexLayout IsVisible="{Binding IsOrganizer}" Style="{StaticResource ButtonRow}">
+                            <Button IsVisible="{Binding ShowStart}" Text="{x:Static res:AppResources.Room_StartButton}" Command="{Binding StartCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8"
+                                    SemanticProperties.Description="{x:Static res:AppResources.Room_StartDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Room_StartHint}" />
+                            <Button IsVisible="{Binding ShowPause}" Text="{x:Static res:AppResources.Room_PauseButton}" Command="{Binding PauseCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8"
+                                    SemanticProperties.Description="{x:Static res:AppResources.Room_PauseDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Room_PauseHint}" />
+                            <Button IsVisible="{Binding ShowResume}" Text="{x:Static res:AppResources.Room_ResumeButton}" Command="{Binding ResumeCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8"
+                                    SemanticProperties.Description="{x:Static res:AppResources.Room_ResumeDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Room_ResumeHint}" />
+                            <Button IsVisible="{Binding ShowEnd}" Text="{x:Static res:AppResources.Room_EndButton}" Command="{Binding EndCommand}"
+                                    Style="{StaticResource DestructiveLinkButton}" Margin="0,0,8,8" SemanticProperties.Description="{x:Static res:AppResources.Room_EndDescription}"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Room_EndHint}" />
+                        </FlexLayout>
+                        <Label IsVisible="{Binding ShowStartHint}" Text="{Binding StartHintText}" Style="{StaticResource Footnote}" />
+                        <Label Text="{x:Static res:AppResources.Room_ControlsNeedConnection}" Style="{StaticResource Footnote}" IsVisible="False">
+                            <Label.Triggers>
+                                <MultiTrigger TargetType="Label">
+                                    <MultiTrigger.Conditions>
+                                        <BindingCondition Binding="{Binding IsOrganizer}" Value="True" />
+                                        <BindingCondition Binding="{Binding IsConnectionLost}" Value="True" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter Property="IsVisible" Value="True" />
+                                </MultiTrigger>
+                            </Label.Triggers>
+                        </Label>
+
+                        <!-- Salir: siempre disponible (sin conexión ofrece «Salir igualmente»). -->
+                        <VerticalStackLayout IsVisible="{Binding ShowLeave}" Spacing="8">
+                            <Label Text="{x:Static res:AppResources.Room_LeaveAnytime}" Style="{StaticResource Footnote}" />
+                            <Button Text="{x:Static res:AppResources.Room_LeaveButton}" Command="{Binding LeaveCommand}"
+                                    Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" SemanticProperties.Hint="{Binding LeaveHint}" />
+                        </VerticalStackLayout>
+                        <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}"
+                                           SemanticProperties.Description="{x:Static res:AppResources.Room_Updating}" />
+                        <!-- Atajos de teclado (§9), solo en Windows: Espacio pausa o reanuda (organizador). -->
+                        <Label IsVisible="{OnPlatform Default=False, WinUI=True}" Text="{x:Static res:AppResources.Session_ShortcutsHint}"
+                               Style="{StaticResource Footnote}" FontSize="12" />
+                    </VerticalStackLayout>
+
+                    <!-- Panel: participantes con presencia, plan de bloques y código. -->
+                    <VerticalStackLayout Spacing="16">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding ParticipantsTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label IsVisible="{Binding ShowParticipantsLoading}" Text="{x:Static res:AppResources.Room_LoadingParticipants}" Style="{StaticResource BodyMuted}" />
+                                <!-- Avatar de 48 con punto de presencia al estudiar; el estado va también en texto. «Expulsar» fuera de la
+                                     zona descrita para que VoiceOver lo vea. -->
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Participants}" Spacing="4">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:RoomParticipantEntry">
+                                            <Grid Style="{StaticResource PersonRow}" Padding="0,6">
+                                                <Grid WidthRequest="48" HeightRequest="48" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
+                                                    <helpers:AvatarView Size="48" Name="{Binding DisplayName}" Seed="{Binding Seed}" IsSelf="{Binding IsMe}" />
+                                                    <Ellipse Style="{StaticResource PresenceDot}" IsVisible="{Binding IsStudying}" />
+                                                </Grid>
+                                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center" SemanticProperties.Description="{Binding Description}">
+                                                    <Label Text="{Binding NameText}" Style="{StaticResource LabelText}" FontFamily="OpenSansSemibold" LineBreakMode="WordWrap"
+                                                           AutomationProperties.IsInAccessibleTree="False" />
+                                                    <Label Text="{Binding DetailLine}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                                                </VerticalStackLayout>
+                                                <Button Grid.Column="2" IsVisible="{Binding CanRemove}" Text="{x:Static res:AppResources.Room_RemoveAction}"
+                                                        Style="{StaticResource LinkButton}" Margin="0" VerticalOptions="Center"
+                                                        IsEnabled="{Binding CanRemoveParticipants, Source={RelativeSource AncestorType={x:Type vm:RoomViewModel}}, x:DataType=vm:RoomViewModel}"
+                                                        Command="{Binding RemoveParticipantCommand, Source={RelativeSource AncestorType={x:Type vm:RoomViewModel}}, x:DataType=vm:RoomViewModel}"
+                                                        CommandParameter="{Binding .}"
+                                                        SemanticProperties.Description="{Binding RemoveDescription}"
+                                                        SemanticProperties.Hint="{x:Static res:AppResources.Room_RemoveHint}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Plan de bloques (§10): un segmento por bloque, hechos en Brand y el actual con contorno Accent. -->
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="{x:Static res:AppResources.Room_PlanTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <helpers:SegmentedBarView Count="{Binding PlanBlocks}" DoneCount="{Binding PlanDone}" CurrentIndex="{Binding PlanCurrentIndex}"
+                                                          HeightRequest="10"
+                                                          DoneColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                <Label Text="{Binding PlanText}" Style="{StaticResource BodyMuted}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Código para invitar (organizador). -->
+                        <Border Style="{StaticResource Card}" IsVisible="{Binding ShowCode}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{x:Static res:AppResources.Room_CodeTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Text="{x:Static res:AppResources.Room_CodeExplanation}" Style="{StaticResource BodyMuted}" />
+                                <Label IsVisible="{Binding HasCode}" Text="{Binding CodeText}" Style="{StaticResource RoomCodeText}"
+                                       SemanticProperties.Description="{Binding CodeDescription}" />
+                                <Label IsVisible="{Binding HasCodeExpiry}" Text="{Binding CodeExpiryText}" Style="{StaticResource Footnote}" />
+                                <FlexLayout IsVisible="{Binding HasCode}" Style="{StaticResource ButtonRow}">
+                                    <Button Text="{x:Static res:AppResources.Room_ShareButton}" Command="{Binding ShareCodeCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8"
+                                            SemanticProperties.Description="{x:Static res:AppResources.Room_ShareDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Room_ShareHint}" />
+                                    <Button Text="{x:Static res:AppResources.Room_CopyButton}" Command="{Binding CopyCodeCommand}" Style="{StaticResource SoftActionButton}" Margin="0,0,8,8"
+                                            SemanticProperties.Description="{x:Static res:AppResources.Room_CopyDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Room_CopyHint}" />
+                                </FlexLayout>
+                                <Label IsVisible="{Binding ShowCodeUnknown}" Text="{x:Static vm:RoomViewModel.CodeUnknownText}" Style="{StaticResource BodyMuted}" />
+                                <Button Text="{x:Static res:AppResources.Room_RegenerateAction}" Command="{Binding RegenerateCodeCommand}" Style="{StaticResource LinkButton}" Margin="0,0,8,8"
+                                        HorizontalOptions="Start" SemanticProperties.Hint="{x:Static res:AppResources.Room_RegenerateHint}" />
+                                <Label IsVisible="{Binding HasCodeError}" Text="{Binding CodeError}" Style="{StaticResource ErrorText}" />
+                                <Label IsVisible="{Binding HasCodeNotice}" Text="{Binding CodeNotice}" Style="{StaticResource Footnote}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </helpers:SplitLayout>
+            </VerticalStackLayout>
+        </helpers:ContentColumn>
+    </ScrollView>
+</ContentPage>

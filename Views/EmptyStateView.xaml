@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Estado vacío de las pantallas sociales (docs/design-system.md §12): ElevatedCard con una ilustración de formas (sin
+     imágenes: dos círculos y el icono), título que dice qué pasa, una frase que dice qué hacer y una sola acción Brand.
+     Sin ActionText no hay botón. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             x:Class="StudyFlow.Views.EmptyStateView"
+             x:DataType="views:EmptyStateView"
+             x:Name="Root">
+    <Border Style="{StaticResource ElevatedCard}">
+        <VerticalStackLayout Spacing="8">
+            <!-- Ilustración decorativa: círculo AccentSoft detrás, círculo BrandSoft delante y el icono. -->
+            <!-- Error (§12): círculo PriorityHighBg con el icono de aviso; el título lo dice también en texto. -->
+            <Grid WidthRequest="56" HeightRequest="56" HorizontalOptions="Start" Margin="0,0,0,8"
+                  IsVisible="{Binding IsError, Source={x:Reference Root}}"
+                  AutomationProperties.IsInAccessibleTree="False" InputTransparent="True">
+                <Ellipse Fill="{AppThemeBinding Light={StaticResource PriorityHighBgLight}, Dark={StaticResource PriorityHighBgDark}}" />
+                <Label Text="{x:Static helpers:Icons.PriorityHigh}" Style="{StaticResource IconFilled}" FontSize="28"
+                       TextColor="{AppThemeBinding Light={StaticResource PriorityHighTextLight}, Dark={StaticResource PriorityHighTextDark}}" />
+            </Grid>
+            <Grid WidthRequest="88" HeightRequest="64" HorizontalOptions="Start" Margin="0,0,0,8"
+                  IsVisible="{Binding IsEmptyIllustration, Source={x:Reference Root}}"
+                  AutomationProperties.IsInAccessibleTree="False" InputTransparent="True">
+                <Ellipse WidthRequest="40" HeightRequest="40" HorizontalOptions="End" VerticalOptions="Start"
+                         Fill="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+                <Ellipse WidthRequest="56" HeightRequest="56" HorizontalOptions="Start" VerticalOptions="End"
+                         Fill="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                <Label Text="{Binding Glyph, Source={x:Reference Root}}" Style="{StaticResource IconFilled}" FontSize="28"
+                       WidthRequest="56" HeightRequest="56" HorizontalOptions="Start" VerticalOptions="End"
+                       TextColor="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+            </Grid>
+            <Label Text="{Binding Title, Source={x:Reference Root}}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+            <Label Text="{Binding Message, Source={x:Reference Root}}" Style="{StaticResource BodyMuted}" />
+            <Button Text="{Binding ActionText, Source={x:Reference Root}}" Style="{StaticResource ActionButton}"
+                    HorizontalOptions="Start" Margin="0,8,0,0"
+                    IsVisible="{Binding HasAction, Source={x:Reference Root}}"
+                    Command="{Binding ActionCommand, Source={x:Reference Root}}"
+                    SemanticProperties.Hint="{Binding ActionHint, Source={x:Reference Root}}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

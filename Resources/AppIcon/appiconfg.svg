@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Glifo del icono: libro abierto en OnBrand (#FFFFFF) con marcapáginas Accent (#F2A44A, AccentDark: 4,7:1 sobre Brand).
+     Todo cabe en un círculo de radio 131 alrededor del centro (57 % del lienzo), dentro de la zona segura
+     del icono adaptativo de Android (66 de 108 dp, 61 %). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
+  <g transform="translate(0 -8)">
+    <path d="M262 170 L292 164 V236 L277 222 L262 236 Z" fill="#F2A44A"/>
+    <path d="M228 184 C204 166 172 158 136 160 V290 C172 288 204 296 228 312 C252 296 284 288 320 290 V160 C284 158 252 166 228 184 Z M228 184 V312"
+          fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

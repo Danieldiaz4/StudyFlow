@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.AccountPage"
+             x:DataType="vm:AccountViewModel"
+             Title="{x:Static res:AppResources.Account_Title}"
+             Shell.TabBarIsVisible="False">
+    <!-- Contenido fijo y acotado (sin listas): ScrollView con la columna de 680. Sin Description en las tarjetas:
+         en iOS ocultaría sus campos y botones a VoiceOver. -->
+    <ScrollView>
+        <ScrollView.Behaviors>
+            <helpers:FadeInBehavior />
+        </ScrollView.Behaviors>
+        <helpers:ContentColumn Padding="{OnIdiom Default='20,16,20,32', Desktop='24,24,24,40'}">
+            <VerticalStackLayout Spacing="16">
+                <Label Text="{x:Static res:AppResources.Account_OptionalIntro}"
+                       Style="{StaticResource BodyMuted}" />
+
+                <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}"
+                                   SemanticProperties.Description="{Binding BusyDescription}" />
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                <Label IsVisible="{Binding HasNotice}" Text="{Binding Notice}" Style="{StaticResource LabelText}" />
+                <Button IsVisible="{Binding ShowRetry}" Text="{x:Static res:AppResources.Common_Retry}" Command="{Binding RetryCommand}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start"
+                        SemanticProperties.Hint="{x:Static res:AppResources.Account_RetryHint}" />
+
+                <!-- Con sesión -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedIn}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{x:Static res:AppResources.Account_YourAccount}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                        <Label Text="{Binding AccountDisplayName}" Style="{StaticResource Title2}" LineBreakMode="WordWrap" />
+                        <Label Text="{Binding AccountEmail}" Style="{StaticResource BodyMuted}" LineBreakMode="CharacterWrap" />
+                        <Label Text="{x:Static res:AppResources.Account_DeviceLinked}" Style="{StaticResource Footnote}" Margin="0,4,0,0" />
+                        <Button Text="{x:Static res:AppResources.Privacy_Title}" Command="{Binding OpenPrivacyCommand}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" Margin="0,6,0,0"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Account_PrivacyHint}" />
+                        <Button Text="{x:Static res:AppResources.Account_Logout}" Command="{Binding LogoutCommand}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Account_LogoutHint}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Con sesión y el correo sin confirmar. Mientras se envía, no se puede editar. -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowEmailConfirmation}">
+                    <VerticalStackLayout Spacing="6" IsEnabled="{Binding IsIdle}">
+                        <Label Text="{x:Static res:AppResources.Account_ConfirmEmailTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                        <Label Text="{x:Static res:AppResources.Account_ConfirmEmailIntro}"
+                               Style="{StaticResource BodyMuted}" />
+
+                        <Label Text="{x:Static res:AppResources.Account_Code}" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference ConfirmationCodeEntry}, x:DataType=Entry}" Value="True">
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Entry x:Name="ConfirmationCodeEntry" Text="{Binding EmailConfirmation.Code}" Keyboard="Numeric" MaxLength="6"
+                                   Placeholder="123456" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                                   ReturnType="Go" ReturnCommand="{Binding ConfirmEmailCommand}"
+                                   SemanticProperties.Description="{x:Static res:AppResources.Account_ConfirmationCodeDescription}"
+                                   SemanticProperties.Hint="{Binding EmailConfirmation.CodeError}" />
+                        </Border>
+                        <Label IsVisible="{Binding EmailConfirmation.HasCodeError}" Text="{Binding EmailConfirmation.CodeError}" Style="{StaticResource ErrorText}" />
+                        <Label IsVisible="{Binding EmailConfirmation.HasError}" Text="{Binding EmailConfirmation.ErrorMessage}" Style="{StaticResource ErrorText}" />
+                        <Label IsVisible="{Binding EmailConfirmation.HasNotice}" Text="{Binding EmailConfirmation.Notice}" Style="{StaticResource Footnote}" />
+
+                        <FlexLayout Wrap="Wrap" AlignItems="Center" Margin="0,6,0,0">
+                            <Button Text="{x:Static res:AppResources.Account_Confirm}" Command="{Binding ConfirmEmailCommand}" Style="{StaticResource ActionButton}" Margin="0,0,8,8"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Account_ConfirmHint}" />
+                            <Button Text="{Binding EmailConfirmation.SendText}" Command="{Binding SendConfirmationCodeCommand}"
+                                    Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" Margin="0,0,8,8"
+                                    SemanticProperties.Description="{x:Static res:AppResources.Account_SendCode}"
+                                    SemanticProperties.Hint="{Binding EmailConfirmation.SendHint}" />
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Sin sesión: selector Entrar / Crear cuenta y formulario. Mientras se envía, no se puede editar. -->
+                <VerticalStackLayout IsVisible="{Binding ShowForm}" IsEnabled="{Binding IsIdle}" Spacing="16">
+                    <Border Style="{StaticResource Field}" Padding="4" HeightRequest="-1">
+                        <!-- Sin Description en el contenedor: en iOS ocultaría los botones a VoiceOver. -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                            <Button Text="{x:Static res:AppResources.Account_SignIn}" Style="{StaticResource ModeSegmentButton}" Command="{Binding ShowLoginCommand}"
+                                    SemanticProperties.Description="{x:Static res:AppResources.Account_SignInDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Account_SignInModeHint}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsLoginMode}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                        <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.Account_SignInSelected}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Grid.Column="1" Text="{x:Static res:AppResources.Account_Register}" Style="{StaticResource ModeSegmentButton}" Command="{Binding ShowRegisterCommand}"
+                                    SemanticProperties.Description="{x:Static res:AppResources.Account_Register}" SemanticProperties.Hint="{x:Static res:AppResources.Account_RegisterModeHint}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsRegisterMode}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                        <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.Account_RegisterSelected}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <!-- Filas condicionales (nombre visible solo al crear): un stack no deja huecos por las filas ocultas. -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{x:Static res:AppResources.Account_SignIn}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsRegisterMode}" Value="True">
+                                        <Setter Property="Text" Value="{x:Static res:AppResources.Account_Register}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Label Text="{x:Static res:AppResources.Account_Email}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference EmailEntry}, x:DataType=Entry}" Value="True">
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Entry x:Name="EmailEntry" Text="{Binding Email}" Keyboard="Email" Placeholder="{x:Static res:AppResources.Account_EmailPlaceholder}"
+                                       IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next"
+                                       SemanticProperties.Description="{x:Static res:AppResources.Account_Email}"
+                                       SemanticProperties.Hint="{Binding EmailError}" />
+                            </Border>
+                            <Label IsVisible="{Binding HasEmailError}" Text="{Binding EmailError}" Style="{StaticResource ErrorText}" />
+
+                            <Label Text="{x:Static res:AppResources.Account_Password}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference PasswordEntry}, x:DataType=Entry}" Value="True">
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <!-- Intro envía el formulario (también en el modo alta, sin pasar por el nombre visible). -->
+                                <Entry x:Name="PasswordEntry" Text="{Binding Password}" IsPassword="True"
+                                       IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                                       ReturnType="Go" ReturnCommand="{Binding SubmitCommand}"
+                                       SemanticProperties.Description="{x:Static res:AppResources.Account_Password}"
+                                       SemanticProperties.Hint="{Binding PasswordError}" />
+                            </Border>
+                            <Label IsVisible="{Binding IsRegisterMode}" Text="{Binding PasswordHelp}" Style="{StaticResource Footnote}" />
+                            <Label IsVisible="{Binding HasPasswordError}" Text="{Binding PasswordError}" Style="{StaticResource ErrorText}" />
+                            <Button IsVisible="{Binding IsLoginMode}" Text="{x:Static res:AppResources.Account_ForgotPassword}" Command="{Binding ForgotPasswordCommand}"
+                                    Style="{StaticResource LinkButton}" Padding="0,10" HorizontalOptions="Start"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Account_ForgotPasswordHint}" />
+
+                            <Label IsVisible="{Binding IsRegisterMode}" Text="{x:Static res:AppResources.Account_DisplayName}" Style="{StaticResource FieldLabel}" />
+                            <Border IsVisible="{Binding IsRegisterMode}" Style="{StaticResource Field}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference DisplayNameEntry}, x:DataType=Entry}" Value="True">
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Entry x:Name="DisplayNameEntry" Text="{Binding DisplayName}" Placeholder="{x:Static res:AppResources.Account_DisplayNamePlaceholder}"
+                                       ReturnType="Go" ReturnCommand="{Binding SubmitCommand}"
+                                       SemanticProperties.Description="{x:Static res:AppResources.Account_DisplayName}"
+                                       SemanticProperties.Hint="{Binding DisplayNameError}" />
+                            </Border>
+                            <Label IsVisible="{Binding IsRegisterMode}" Text="{x:Static res:AppResources.Account_DisplayNameHelp}"
+                                   Style="{StaticResource Footnote}" />
+                            <Label IsVisible="{Binding HasDisplayNameError}" Text="{Binding DisplayNameError}" Style="{StaticResource ErrorText}" />
+
+                            <Label Text="{x:Static res:AppResources.Account_SignInDataNote}" Style="{StaticResource Footnote}" Margin="0,8,0,0">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsRegisterMode}" Value="True">
+                                        <Setter Property="Text" Value="{x:Static res:AppResources.Account_RegisterDataNote}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Button Text="{Binding SubmitText}" Command="{Binding SubmitCommand}" Style="{StaticResource ActionButton}" Margin="0,8,0,0"
+                                    SemanticProperties.Hint="{Binding SubmitHint}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </helpers:ContentColumn>
+    </ScrollView>
+</ContentPage>

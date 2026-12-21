@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- La barra inferior de Shell necesita un estilo de Material Components con TextAppearance;
+         el estilo por defecto (Widget.Design.BottomNavigationView) hace fallar el arranque en Android 16. -->
+    <style name="Maui.MainTheme" parent="Maui.MainTheme.Base">
+        <item name="bottomNavigationViewStyle">@style/Widget.MaterialComponents.BottomNavigationView</item>
+        <item name="android:statusBarColor">@color/systemBarColor</item>
+        <item name="android:navigationBarColor">@color/systemBarColor</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <!-- La barra de Shell de SessionPage pintaba la zona de la barra de estado con colorPrimary. -->
+    <style name="MauiAppBarLayout" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="android:background">@color/systemBarColor</item>
+    </style>
+</resources>

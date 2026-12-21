@@ -1,0 +1,299 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:services="clr-namespace:StudyFlow.Services"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.ProgressPage"
+             x:DataType="vm:ProgressViewModel"
+             Title="{x:Static res:AppResources.Progress_Title}"
+             Shell.NavBarIsVisible="False">
+    <ContentPage.Resources>
+        <Style x:Key="TileIcon" TargetType="Label" BasedOn="{StaticResource Icon}">
+            <Setter Property="HorizontalOptions" Value="Start" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+        </Style>
+        <Style x:Key="SmallTileValue" TargetType="Label" BasedOn="{StaticResource TileValue}">
+            <Setter Property="FontSize" Value="22" />
+        </Style>
+        <!-- Color de cada tema en el reparto (TopicShareSegment.ColorIndex, 1 a 6). La leyenda lleva siempre nombre y valor. -->
+        <Style x:Key="TopicColor" TargetType="BoxView">
+            <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:TopicShareSegment}" Value="2">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:TopicShareSegment}" Value="3">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar2TextLight}, Dark={StaticResource Avatar2TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:TopicShareSegment}" Value="4">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar5TextLight}, Dark={StaticResource Avatar5TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:TopicShareSegment}" Value="5">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar6TextLight}, Dark={StaticResource Avatar6TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:TopicShareSegment}" Value="6">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar4TextLight}, Dark={StaticResource Avatar4TextDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TopicDot" TargetType="BoxView" BasedOn="{StaticResource TopicColor}">
+            <Setter Property="WidthRequest" Value="10" />
+            <Setter Property="HeightRequest" Value="10" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- Contenido fijo y acotado (7 días, metas y temas pocos): ScrollView + BindableLayout es adecuado aquí. -->
+    <ScrollView>
+        <ScrollView.Behaviors>
+            <helpers:FadeInBehavior />
+        </ScrollView.Behaviors>
+        <helpers:ContentColumn Style="{StaticResource WideScreenColumn}">
+            <VerticalStackLayout Spacing="20">
+                <VerticalStackLayout Spacing="12">
+                    <!-- El indicador va junto al título para que el contenido no salte al cambiar de semana. -->
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                        <Label Text="{x:Static res:AppResources.Progress_Title}" Style="{StaticResource Title1}" VerticalOptions="Center" />
+                        <ActivityIndicator Grid.Column="1" IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" VerticalOptions="Center" />
+                        <helpers:AvatarView Grid.Column="2" Style="{StaticResource HeaderAvatar}"
+                                            Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                            SemanticProperties.Description="{Binding CurrentUser.Description}">
+                            <helpers:AvatarView.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
+                            </helpers:AvatarView.GestureRecognizers>
+                        </helpers:AvatarView>
+                    </Grid>
+                    <!-- Selector de semana (§10): ← hasta la de la primera sesión y → hasta la actual, dentro de un campo Surface. -->
+                    <Border Style="{StaticResource SurfaceField}" MaximumWidthRequest="480" HorizontalOptions="Fill">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Button Text="{x:Static helpers:Icons.ArrowBack}" Style="{StaticResource IconButton}"
+                                    Command="{Binding PreviousWeekCommand}" SemanticProperties.Description="{x:Static res:AppResources.Progress_PreviousWeek}" />
+                            <Label Grid.Column="1" Text="{Binding WeekRange}" Style="{StaticResource LabelText}"
+                                   HorizontalTextAlignment="Center" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level2" />
+                            <!-- No hay glifo de «adelante» en el subconjunto de iconos: se gira la flecha. -->
+                            <Button Grid.Column="2" Text="{x:Static helpers:Icons.ArrowBack}" Style="{StaticResource IconButton}" Rotation="180"
+                                    Command="{Binding NextWeekCommand}" SemanticProperties.Description="{x:Static res:AppResources.Progress_NextWeek}" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+                <!-- Escritorio: el gráfico ancho a la izquierda (3:2) y las metas y el reparto en el panel; en móvil, apilados. -->
+                <helpers:SplitLayout>
+                    <VerticalStackLayout Spacing="20">
+                        <!-- Total semanal (elemento destacado) -->
+                        <Border Style="{StaticResource HeroCard}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding WeekTitle}" Style="{StaticResource HeroOverline}" />
+                                <Label>
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding WeeklyMinutes}" FontFamily="OpenSansSemibold" FontSize="48"
+                                                  TextColor="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+                                            <Span Text=" " FontSize="16" />
+                                            <Span Text="{Binding WeeklyMinutesUnit}" FontFamily="OpenSansSemibold" FontSize="16"
+                                                  TextColor="{AppThemeBinding Light={StaticResource OnHeroLight}, Dark={StaticResource OnHeroDark}}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label Text="{Binding WeeklySummary}" Style="{StaticResource HeroFootnote}" />
+                                <Label Text="{Binding WeekComparison}" Style="{StaticResource HeroFootnote}" IsVisible="{Binding HasWeekComparison}"
+                                       SemanticProperties.Description="{Binding WeekComparisonDescription}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Sesiones, pendientes y racha -->
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <Border Style="{StaticResource Card}" Padding="14">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{x:Static helpers:Icons.Timer}" Style="{StaticResource TileIcon}" />
+                                    <Label Text="{Binding WeeklySessions}" Style="{StaticResource SmallTileValue}" />
+                                    <Label Text="{Binding WeeklySessionsLabel}" Style="{StaticResource Footnote}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{x:Static helpers:Icons.Flag}" Style="{StaticResource TileIcon}" />
+                                    <Label Text="{Binding PendingGoals}" Style="{StaticResource SmallTileValue}" />
+                                    <Label Text="{Binding PendingGoalsLabel}" Style="{StaticResource Footnote}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="14">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{x:Static helpers:Icons.Fire}" Style="{StaticResource IconFilled}" HorizontalOptions="Start"
+                                           TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                    <Label Text="{Binding StreakDays}" Style="{StaticResource SmallTileValue}" />
+                                    <Label Text="{Binding StreakLabel}" Style="{StaticResource Footnote}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <!-- Minutos por día, con la línea de la meta diaria (meta semanal global ÷ 7) si la semana tiene meta. -->
+                        <Border Style="{StaticResource Card}">
+                            <Grid RowDefinitions="Auto,184,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="8">
+                                <Label Text="{x:Static res:AppResources.Progress_MinutesPerDay}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Label Grid.Column="1" Text="{x:Static res:AppResources.Progress_WeekSpan}" Style="{StaticResource Footnote}" VerticalOptions="Center" />
+                                <!-- Área de las barras: la línea discontinua se coloca desde la base con TranslationY. -->
+                                <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" SemanticProperties.Description="{Binding ChartDescription}">
+                                    <Grid BindableLayout.ItemsSource="{Binding WeekDays}" ColumnDefinitions="*,*,*,*,*,*,*">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:WeekDayProgress">
+                                                <VerticalStackLayout Grid.Column="{Binding ColumnIndex}" Spacing="4" VerticalOptions="End">
+                                                    <Label Text="{Binding ValueLabel}" Style="{StaticResource ChipText}" HorizontalTextAlignment="Center">
+                                                        <Label.Triggers>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsFuture}" Value="True">
+                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                                            </DataTrigger>
+                                                        </Label.Triggers>
+                                                    </Label>
+                                                    <Border HeightRequest="{Binding BarHeight}" WidthRequest="30" HorizontalOptions="Center" StrokeShape="RoundRectangle 8,8,0,0"
+                                                            BackgroundColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}">
+                                                        <Border.Triggers>
+                                                            <DataTrigger TargetType="Border" Binding="{Binding HasActivity}" Value="False">
+                                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Border" Binding="{Binding IsToday}" Value="True">
+                                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentBarLight}, Dark={StaticResource AccentBarDark}}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Border" Binding="{Binding IsFuture}" Value="True">
+                                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                                                <Setter Property="StrokeShape" Value="Rectangle" />
+                                                                <Setter Property="StrokeThickness" Value="1" />
+                                                                <Setter Property="StrokeDashArray" Value="2,2" />
+                                                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                                            </DataTrigger>
+                                                        </Border.Triggers>
+                                                    </Border>
+                                                </VerticalStackLayout>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </Grid>
+                                    <helpers:DashedLineView VerticalOptions="End" TranslationY="{Binding DailyGoalLineOffset}" IsVisible="{Binding HasDailyGoalLine}"
+                                                            LineColor="{AppThemeBinding Light={StaticResource StatusArchivedLineLight}, Dark={StaticResource StatusArchivedLineDark}}" />
+                                </Grid>
+                                <!-- Días -->
+                                <Grid Grid.Row="2" Grid.ColumnSpan="2" BindableLayout.ItemsSource="{Binding WeekDays}" ColumnDefinitions="*,*,*,*,*,*,*">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:WeekDayProgress">
+                                            <Border Grid.Column="{Binding ColumnIndex}" Style="{StaticResource Chip}" Padding="8,2" HorizontalOptions="Center" BackgroundColor="Transparent">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsToday}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Label Text="{Binding Label}" Style="{StaticResource SmallLabel}">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </Grid>
+                                <!-- Leyenda de la línea: ya va en ChartDescription, se oculta a los lectores. -->
+                                <HorizontalStackLayout Grid.Row="3" Grid.ColumnSpan="2" Spacing="8" IsVisible="{Binding HasDailyGoalLine}"
+                                                       AutomationProperties.IsInAccessibleTree="False">
+                                    <helpers:DashedLineView WidthRequest="20" VerticalOptions="Center"
+                                                            LineColor="{AppThemeBinding Light={StaticResource StatusArchivedLineLight}, Dark={StaticResource StatusArchivedLineDark}}" />
+                                    <Label Text="{Binding DailyGoalLabel}" Style="{StaticResource Footnote}" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Panel: metas semanales y reparto por tema (tarjetas apiladas con 16 de separación). -->
+                    <VerticalStackLayout Spacing="16">
+                        <!-- Metas semanales: global y por tema (pocas, una por tema como mucho). -->
+                        <Border Style="{StaticResource Card}" IsVisible="{Binding ShowWeeklyGoalsCard}">
+                            <VerticalStackLayout Spacing="16">
+                                <Label Text="{x:Static res:AppResources.Progress_WeeklyGoalsTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding ShowWeeklyGoalsHint}">
+                                    <Label Text="{x:Static res:AppResources.Progress_WeeklyGoalsHint}" Style="{StaticResource Footnote}" VerticalOptions="Center" />
+                                    <Button Grid.Column="1" Text="{x:Static res:AppResources.Progress_GoToPlan}" Style="{StaticResource LinkButton}" Command="{Binding OpenPlanCommand}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Progress_GoToPlanHint}" />
+                                </Grid>
+                                <VerticalStackLayout Spacing="16" IsVisible="{Binding HasWeeklyGoals}" BindableLayout.ItemsSource="{Binding WeeklyGoals}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="services:WeeklyGoalProgress">
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6"
+                                                  SemanticProperties.Description="{Binding Description}">
+                                                <Label Text="{Binding Name}" Style="{StaticResource LabelText}" />
+                                                <Label Grid.Column="1" Text="{Binding ProgressLabel}" Style="{StaticResource Footnote}" />
+                                                <helpers:ProgressBarView Grid.Row="1" Grid.ColumnSpan="2" Progress="{Binding Progress}" />
+                                                <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding RemainingLabel}" Style="{StaticResource Footnote}">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsMet}" Value="True">
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Reparto por tema: barra apilada (decorativa) y leyenda con nombre, tiempo y porcentaje. -->
+                        <Border Style="{StaticResource Card}" IsVisible="{Binding HasTopicShares}">
+                            <VerticalStackLayout Spacing="16">
+                                <Label Text="{x:Static res:AppResources.Progress_TopicShareTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                                <!-- El Border recorta los extremos redondeados de la barra. -->
+                                <Border HeightRequest="12" StrokeShape="RoundRectangle 6" AutomationProperties.IsInAccessibleTree="False"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}">
+                                    <FlexLayout Direction="Row" BindableLayout.ItemsSource="{Binding TopicShares}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:TopicShareSegment">
+                                                <BoxView Style="{StaticResource TopicColor}" FlexLayout.Basis="0" FlexLayout.Grow="{Binding Grow}" Margin="0,0,2,0" />
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </FlexLayout>
+                                </Border>
+                                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding TopicShares}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TopicShareSegment">
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" SemanticProperties.Description="{Binding Description}">
+                                                <BoxView Style="{StaticResource TopicDot}" />
+                                                <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource LabelText}" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                                <Label Grid.Column="2" Text="{Binding ValueLabel}" Style="{StaticResource Footnote}" VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </helpers:SplitLayout>
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasHeatmap}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{x:Static res:AppResources.Heatmap_Title}" Style="{StaticResource Title3}"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <Label Text="{Binding HeatmapSummary}" Style="{StaticResource BodyMuted}"
+                               AutomationProperties.IsInAccessibleTree="False" />
+                        <Label Text="{x:Static res:AppResources.Heatmap_Compact}"
+                               IsVisible="{Binding IsCompact, Source={x:Reference CalendarMap}, x:DataType=helpers:StudyHeatmapView}"
+                               Style="{StaticResource Footnote}" />
+                        <helpers:StudyHeatmapView x:Name="CalendarMap" Map="{Binding Heatmap}"
+                            HeightRequest="{OnIdiom Default=146, Desktop=182}"
+                            Brand="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}"
+                            Track="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                            Ink="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}"
+                            Accent="{AppThemeBinding Light={StaticResource AccentBarLight}, Dark={StaticResource AccentBarDark}}"
+                            SemanticProperties.Description="{Binding HeatmapSummary}" />
+                        <Label Text="{Binding Detail, Source={x:Reference CalendarMap}, x:DataType=helpers:StudyHeatmapView}"
+                               Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </helpers:ContentColumn>
+    </ScrollView>
+</ContentPage>

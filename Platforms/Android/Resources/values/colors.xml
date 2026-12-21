@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#244B3D</color>
+    <color name="colorPrimaryDark">#F5F4EE</color>
+    <color name="colorAccent">#244B3D</color>
+    <!-- Barras del sistema: mismo color que Bg (Resources/Styles/Colors.xaml). -->
+    <color name="systemBarColor">#F5F4EE</color>
+</resources>

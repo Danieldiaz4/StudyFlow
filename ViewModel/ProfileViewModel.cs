@@ -1,0 +1,717 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Microsoft.Extensions.Logging;
+using StudyFlow.Dialogs;
+using StudyFlow.Helpers;
+using StudyFlow.Models;
+using StudyFlow.Resources.Strings;
+using StudyFlow.Services;
+
+namespace StudyFlow.ViewModel;
+
+/// <summary>
+/// ViewModel de <c>ProfilePage</c> (<b>Tú</b>, docs/design-system.md §5 y §11): avatar, alias local, vitrina y logros y,
+/// debajo, las filas de Ajustes (Cuenta, Privacidad con sesión, Recordatorios y Tus datos).
+/// </summary>
+public sealed class ProfileViewModel : BaseViewModel
+{
+    public const string Route = "tu";
+    public static string NoAccountSummary => AppResources.Profile_NoAccountSummary;
+    public static string AccountUnknownSummary => AppResources.Profile_AccountUnknownSummary;
+    // Compartir logros (etapa 3).
+    public static string SharingUnknownNotice => AppResources.Profile_SharingUnknownNotice;
+    public static string RetractTitle => AppResources.Profile_RetractTitle;
+    public static string RetractAccept => AppResources.Profile_Retract;
+    public static string ShareFailedTitle => AppResources.Profile_ShareFailedTitle;
+    public static string RetractFailedTitle => AppResources.Profile_RetractFailedTitle;
+    private static string AliasHelp => AppResources.Profile_AliasHelp;
+    private enum FeaturedChange { Add, Remove, MoveUp, MoveDown }
+    private readonly IAchievementService _service;
+    private readonly IDialogService _dialogs;
+    private readonly IAccountService _accounts;
+    private readonly INavigationService _navigation;
+    private readonly ILogger<ProfileViewModel> _logger;
+    private readonly ISharingService? _sharing;
+    private readonly StudyReminderService? _reminders;
+    private string _alias = string.Empty;
+    private string _accountSummary = NoAccountSummary;
+    private string _remindersSummary = AppResources.Profile_RemindersNone;
+    private string _remindersDescription = AppResources.Profile_RemindersNoneDescription;
+    private bool _isSignedIn;
+    private readonly TimeProvider _time;
+    private bool _loaded;
+    private int _generation = -1;
+    private SynchronizationContext? _uiContext;
+    private bool _isVisible;
+    private MySharingState? _sharingState;
+    private string? _sharingNotice;
+    private CancellationTokenSource? _sharingCts;
+    private Task _sharingTask = Task.CompletedTask;
+    private Task _showcaseTask = Task.CompletedTask;
+
+    public ObservableCollection<AchievementItem> Items { get; } = [];
+    public ObservableCollection<AchievementItem> Featured { get; } = [];
+    public string DisplayName => string.IsNullOrEmpty(_alias) ? AppResources.Profile_Title : _alias;
+    public bool NoFeatured => Featured.Count == 0;
+    public bool CanEdit => _loaded && !IsBusy;
+    public override bool IsEmpty => _loaded && !Items.Any(x => x.IsUnlocked);
+    public AsyncRelayCommand RetryCommand { get; }
+    public AsyncRelayCommand EditAliasCommand { get; }
+    public AsyncRelayCommand<AchievementItem> AddFeaturedCommand { get; }
+    public AsyncRelayCommand<AchievementItem> RemoveFeaturedCommand { get; }
+    public AsyncRelayCommand<AchievementItem> MoveUpCommand { get; }
+    public AsyncRelayCommand<AchievementItem> MoveDownCommand { get; }
+    /// <summary>Encola la publicación del logro (queda «Pendiente de enviar» hasta que el servidor la confirma).</summary>
+    public AsyncRelayCommand<AchievementItem> ShareCommand { get; }
+    /// <summary>Pide confirmación y encola la retirada del logro.</summary>
+    public AsyncRelayCommand<AchievementItem> RetractCommand { get; }
+    // Filas de Ajustes.
+    public AsyncRelayCommand OpenAccountCommand { get; }
+    /// <summary>Abre «Privacidad»; la fila solo se muestra con sesión (<see cref="IsSignedIn"/>).</summary>
+    public AsyncRelayCommand OpenPrivacyCommand { get; }
+    public AsyncRelayCommand OpenRemindersCommand { get; }
+    /// <summary>Abre «Tus datos» (exportar, copia de seguridad y restaurar).</summary>
+    public AsyncRelayCommand OpenBackupCommand { get; }
+
+    /// <summary>La persona de este dispositivo (semilla del color del avatar). Opcional en los tests.</summary>
+    public UserAvatarModel? CurrentUser { get; }
+
+    /// <summary>Semilla del color del avatar: la de la cuenta si la hay o, sin el modelo compartido, el alias.</summary>
+    public string AvatarSeed => CurrentUser?.Seed ?? DisplayName;
+
+    /// <summary>Nombre del avatar: el mismo que en las cabeceras y el menú (cuenta, alias o «Tú»).</summary>
+    public string AvatarName => CurrentUser?.Name ?? DisplayName;
+
+    /// <summary>Hay una cuenta con sesión en este dispositivo (lectura local): se ofrece la fila «Privacidad».</summary>
+    public bool IsSignedIn
+    {
+        get => _isSignedIn;
+        private set
+        {
+            if (!SetProperty(ref _isSignedIn, value)) return;
+            OnPropertyChanged(nameof(ShowSocial));
+            OpenPrivacyCommand.NotifyCanExecuteChanged();
+            if (!value)
+            {
+                _sharingState = null;
+                SharingNotice = null;
+            }
+            ApplySharingToItems();
+        }
+    }
+
+    /// <summary>Funciones sociales de la etapa 3 (estado de compartir de cada logro): solo con sesión.</summary>
+    public bool ShowSocial => IsSignedIn && _sharing is not null;
+
+    /// <summary>Aviso cuando no se sabe qué está confirmado en el servidor (sin conexión, servidor caído…).</summary>
+    public string? SharingNotice
+    {
+        get => _sharingNotice;
+        private set { if (SetProperty(ref _sharingNotice, value)) OnPropertyChanged(nameof(HasSharingNotice)); }
+    }
+
+    public bool HasSharingNotice => !string.IsNullOrEmpty(SharingNotice);
+
+    /// <summary>Fila «Cuenta»: «Sin cuenta · opcional» o el email vinculado (lectura local, sin red).</summary>
+    public string AccountSummary
+    {
+        get => _accountSummary;
+        private set { if (SetProperty(ref _accountSummary, value)) OnPropertyChanged(nameof(AccountDescription)); }
+    }
+
+    /// <summary>Lo mismo para lectores de pantalla, sin «·».</summary>
+    public string AccountDescription => AccountSummary == NoAccountSummary
+        ? AppResources.Profile_AccountDescriptionNoAccount
+        : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_AccountDescription,
+            AccountSummary == AccountUnknownSummary ? AccountUnknownSummary.ToLowerInvariant() : AccountSummary);
+
+    /// <summary>Fila «Recordatorios»: «Sin recordatorios», «Desactivados» o «2 activos · próximo mañana a las 08:00».</summary>
+    public string RemindersSummary { get => _remindersSummary; private set => SetProperty(ref _remindersSummary, value); }
+    /// <summary>Descripción accesible de la fila, sin el separador «·».</summary>
+    public string RemindersDescription { get => _remindersDescription; private set => SetProperty(ref _remindersDescription, value); }
+
+    /// <param name="time">Reloj y zona horaria de las fechas de reconocimiento; por defecto, los del sistema.</param>
+    /// <param name="sharing">Compartir logros (etapa 3). Sin él (null) no se muestra nada social.</param>
+    /// <param name="reminders">Resumen de la fila «Recordatorios». Sin él (null) la fila muestra «Sin recordatorios».</param>
+    /// <param name="currentUser">La persona de este dispositivo, para el color del avatar.</param>
+    public ProfileViewModel(IAchievementService service, IDialogService dialogs, IAccountService accounts,
+        INavigationService navigation, ILogger<ProfileViewModel> logger, TimeProvider? time = null,
+        ISharingService? sharing = null, StudyReminderService? reminders = null, UserAvatarModel? currentUser = null)
+    {
+        _service = service;
+        _dialogs = dialogs;
+        _accounts = accounts;
+        _navigation = navigation;
+        _logger = logger;
+        _sharing = sharing;
+        _reminders = reminders;
+        CurrentUser = currentUser;
+        _time = time ?? TimeProvider.System;
+        OpenAccountCommand = new(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
+        OpenPrivacyCommand = new(() => _navigation.GoToAsync(PrivacyViewModel.Route), OnNavigationErrorAsync, () => IsSignedIn);
+        OpenRemindersCommand = new(() => _navigation.GoToAsync(RemindersViewModel.Route), OnNavigationErrorAsync);
+        OpenBackupCommand = new(() => _navigation.GoToAsync(BackupViewModel.Route), OnNavigationErrorAsync);
+        ShareCommand = new(ShareAsync, OnSharingErrorAsync);
+        RetractCommand = new(RetractAsync, OnSharingErrorAsync);
+        RetryCommand = new(InitializeAsync, OnErrorAsync, () => !IsBusy);
+        EditAliasCommand = new(EditAliasAsync, OnErrorAsync, () => CanEdit);
+        AddFeaturedCommand = new(item => ChangeFeaturedAsync(item, FeaturedChange.Add), OnErrorAsync);
+        RemoveFeaturedCommand = new(item => ChangeFeaturedAsync(item, FeaturedChange.Remove), OnErrorAsync);
+        MoveUpCommand = new(item => ChangeFeaturedAsync(item, FeaturedChange.MoveUp), OnErrorAsync);
+        MoveDownCommand = new(item => ChangeFeaturedAsync(item, FeaturedChange.MoveDown), OnErrorAsync);
+    }
+
+    /// <summary>
+    /// Carga el perfil y, en paralelo, el estado local de la cuenta y el resumen de los recordatorios (se refrescan al
+    /// volver a la página). Con sesión, después pide el estado de compartir de cada logro y escucha
+    /// <see cref="ISharingService.SharingStateChanged"/> hasta <see cref="Suspend"/>.
+    /// </summary>
+    public async Task InitializeAsync()
+    {
+        _uiContext = SynchronizationContext.Current;
+        _isVisible = true;
+        if (_sharing is not null)
+        {
+            _sharing.SharingStateChanged -= OnSharingStateChanged;
+            _sharing.SharingStateChanged += OnSharingStateChanged;
+        }
+        var account = RefreshAccountAsync();
+        var reminders = LoadRemindersSummaryAsync();
+        await LoadProfileAsync();
+        await Task.WhenAll(account, reminders, CurrentUser?.RefreshAsync() ?? Task.CompletedTask);
+        OnPropertyChanged(nameof(AvatarSeed));
+        OnPropertyChanged(nameof(AvatarName));
+        await RefreshSharingStateAsync();
+    }
+
+    /// <summary>Al salir de la página: deja de escuchar los cambios de compartir y cancela las consultas en curso.</summary>
+    public void Suspend()
+    {
+        _isVisible = false;
+        if (_sharing is not null) _sharing.SharingStateChanged -= OnSharingStateChanged;
+        _sharingCts?.Cancel();
+    }
+
+    /// <summary>Lee los recordatorios para la fila de Ajustes. Nunca lanza: si falla, la fila invita a abrirlos.</summary>
+    private async Task LoadRemindersSummaryAsync()
+    {
+        if (_reminders is null) return;
+        try
+        {
+            var reminders = await _reminders.GetRemindersAsync();
+            (RemindersSummary, RemindersDescription) = DescribeReminders(reminders, _reminders.GetLocalNow());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "No se pudieron leer los recordatorios.");
+            RemindersSummary = AppResources.Profile_RemindersTapToSee;
+            RemindersDescription = AppResources.Reminders_Title;
+        }
+    }
+
+    /// <summary>Texto de la fila y su versión para lectores de pantalla.</summary>
+    internal static (string Summary, string Description) DescribeReminders(IReadOnlyList<StudyReminder> reminders, DateTimeOffset nowLocal)
+    {
+        if (reminders.Count == 0) return (AppResources.Profile_RemindersNone, AppResources.Profile_RemindersNoneDescription);
+        var active = reminders.Count(r => r.IsEnabled);
+        if (active == 0) return (AppResources.Profile_RemindersOff, AppResources.Profile_RemindersOffDescription);
+
+        var count = active == 1
+            ? AppResources.Profile_RemindersActiveOne
+            : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RemindersActiveOther, active);
+        if (StudyReminderService.GetNextOccurrence(reminders, nowLocal) is not { } next)
+            return (count, string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RemindersCountDescription, count));
+        var when = StudyReminderService.FormatNext(next, nowLocal);
+        return (string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RemindersNextSummary, count, when),
+            string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RemindersNextDescription, count, when));
+    }
+
+    /// <summary>Espera a que termine el refresco lanzado por el último <see cref="ISharingService.SharingStateChanged"/> (para tests).</summary>
+    internal Task WhenSharingStateHandledAsync() => _sharingTask;
+
+    /// <summary>Espera a que termine la publicación de la vitrina lanzada en segundo plano (para tests).</summary>
+    internal Task WhenShowcasePublishedAsync() => _showcaseTask;
+
+    /// <summary>Puede llegar desde cualquier hilo: se pasa al contexto de la UI capturado en <see cref="InitializeAsync"/>.</summary>
+    private void OnSharingStateChanged(object? sender, EventArgs e)
+    {
+        var context = _uiContext;
+        if (context is null || SynchronizationContext.Current == context) HandleSharingStateChanged();
+        else context.Post(static state => ((ProfileViewModel)state!).HandleSharingStateChanged(), this);
+    }
+
+    private void HandleSharingStateChanged()
+    {
+        if (!_isVisible) return;
+        _sharingTask = RefreshAccountAndSharingAsync();
+    }
+
+    /// <summary>Un cambio de compartir puede deberse a un cambio de cuenta: se relee la cuenta local y luego el estado.</summary>
+    private async Task RefreshAccountAndSharingAsync()
+    {
+        await RefreshAccountAsync();
+        await RefreshSharingStateAsync();
+    }
+
+    /// <summary>
+    /// Estado de compartir de cada logro (sin forzar: el servicio usa la memoria si ya consultó). Nunca lanza. Sin sesión
+    /// o con la sesión caducada, oculta lo social.
+    /// </summary>
+    private async Task RefreshSharingStateAsync()
+    {
+        if (!ShowSocial)
+        {
+            ApplySharingToItems();
+            return;
+        }
+        var cts = new CancellationTokenSource();
+        var previous = _sharingCts;
+        _sharingCts = cts;
+        previous?.Cancel();
+        try
+        {
+            var result = await _sharing!.GetMySharingStateAsync(cancellationToken: cts.Token);
+            if (cts.IsCancellationRequested) return;
+            switch (result.Status)
+            {
+                case SharingResultStatus.NotSignedIn:
+                case SharingResultStatus.SessionExpired:
+                    IsSignedIn = false;
+                    return;
+                case SharingResultStatus.AccountChanged:
+                    // El servicio avisa con SharingStateChanged y se vuelve a consultar.
+                    return;
+            }
+            if (result.Value is { } state) _sharingState = state;
+            SharingNotice = result.IsSuccess && _sharingState is { IsServerStateKnown: true } ? null : SharingUnknownNotice;
+            ApplySharingToItems();
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            _logger.LogDebug("Consulta del estado de compartir cancelada.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo consultar el estado de compartir.");
+            SharingNotice = SharingUnknownNotice;
+        }
+        finally
+        {
+            if (ReferenceEquals(_sharingCts, cts)) _sharingCts = null;
+            cts.Dispose();
+        }
+    }
+
+    /// <summary>Muestra en cada logro desbloqueado su estado de compartir (o nada sin sesión).</summary>
+    private void ApplySharingToItems()
+    {
+        var show = ShowSocial;
+        foreach (var item in Items)
+            item.SetSharing(show, _sharingState?.StateOf(item.Id) ?? AchievementShareState.NotShared);
+    }
+
+    private async Task ShareAsync(AchievementItem? item)
+    {
+        if (item is not { CanShare: true } || !ShowSocial) return;
+        var result = await _sharing!.ShareAchievementAsync(item.Id);
+        await ApplyShareResultAsync(item, result, AchievementShareState.Pending, ShareFailedTitle);
+    }
+
+    private async Task RetractAsync(AchievementItem? item)
+    {
+        if (item is not { CanRetract: true } || !ShowSocial) return;
+        if (!await _dialogs.ConfirmAsync(RetractTitle, BuildRetractMessage(item), RetractAccept)) return;
+        // Con el diálogo abierto pudo cerrarse la sesión o cambiar el estado.
+        if (!item.CanRetract || !ShowSocial) return;
+        var result = await _sharing!.RetractAchievementAsync(item.Id);
+        await ApplyShareResultAsync(item, result, AchievementShareState.NotShared, RetractFailedTitle);
+    }
+
+    /// <summary>«Primer paso dejará de verse en la actividad y en tu perfil…».</summary>
+    internal static string BuildRetractMessage(AchievementItem item) =>
+        string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RetractMessage, item.Name);
+
+    /// <summary>Con éxito, el estado cambia al momento y luego se confirma con el del servicio; si falla, se avisa.</summary>
+    private async Task ApplyShareResultAsync(AchievementItem item, SharingResult result, AchievementShareState expected, string failureTitle)
+    {
+        if (result.IsSuccess)
+        {
+            item.SetSharing(ShowSocial, expected);
+            await RefreshSharingStateAsync();
+            return;
+        }
+        if (result.Status is SharingResultStatus.NotSignedIn or SharingResultStatus.SessionExpired) IsSignedIn = false;
+        await _dialogs.ShowAlertAsync(failureTitle, SharingMessages.DescribeFailure(result));
+    }
+
+    /// <summary>Publica la vitrina (solo los logros compartidos, lo filtra el servicio) sin bloquear la pantalla.</summary>
+    private void PublishShowcaseInBackground(IReadOnlyList<string> ids)
+    {
+        if (!ShowSocial) return;
+        _showcaseTask = PublishShowcaseAsync(ids);
+    }
+
+    private async Task PublishShowcaseAsync(IReadOnlyList<string> ids)
+    {
+        try
+        {
+            var result = await _sharing!.PublishShowcaseAsync(ids).ConfigureAwait(false);
+            if (!result.IsSuccess) _logger.LogInformation("No se pudo publicar la vitrina: {Status}.", result.Status);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo publicar la vitrina.");
+        }
+    }
+
+    private Task OnSharingErrorAsync(Exception ex)
+    {
+        _logger.LogError(ex, "Error inesperado al compartir o retirar un logro.");
+        return _dialogs.ShowAlertAsync(ShareFailedTitle, CommonMessages.UnexpectedErrorMessage);
+    }
+
+    /// <summary>Un fallo al leer la cuenta no impide ver el perfil: solo cambia el texto de la fila.</summary>
+    private async Task RefreshAccountAsync()
+    {
+        try
+        {
+            var account = await _accounts.GetCurrentAsync();
+            AccountSummary = account is null ? NoAccountSummary : account.Email;
+            IsSignedIn = account is not null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo leer el estado local de la cuenta.");
+            AccountSummary = AccountUnknownSummary;
+            IsSignedIn = false;
+        }
+    }
+
+    private Task OnNavigationErrorAsync(Exception ex)
+    {
+        _logger.LogWarning(ex, "No se pudo abrir una pantalla de ajustes desde Tú.");
+        ErrorMessage = AppResources.Profile_NavigationFailed;
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        if (IsBusy) return;
+        ClearStaleProfile();
+        SetBusy(true);
+        ErrorMessage = null;
+        try { await LoadAsync(); }
+        catch (Exception ex) { await OnErrorAsync(ex); }
+        finally { SetBusy(false); }
+    }
+
+    private async Task LoadAsync()
+    {
+        var profile = await _service.GetProfileAsync();
+        if (profile.Evaluation.Generation != _service.DataGeneration)
+            throw new InvalidOperationException("Los datos han cambiado. Vuelve a intentarlo.");
+        _generation = profile.Evaluation.Generation;
+        _alias = profile.Alias;
+        // Solo los destacados que siguen en el catálogo: su posición decide si se pueden subir o bajar.
+        var featuredIds = profile.FeaturedIds
+            .Where(id => profile.Evaluation.Progress.Any(p => p.Definition.Id == id)).ToList();
+        Items.Clear();
+        foreach (var progress in profile.Evaluation.Progress)
+        {
+            var position = featuredIds.IndexOf(progress.Definition.Id);
+            Items.Add(new AchievementItem(progress, position >= 0, _time)
+            {
+                CanMoveUp = position > 0,
+                CanMoveDown = position >= 0 && position < featuredIds.Count - 1
+            });
+        }
+        Featured.Clear();
+        foreach (var id in featuredIds) Featured.Add(Items.First(x => x.Id == id));
+        _loaded = true;
+        ApplySharingToItems();
+        NotifyProfile();
+    }
+
+    private async Task EditAliasAsync()
+    {
+        if (!CanEdit) return;
+        // El diálogo abierto no es una carga: IsBusy se reserva para guardar y recargar. La reentrada la impide
+        // el propio comando (AsyncRelayCommand), que es el único que llama a este método.
+        ErrorMessage = null;
+        // Un alias rechazado no se pierde: el diálogo se reabre con lo escrito y el motivo.
+        var draft = _alias;
+        var message = AliasHelp;
+        while (true)
+        {
+            var input = await _dialogs.PromptAsync(AppResources.Profile_AliasPromptTitle, message, draft);
+            if (input is null) return;
+            string alias;
+            try
+            {
+                alias = LocalProfile.NormalizeAlias(input);
+            }
+            catch (ArgumentException ex)
+            {
+                draft = input;
+                ErrorMessage = ex.Message;
+                message = $"{ex.Message} {AliasHelp}";
+                continue;
+            }
+            // Tampoco se pierde si el perfil cambió con el diálogo abierto: se reabre con lo escrito y el motivo.
+            if (await GetAliasSaveBlockAsync() is { } blocked)
+            {
+                draft = input;
+                ErrorMessage = blocked;
+                message = $"{blocked} {AliasHelp}";
+                continue;
+            }
+            await SaveAliasAsync(alias);
+            return;
+        }
+    }
+
+    /// <summary>
+    /// Motivo por el que el alias no puede guardarse ahora, o <c>null</c> si puede. Mientras el diálogo estaba
+    /// abierto pudo empezar otra carga o guardado (no se solapan) o restaurarse una copia (se recarga el perfil).
+    /// </summary>
+    private async Task<string?> GetAliasSaveBlockAsync()
+    {
+        if (IsBusy) return AppResources.Profile_UpdatingBlock;
+        if (_generation == _service.DataGeneration) return null;
+        SetBusy(true);
+        try { await LoadAsync(); }
+        finally { SetBusy(false); }
+        return AppResources.Profile_DataChangedBlock;
+    }
+
+    private async Task SaveAliasAsync(string alias)
+    {
+        ErrorMessage = null;
+        EnsureGeneration();
+        SetBusy(true);
+        try
+        {
+            await _service.SaveAliasAsync(alias, _generation);
+            await LoadAsync();
+            // El avatar compartido (cabeceras y menú) también usa el alias sin cuenta.
+            if (CurrentUser is not null) await CurrentUser.RefreshAsync();
+            OnPropertyChanged(nameof(AvatarName));
+        }
+        finally { SetBusy(false); }
+    }
+
+    private async Task ChangeFeaturedAsync(AchievementItem? item, FeaturedChange change)
+    {
+        if (!CanEdit || item is null) return;
+        ErrorMessage = null;
+        EnsureGeneration();
+        var ids = Featured.Select(x => x.Id).ToList();
+        // Un cambio sin efecto (subir el primero, bajar el último) no guarda ni muestra el indicador de carga.
+        if (!TryApply(ids, item, change)) return;
+        SetBusy(true);
+        try
+        {
+            await _service.SetFeaturedAsync(ids, _generation);
+            await LoadAsync();
+        }
+        finally { SetBusy(false); }
+        // Guardada en local: con sesión se publica la vitrina en segundo plano (no se espera ni bloquea la pantalla).
+        PublishShowcaseInBackground(ids);
+    }
+
+    /// <summary>Aplica el cambio a la lista de destacados; <c>false</c> si no hay nada que guardar.</summary>
+    private bool TryApply(List<string> ids, AchievementItem item, FeaturedChange change)
+    {
+        var index = ids.IndexOf(item.Id);
+        if (change == FeaturedChange.Add)
+        {
+            if (!item.IsUnlocked || index >= 0) return false;
+            if (ids.Count == 3)
+            {
+                ErrorMessage = AppResources.Profile_FeaturedLimit;
+                return false;
+            }
+            ids.Add(item.Id);
+            return true;
+        }
+        if (index < 0) return false;
+        if (change == FeaturedChange.Remove)
+        {
+            ids.RemoveAt(index);
+            return true;
+        }
+        var destination = index + (change == FeaturedChange.MoveUp ? -1 : 1);
+        if (destination < 0 || destination >= ids.Count) return false;
+        (ids[index], ids[destination]) = (ids[destination], ids[index]);
+        return true;
+    }
+
+    private void EnsureGeneration()
+    {
+        if (_generation != _service.DataGeneration)
+            throw new InvalidOperationException("Los datos han cambiado. Pulsa Reintentar para actualizar el perfil.");
+    }
+
+    private void SetBusy(bool value)
+    {
+        IsBusy = value;
+        OnPropertyChanged(nameof(CanEdit));
+        RetryCommand.NotifyCanExecuteChanged();
+        EditAliasCommand.NotifyCanExecuteChanged();
+    }
+
+    private void NotifyProfile()
+    {
+        OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(AvatarSeed));
+        OnPropertyChanged(nameof(AvatarName));
+        OnPropertyChanged(nameof(NoFeatured));
+        NotifyEmptyChanged();
+    }
+
+    private void ClearStaleProfile()
+    {
+        if (_generation == _service.DataGeneration) return;
+        Items.Clear();
+        Featured.Clear();
+        _alias = string.Empty;
+        _loaded = false;
+        NotifyProfile();
+        OnPropertyChanged(nameof(CanEdit));
+    }
+
+    private Task OnErrorAsync(Exception ex)
+    {
+        ClearStaleProfile();
+        _logger.LogWarning(ex, "No se pudo cargar o guardar el perfil local.");
+        ErrorMessage = ex is ArgumentException ? ex.Message : AppResources.Profile_UpdateFailed;
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Presentación del catálogo; los umbrales y desbloqueos proceden del servicio.</summary>
+public sealed class AchievementItem(AchievementProgress value, bool featured, TimeProvider? time = null) : ObservableObject
+{
+    private bool _sharingVisible;
+    private AchievementShareState _shareState;
+
+    /// <summary>Estado de compartir (solo tiene sentido con <see cref="ShowSharing"/>).</summary>
+    public AchievementShareState ShareState => _shareState;
+    /// <summary>Con sesión y desbloqueado: se muestra el estado y la acción «Compartir» o «Retirar».</summary>
+    public bool ShowSharing => _sharingVisible && IsUnlocked;
+    public bool CanShare => ShowSharing && _shareState == AchievementShareState.NotShared;
+    /// <summary>Compartido o pendiente de enviar: se puede retirar (sustituye la publicación pendiente).</summary>
+    public bool CanRetract => ShowSharing && _shareState != AchievementShareState.NotShared;
+    /// <summary>«Sin compartir», «Pendiente de enviar» o «Compartido con tus amigos».</summary>
+    public string ShareStatus => SharingMessages.StateText(_shareState);
+    /// <summary>Icono del estado (distinto en cada uno: no se distingue solo por color).</summary>
+    public string ShareIcon => SharingMessages.StateIcon(_shareState);
+    public string ShareStatusDescription => $"{Name}: {ShareStatus.ToLowerInvariant()}";
+    public string ShareDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_ShareDescription, Name);
+    public string RetractDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RetractDescription, Name);
+
+    /// <summary>Actualiza lo social sin recrear la tarjeta (la lista no se recarga).</summary>
+    internal void SetSharing(bool visible, AchievementShareState state)
+    {
+        if (_sharingVisible == visible && _shareState == state) return;
+        _sharingVisible = visible;
+        _shareState = state;
+        OnPropertyChanged(nameof(ShareState));
+        OnPropertyChanged(nameof(ShowSharing));
+        OnPropertyChanged(nameof(CanShare));
+        OnPropertyChanged(nameof(CanRetract));
+        OnPropertyChanged(nameof(ShareStatus));
+        OnPropertyChanged(nameof(ShareIcon));
+        OnPropertyChanged(nameof(ShareStatusDescription));
+    }
+
+    // La misma zona que usa el evaluador de logros, no la del proceso.
+    private readonly TimeZoneInfo _zone = (time ?? TimeProvider.System).LocalTimeZone;
+    public string Id => value.Definition.Id;
+    public string Name => value.Definition.Name;
+    public string Icon => value.Definition.Icon;
+    public string Condition => value.Definition.Description;
+    public double Progress => value.Progress;
+    public bool IsUnlocked => value.IsUnlocked;
+    public bool CanFeature => IsUnlocked && !featured;
+    public string Status => IsUnlocked ? AppResources.Profile_Unlocked : AppResources.Profile_Locked;
+    /// <summary>Posición en la vitrina: el primero no se puede subir ni el último bajar.</summary>
+    public bool CanMoveUp { get; init; }
+    public bool CanMoveDown { get; init; }
+    /// <summary>«11 de 25», «3 h 25 min de 10 h» o «50 % de la meta semanal».</summary>
+    public string ProgressLabel => FormatProgress(StudyStatsService.FormatDuration);
+    /// <summary>Lo mismo para lectores de pantalla: «3 horas y 25 minutos de 10 horas».</summary>
+    public string SpokenProgress => FormatProgress(StudyStatsService.FormatSpokenDuration);
+    public string Recognition => value.Unlock is not { } unlock ? string.Empty
+        : unlock.IsHistorical ? AppResources.Profile_RecognizedHistorical
+        : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RecognizedOn,
+            TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(unlock.RecognizedAtUtc, DateTimeKind.Utc), _zone)
+                .ToString(AppResources.Common_DateLongFormat, CultureInfo.CurrentCulture));
+    /// <summary>Descripción única de la tarjeta para lectores de pantalla; las demás etiquetas se ocultan del árbol accesible.</summary>
+    public string Description =>
+        $"{Name}. {Condition} {SpokenProgress}. {Status}.{(Recognition.Length == 0 ? string.Empty : $" {Recognition}.")}";
+    public string FeatureDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_FeatureDescription, Name);
+    public string RemoveDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RemoveFeaturedDescription, Name);
+    public string UpDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_MoveUpDescription, Name);
+    public string DownDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_MoveDownDescription, Name);
+
+    /// <summary>En Windows el elemento de la lista usa ToString() como nombre accesible.</summary>
+    public override string ToString() => Description;
+
+    private string FormatProgress(Func<int, string> duration)
+    {
+        if (value.Definition.Condition == AchievementCondition.WeeklyGoal)
+            return string.Format(CultureInfo.CurrentCulture, AppResources.Profile_WeeklyGoalProgress,
+                Progress.ToString("P0", CultureInfo.CurrentCulture));
+        // Un logro ya ganado se muestra completo aunque después se borren sesiones.
+        var current = IsUnlocked ? Math.Max(value.Current, value.Target) : value.Current;
+        // El tiempo va en horas y minutos; los minutos se truncan para no dar por alcanzado el umbral antes de tiempo.
+        return value.Definition.Condition == AchievementCondition.Seconds
+            ? string.Format(CultureInfo.CurrentCulture, AppResources.Profile_ProgressOf,
+                duration(WholeMinutes(current)), duration(WholeMinutes(value.Target)))
+            : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_ProgressOf,
+                current.ToString("0", CultureInfo.CurrentCulture), value.Target.ToString("0", CultureInfo.CurrentCulture));
+    }
+
+    private static int WholeMinutes(double seconds) => (int)Math.Min(int.MaxValue, Math.Floor(seconds / 60d));
+}
+
+/// <summary>Textos del banner de celebración que comparten Inicio y Sesión; los nombres salen del catálogo.</summary>
+public static class AchievementCelebration
+{
+    /// <summary>Con más logros que este número, el resto se resume y se remite al perfil.</summary>
+    public const int MaxListedNames = 3;
+
+    /// <summary>Une el lote recién reclamado con el que aún no se ha cerrado; ver <see cref="CelebrationBatch.Merge"/>.</summary>
+    public static CelebrationBatch? Merge(CelebrationBatch? pending, CelebrationBatch claimed, int generation) =>
+        CelebrationBatch.Merge(pending, claimed, generation);
+
+    /// <summary>«¡Has desbloqueado un logro!» / «¡Has desbloqueado 3 logros!».</summary>
+    public static string Title(IReadOnlyList<string> achievementIds) => achievementIds.Count == 1
+        ? AppResources.Profile_CelebrationTitle_One
+        : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationTitle_Other, achievementIds.Count);
+
+    /// <summary>«Primer paso», «Primer paso y Constancia» o «A, B, C y 2 más. Consúltalos en tu perfil.».</summary>
+    public static string Detail(IReadOnlyList<string> achievementIds)
+    {
+        var names = achievementIds
+            .Select(id => AchievementCatalog.All.FirstOrDefault(d => d.Id == id)?.Name)
+            .OfType<string>().ToList();
+        if (names.Count == 0) return AppResources.Profile_CelebrationSeeProfile;
+        var rest = achievementIds.Count - Math.Min(names.Count, MaxListedNames);
+        if (rest > 0)
+            return string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationMore,
+                string.Join(", ", names.Take(MaxListedNames)), rest);
+        return names.Count == 1
+            ? names[0]
+            : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationPair,
+                string.Join(", ", names.Take(names.Count - 1)), names[^1]);
+    }
+
+    /// <summary>Texto completo para el lector de pantalla; termina siempre en un único punto.</summary>
+    public static string Announcement(IReadOnlyList<string> achievementIds)
+    {
+        var detail = Detail(achievementIds);
+        return $"{Title(achievementIds)} {detail}{(detail.EndsWith('.') ? string.Empty : ".")}";
+    }
+}

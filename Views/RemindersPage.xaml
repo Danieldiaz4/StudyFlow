@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:models="clr-namespace:StudyFlow.Models"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.RemindersPage"
+             x:DataType="vm:RemindersViewModel"
+             Title="{x:Static res:AppResources.Reminders_Title}"
+             Shell.TabBarIsVisible="False">
+    <ContentPage.Resources>
+        <Style x:Key="ReminderTime" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="28" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- La página entera es la lista: cabecera con avisos, editor y botón Añadir; pie con la nota de Windows. -->
+    <CollectionView ItemsSource="{Binding Reminders}" SelectionMode="None">
+        <CollectionView.Behaviors>
+            <helpers:FadeInBehavior />
+        </CollectionView.Behaviors>
+        <CollectionView.Header>
+            <helpers:ContentColumn>
+                <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,12', Desktop='0,24,0,12'}" Spacing="16">
+                    <Label Text="{x:Static res:AppResources.Reminders_Intro}" Style="{StaticResource BodyMuted}" />
+
+                    <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" />
+                    <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+                    <!-- Notificaciones desactivadas en el sistema (tiene prioridad sobre la pista de alarmas exactas). -->
+                    <Border Style="{StaticResource Card}" Padding="16,10" IsVisible="{Binding ShowNotificationsHint}">
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{x:Static helpers:Icons.Notifications}" Style="{StaticResource Icon}" VerticalOptions="Start" Margin="0,8,0,0"
+                                   TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.Reminders_NotificationsOff}"
+                                   Style="{StaticResource Footnote}" VerticalOptions="Center" Margin="0,8,0,0" />
+                            <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Reminders_OpenSettings}" Style="{StaticResource TextButton}" Padding="0"
+                                    HorizontalOptions="Start" Command="{Binding OpenSettingsCommand}"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Reminders_OpenSettingsHint}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Android 12+ sin alarmas exactas y con algún recordatorio activo. -->
+                    <Border Style="{StaticResource Card}" Padding="16,10" IsVisible="{Binding ShowOnTimeHint}">
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{x:Static helpers:Icons.Schedule}" Style="{StaticResource Icon}" VerticalOptions="Start" Margin="0,8,0,0" />
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.Reminders_MayBeLate}" Style="{StaticResource Footnote}"
+                                   VerticalOptions="Center" Margin="0,8,0,0" />
+                            <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Reminders_AllowExact}" Style="{StaticResource TextButton}" Padding="0"
+                                    HorizontalOptions="Start" Command="{Binding RequestOnTimeCommand}"
+                                    SemanticProperties.Hint="{x:Static res:AppResources.Reminders_AllowExactHint}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Editor en la página (al añadir o editar). Sin Description en los contenedores: en iOS ocultaría los botones. -->
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding IsEditorVisible}">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+                            <Label Text="{Binding EditorTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+
+                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <Label Text="{x:Static res:AppResources.Reminders_Time}" Style="{StaticResource LabelText}" VerticalOptions="Center" />
+                                <TimePicker Grid.Column="1" Time="{Binding EditorTime}" Format="HH:mm" VerticalOptions="Center"
+                                            SemanticProperties.Description="{x:Static res:AppResources.Reminders_TimeDescription}" />
+                            </Grid>
+
+                            <Label Grid.Row="2" Text="{x:Static res:AppResources.Reminders_Days}" Style="{StaticResource LabelText}" />
+                            <!-- Cada botón toma como contexto su día; texto, comando, descripción y estado elegido salen del estilo DayButton. -->
+                            <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="4">
+                                <Button Style="{StaticResource DayButton}" BindingContext="{Binding DayOptions[0]}" />
+                                <Button Grid.Column="1" Style="{StaticResource DayButton}" BindingContext="{Binding DayOptions[1]}" />
+                                <Button Grid.Column="2" Style="{StaticResource DayButton}" BindingContext="{Binding DayOptions[2]}" />
+                                <Button Grid.Column="3" Style="{StaticResource DayButton}" BindingContext="{Binding DayOptions[3]}" />
+                                <Button Grid.Column="4" Style="{StaticResource DayButton}" BindingContext="{Binding DayOptions[4]}" />
+                                <Button Grid.Column="5" Style="{StaticResource DayButton}" BindingContext="{Binding DayOptions[5]}" />
+                                <Button Grid.Column="6" Style="{StaticResource DayButton}" BindingContext="{Binding DayOptions[6]}" />
+                            </Grid>
+
+                            <!-- Atajos: con salto de línea si no caben. -->
+                            <FlexLayout Grid.Row="4" Wrap="Wrap" Margin="0,0,0,-8">
+                                <Button Text="{x:Static res:AppResources.StudyReminder_EveryDay}" Style="{StaticResource PresetButton}"
+                                        Command="{Binding SetDaysCommand}" CommandParameter="{x:Static models:ReminderDays.All}" />
+                                <Button Text="{x:Static res:AppResources.StudyReminder_Weekdays}" Style="{StaticResource PresetButton}"
+                                        Command="{Binding SetDaysCommand}" CommandParameter="{x:Static models:ReminderDays.Weekdays}" />
+                                <Button Text="{x:Static res:AppResources.StudyReminder_Weekends}" Style="{StaticResource PresetButton}"
+                                        Command="{Binding SetDaysCommand}" CommandParameter="{x:Static models:ReminderDays.Weekend}" />
+                            </FlexLayout>
+
+                            <Label Grid.Row="5" IsVisible="{Binding HasEditorError}" Text="{Binding EditorError}" Style="{StaticResource ErrorText}" />
+
+                            <HorizontalStackLayout Grid.Row="6" HorizontalOptions="End" Spacing="8">
+                                <Button Text="{x:Static res:AppResources.Common_Cancel}" Style="{StaticResource TextButton}" Command="{Binding CancelCommand}" />
+                                <Button Text="{x:Static res:AppResources.Common_Save}" Command="{Binding SaveCommand}" SemanticProperties.Hint="{x:Static res:AppResources.Reminders_SaveHint}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowAddButton}">
+                        <Button Text="{x:Static res:AppResources.Reminders_Add}" Style="{StaticResource LargeButton}" Command="{Binding AddCommand}"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Reminders_AddHint}">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="{x:Static helpers:Icons.OutlineFont}" Glyph="{x:Static helpers:Icons.Add}" Size="20"
+                                                 Color="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                            </Button.ImageSource>
+                            <Button.Triggers>
+                                <!-- El icono no pasa por el estado Disabled del estilo: se cambia aquí a Muted. -->
+                                <DataTrigger TargetType="Button" Binding="{Binding CanAdd}" Value="False">
+                                    <Setter Property="ImageSource">
+                                        <FontImageSource FontFamily="{x:Static helpers:Icons.OutlineFont}" Glyph="{x:Static helpers:Icons.Add}" Size="20"
+                                                         Color="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                    </Setter>
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Label IsVisible="{Binding ShowLimitHint}" Text="{Binding LimitHint}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- Estado vacío en la cabecera y no como EmptyView: en Windows e iOS la EmptyView puede tapar la cabecera. -->
+                    <Border IsVisible="{Binding ShowEmpty}" Style="{StaticResource Card}" Padding="20">
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                            <Label Grid.RowSpan="2" Text="{x:Static helpers:Icons.Notifications}" Style="{StaticResource Icon}" VerticalOptions="Start"
+                                   TextColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.Reminders_EmptyTitle}" Style="{StaticResource Title3}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Reminders_EmptyMessage}" Style="{StaticResource BodyMuted}" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </helpers:ContentColumn>
+        </CollectionView.Header>
+
+        <!-- Plantilla sin sombra (rendimiento de la lista). Tocar la fila abre el editor. -->
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:ReminderItem">
+                <helpers:ContentColumn>
+                    <Border Style="{StaticResource TappableCard}" Padding="16,12" Margin="0,0,0,12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer CommandParameter="{Binding .}"
+                                                  Command="{Binding EditCommand, Source={RelativeSource AncestorType={x:Type vm:RemindersViewModel}}, x:DataType=vm:RemindersViewModel}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <Label Text="{Binding TimeLabel}" Style="{StaticResource ReminderTime}" LineBreakMode="NoWrap"
+                                   SemanticProperties.Description="{Binding Description}" SemanticProperties.Hint="{x:Static res:AppResources.Reminders_EditHint}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsEnabled}" Value="False">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Row="1" Text="{Binding DaysLabel}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                            <Switch Grid.RowSpan="2" Grid.Column="1" IsToggled="{Binding IsEnabled}" VerticalOptions="Center"
+                                    SemanticProperties.Description="{Binding SwitchDescription}" />
+                            <Button Grid.RowSpan="2" Grid.Column="2" Text="{x:Static res:AppResources.Reminders_Delete}" Style="{StaticResource TextButton}" Padding="8,0" VerticalOptions="Center"
+                                    CommandParameter="{Binding .}"
+                                    Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type vm:RemindersViewModel}}, x:DataType=vm:RemindersViewModel}"
+                                    SemanticProperties.Description="{Binding DeleteDescription}" SemanticProperties.Hint="{x:Static res:AppResources.Reminders_DeleteHint}" />
+                        </Grid>
+                    </Border>
+                </helpers:ContentColumn>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+
+        <CollectionView.Footer>
+            <helpers:ContentColumn Padding="{OnIdiom Default='20,4,20,32', Desktop='24,4,24,40'}">
+                <Label IsVisible="{Binding ShowUnsupportedNote}" Text="{x:Static res:AppResources.Reminders_UnsupportedNote}" Style="{StaticResource Footnote}"
+                       HorizontalTextAlignment="Center" />
+            </helpers:ContentColumn>
+        </CollectionView.Footer>
+    </CollectionView>
+</ContentPage>

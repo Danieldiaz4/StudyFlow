@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.BackupPage"
+             x:DataType="vm:BackupViewModel"
+             Title="{x:Static res:AppResources.Backup_Title}"
+             Shell.TabBarIsVisible="False">
+    <ContentPage.Resources>
+        <!-- Icono de cada tarjeta (Brand), alineado con el título. -->
+        <Style x:Key="CardIcon" TargetType="Label" BasedOn="{StaticResource Icon}">
+            <Setter Property="VerticalOptions" Value="Start" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- Contenido fijo y acotado (tres tarjetas): ScrollView sin listas dentro. Sin Description en las tarjetas: en iOS
+         ocultaría sus botones; cada tarjeta tiene su título como encabezado y el botón lleva descripción y pista. -->
+    <ScrollView>
+        <ScrollView.Behaviors>
+            <helpers:FadeInBehavior />
+        </ScrollView.Behaviors>
+        <helpers:ContentColumn Padding="{OnIdiom Default='20,16,20,32', Desktop='24,24,24,40'}">
+            <VerticalStackLayout Spacing="16">
+                <Label Text="{x:Static res:AppResources.Backup_Intro}" Style="{StaticResource BodyMuted}" />
+
+                <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}"
+                                   SemanticProperties.Description="{x:Static res:AppResources.Backup_BusyDescription}" />
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+                <!-- Exportar a CSV -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label Text="{x:Static helpers:Icons.BarChart}" Style="{StaticResource CardIcon}" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Backup_ExportTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Backup_ExportDescription}"
+                               Style="{StaticResource BodyMuted}" />
+                        <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.Backup_Export}" Style="{StaticResource ActionButton}" HorizontalOptions="Start" Margin="0,6,0,0" MinimumHeightRequest="44"
+                                Command="{Binding ExportCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Backup_ExportTitle}"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Backup_ExportHint}" />
+                    </Grid>
+                </Border>
+
+                <!-- Copia de seguridad -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label Text="{x:Static helpers:Icons.Archive}" Style="{StaticResource CardIcon}" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Backup_BackupTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Backup_BackupDescription}"
+                               Style="{StaticResource BodyMuted}" />
+                        <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.Backup_CreateBackup}" Style="{StaticResource ActionButton}" HorizontalOptions="Start" Margin="0,6,0,0" MinimumHeightRequest="44"
+                                Command="{Binding BackupCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Backup_CreateBackupDescription}"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Backup_CreateBackupHint}" />
+                    </Grid>
+                </Border>
+
+                <!-- Restaurar una copia (botón suave: sustituye los datos y pide confirmación) -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label Text="{x:Static helpers:Icons.Unarchive}" Style="{StaticResource CardIcon}" />
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.Backup_RestoreTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Backup_RestoreDescription}" Style="{StaticResource BodyMuted}" />
+                        <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.Backup_RestoreButton}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" Margin="0,6,0,0"
+                                Command="{Binding RestoreCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.Backup_RestoreTitle}"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Backup_RestoreHint}" />
+                        <Label Grid.Row="3" Grid.Column="1" IsVisible="{Binding ShowRestoreHint}"
+                               Text="{Binding RestoreHintText}" Style="{StaticResource Footnote}" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </helpers:ContentColumn>
+    </ScrollView>
+</ContentPage>

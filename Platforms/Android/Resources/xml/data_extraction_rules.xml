@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copia en la nube y transferencia entre dispositivos en Android 12+ (android:dataExtractionRules).
+     Mismas reglas que auto_backup_rules.xml: se excluyen el archivo de SecureStorage de MAUI Essentials
+     ("<ApplicationId>.microsoft.maui.essentials.preferences.xml") y el id de dispositivo de los retos
+     ("studyflow.device.xml"); todo lo demás se sigue copiando. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="com.companyname.studyflow.microsoft.maui.essentials.preferences.xml" />
+        <exclude domain="sharedpref" path="studyflow.device.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="com.companyname.studyflow.microsoft.maui.essentials.preferences.xml" />
+        <exclude domain="sharedpref" path="studyflow.device.xml" />
+    </device-transfer>
+</data-extraction-rules>

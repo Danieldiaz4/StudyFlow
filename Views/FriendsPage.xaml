@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.FriendsPage"
+             x:DataType="vm:FriendsViewModel"
+             Title="{x:Static res:AppResources.Friends_Title}">
+    <!-- Juntos (§5): el título de la sección y, solo en móvil, el avatar que abre Tú. El Title de la página es la
+         etiqueta de su pestaña superior. -->
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="{OnIdiom Default='0,0,16,0', Desktop='0'}">
+            <Label Text="{x:Static res:AppResources.Shell_Together}" Style="{StaticResource Title2}" VerticalOptions="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <helpers:AvatarView Grid.Column="1" Style="{StaticResource HeaderAvatar}"
+                                Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                SemanticProperties.Description="{Binding CurrentUser.Description}">
+                <helpers:AvatarView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
+                </helpers:AvatarView.GestureRecognizers>
+            </helpers:AvatarView>
+        </Grid>
+    </Shell.TitleView>
+    <ContentPage.Resources>
+        <!-- Compacto y Medio: una columna (el código va en la cabecera de la lista). Expandido (§9 y §11): la lista a la
+             izquierda y el código como Hero con «Añadir con un código» en un panel de 400 a la derecha, con margen 40. -->
+        <Style x:Key="FriendsLayout" TargetType="Grid">
+            <Setter Property="RowDefinitions" Value="Auto,*" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="WindowWidthStates">
+                        <VisualState x:Name="Narrow">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*,0" />
+                                <Setter Property="ColumnSpacing" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Expanded">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="{x:Static helpers:AdaptiveBreakpoints.Expanded}" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*,400" />
+                                <Setter Property="ColumnSpacing" Value="16" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- Escritorio: pestañas Actividad · Salas · Retos · Amigos (en móvil, las nativas del Tab de Shell). -->
+    <Grid RowDefinitions="Auto,*">
+        <views:TogetherTabsView BindingContext="{Binding TogetherTabs}" IsVisible="{OnPlatform Default=False, WinUI=True}" />
+        <Grid Grid.Row="1" Style="{StaticResource FriendsLayout}">
+            <!-- Sin conexión (§12): aviso fijo arriba; las filas en caché, al 70 %. -->
+            <helpers:ContentColumn Grid.ColumnSpan="2" MaxContentWidth="1200" IsVisible="{Binding HasStaleNotice}"
+                                   Padding="{OnIdiom Default='20,12,20,0', Desktop='24,16,24,0'}">
+                <views:OfflineBannerView Message="{Binding StaleNotice}" RetryCommand="{Binding RefreshCommand}" />
+            </helpers:ContentColumn>
+
+            <!-- Una sola superficie de scroll: la lista agrupada (recibidas, enviadas, amigos) y virtualizada; en Compacto y Medio,
+                 el código y «Añadir con un código» van en su cabecera. Sin Description en las tarjetas con botones: en iOS
+                 ocultaría sus botones a VoiceOver. -->
+            <CollectionView Grid.Row="1" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None" Footer="{Binding ListFooter}">
+                <!-- Sin cuenta, la bienvenida ocupa las dos columnas, centrada como en Actividad y Salas. -->
+                <CollectionView.Triggers>
+                    <DataTrigger TargetType="CollectionView" Binding="{Binding RequiresSignIn}" Value="True">
+                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                    </DataTrigger>
+                </CollectionView.Triggers>
+                <CollectionView.Behaviors>
+                    <helpers:FadeInBehavior />
+                </CollectionView.Behaviors>
+                <CollectionView.Header>
+                    <helpers:ContentColumn MaxContentWidth="760">
+                        <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,8', Desktop='0,24,0,8'}" Spacing="16">
+                            <!-- Sin cuenta solo se ve la bienvenida. -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding ShowContent}">
+                                <Label Text="{x:Static res:AppResources.Friends_Intro}" Style="{StaticResource BodyMuted}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="{x:Static res:AppResources.Friends_Refresh}" Command="{Binding RefreshCommand}"
+                                        Style="{StaticResource LinkButton}" VerticalOptions="Start"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Friends_RefreshHint}" />
+                            </Grid>
+
+                            <ActivityIndicator IsVisible="{Binding ShowBusyIndicator}" IsRunning="{Binding ShowBusyIndicator}"
+                                               SemanticProperties.Description="{Binding BusyDescription}" />
+                            <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                            <!-- Sin conexión: lo que necesita red se deshabilita y se dice una vez (vale también para el panel). -->
+                            <Label IsVisible="{Binding HasStaleNotice}" Text="{x:Static res:AppResources.Friends_NeedsConnectionNote}" Style="{StaticResource Footnote}" />
+
+                            <!-- Sin sesión o sesión caducada: bienvenida común de Juntos (§12), con la vista previa de esta pestaña. -->
+                            <views:TogetherWelcomeView Preview="Friends" IsVisible="{Binding RequiresSignIn}" AccountCommand="{Binding OpenAccountCommand}"
+                                                       IsSessionExpired="{Binding IsSessionExpired}" Message="{Binding SignInMessage}" />
+
+                            <!-- Compacto y Medio: el código (Hero mientras no hay amigos) y «Añadir con un código». -->
+                            <views:FriendInvitePanel StyleClass="NarrowOnly" IsVisible="{Binding ShowContent}"
+                                                     IsHero="{Binding ShowInvitationHero}" />
+
+                            <!-- Sin amigos ni solicitudes. En Compacto y Medio ya lo dice el código como Hero; en Expandido llena
+                                 la columna de la lista, que si no quedaría vacía junto al panel. -->
+                            <views:EmptyStateView StyleClass="ExpandedOnly" IsVisible="{Binding ShowEmptyState}" Glyph="{x:Static helpers:Icons.Add}"
+                                                  Title="{x:Static res:AppResources.Friends_EmptyTitle}"
+                                                  Message="{x:Static res:AppResources.Friends_EmptyMessage}" />
+                        </VerticalStackLayout>
+                    </helpers:ContentColumn>
+                </CollectionView.Header>
+
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate x:DataType="vm:FriendGroup">
+                        <helpers:ContentColumn MaxContentWidth="760">
+                            <VerticalStackLayout Padding="0,16,0,12" Spacing="2">
+                                <Label Text="{Binding Title}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2"
+                                       SemanticProperties.Description="{Binding Description}" />
+                                <Label Text="{Binding Summary}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                            </VerticalStackLayout>
+                        </helpers:ContentColumn>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
+
+                <!-- Fila sin sombra (rendimiento de la lista): avatar de 40 (decorativo: el nombre va al lado), nombre y detalle, y
+                     «Más…» con la hoja de acciones nativa. En un amigo, un botón transparente sobre el avatar y el nombre abre su
+                     perfil (toque, ratón y foco de teclado) y es el que describe la fila. Las solicitudes llevan debajo Aceptar y
+                     Rechazar, o Cancelar si es enviada, con el nombre en su descripción. -->
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FriendEntry">
+                        <helpers:ContentColumn MaxContentWidth="760">
+                            <Border Style="{StaticResource Card}" Padding="12" Margin="0,0,0,8">
+                                <Border.Triggers>
+                                    <!-- Solo los amigos son tocables: el resalte con el ratón, solo en ellos. -->
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsFriend}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource TappableCard}" />
+                                    </DataTrigger>
+                                    <!-- Sin conexión (§12): solo las filas en caché bajan al 70 %; los estados de la cabecera, no. -->
+                                    <DataTrigger TargetType="Border" Binding="{Binding HasStaleNotice, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}" Value="True">
+                                        <Setter Property="Opacity" Value="{StaticResource CachedContentOpacity}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                                    <helpers:AvatarView Size="40" VerticalOptions="Center" Name="{Binding DisplayName}" Seed="{Binding AvatarSeed}"
+                                                        AutomationProperties.IsInAccessibleTree="False" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center"
+                                                         SemanticProperties.Description="{Binding HeaderDescription}">
+                                        <Label Text="{Binding DisplayName}" Style="{StaticResource LabelText}" LineBreakMode="WordWrap"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Text="{Binding Detail}" Style="{StaticResource Footnote}" AutomationProperties.IsInAccessibleTree="False" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.ColumnSpan="2" IsVisible="{Binding IsFriend}" Style="{StaticResource RowOverlayButton}"
+                                            CommandParameter="{Binding .}"
+                                            Command="{Binding OpenProfileCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}"
+                                            SemanticProperties.Description="{Binding ProfileDescription}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Friends_ProfileHint}" />
+                                    <Button Grid.Column="2" Style="{StaticResource MoreActionsButton}" VerticalOptions="Center"
+                                            CommandParameter="{Binding .}"
+                                            IsEnabled="{Binding CanUseNetwork, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}"
+                                            Command="{Binding MoreActionsCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}"
+                                            SemanticProperties.Description="{Binding MoreDescription}"
+                                            SemanticProperties.Hint="{x:Static res:AppResources.Friends_MoreHint}">
+                                        <Button.Triggers>
+                                            <!-- Sin conexión, en una solicitud todo lo de la hoja necesita red (botón deshabilitado); en un
+                                                 amigo queda «Ver perfil», que tiene copia en caché. -->
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsFriend}" Value="True">
+                                                <Setter Property="IsEnabled" Value="{Binding IsIdle, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                    <FlexLayout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" IsVisible="{Binding IsRequest}" Style="{StaticResource ButtonRow}"
+                                                IsEnabled="{Binding CanUseNetwork, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}">
+                                        <Button IsVisible="{Binding IsIncoming}" Text="{x:Static res:AppResources.Friends_Accept}" Style="{StaticResource ActionButton}"
+                                                MinimumHeightRequest="44" Margin="0,8,8,0" CommandParameter="{Binding .}"
+                                                Command="{Binding AcceptCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}"
+                                                SemanticProperties.Description="{Binding AcceptDescription}" />
+                                        <Button IsVisible="{Binding IsIncoming}" Text="{x:Static res:AppResources.Friends_Reject}" Style="{StaticResource SoftActionButton}"
+                                                MinimumHeightRequest="44" Margin="0,8,8,0" CommandParameter="{Binding .}"
+                                                Command="{Binding RejectCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}"
+                                                SemanticProperties.Description="{Binding RejectDescription}" />
+                                        <Button IsVisible="{Binding IsOutgoing}" Text="{x:Static res:AppResources.Friends_CancelRequest}" Style="{StaticResource LinkButton}"
+                                                Margin="0,8,8,0" CommandParameter="{Binding .}"
+                                                Command="{Binding CancelRequestCommand, Source={RelativeSource AncestorType={x:Type vm:FriendsViewModel}}, x:DataType=vm:FriendsViewModel}"
+                                                SemanticProperties.Description="{Binding CancelDescription}" />
+                                    </FlexLayout>
+                                </Grid>
+                            </Border>
+                        </helpers:ContentColumn>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <!-- El pie es un objeto (ListFooter) que se sustituye cuando cambia la nota: la lista vuelve a crear el pie desde la
+                     plantilla y lo mide con su contenido. Con un pie fijo que solo ocultaba o mostraba la nota, no se volvía a
+                     medir y quedaba un hueco entre las solicitudes y «Aún no tienes amigos». -->
+                <CollectionView.FooterTemplate>
+                    <DataTemplate x:DataType="vm:FriendsListFooter">
+                        <helpers:ContentColumn MaxContentWidth="760" Padding="{OnIdiom Default='20,0,20,32', Desktop='24,0,24,40'}">
+                            <Label IsVisible="{Binding HasNote}" Text="{Binding Note}" Style="{StaticResource BodyMuted}" />
+                        </helpers:ContentColumn>
+                    </DataTemplate>
+                </CollectionView.FooterTemplate>
+            </CollectionView>
+
+            <!-- Expandido: panel lateral con el código como Hero y «Añadir con un código». -->
+            <ScrollView Grid.Row="1" Grid.Column="1" StyleClass="ExpandedOnly" IsVisible="{Binding ShowContent}">
+                <views:FriendInvitePanel IsHero="True" Padding="0,24,40,40" />
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

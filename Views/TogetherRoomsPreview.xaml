@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Vista previa de Salas para la bienvenida de Juntos sin cuenta (TogetherWelcomeView, que la crea solo cuando hace
+     falta). Decorativa: datos de ejemplo de los recursos (nunca del usuario), sin bindings ni botones; la bienvenida la
+     saca del árbol accesible y le quita la entrada; PreviewColumns atenúa las tarjetas.
+     Imita RoomPage: el anillo del Pomodoro y quién está. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.TogetherRoomsPreview"
+             x:DataType="views:TogetherRoomsPreview">
+    <VerticalStackLayout Spacing="12">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Border Style="{StaticResource PreviewChip}">
+                <Label Text="{x:Static res:AppResources.TogetherPreview_Badge}" Style="{StaticResource ChipText}" />
+            </Border>
+            <Label Grid.Column="1" Text="{x:Static res:AppResources.TogetherPreview_RoomsCaption}" Style="{StaticResource Title3}"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <!-- 1 columna en Compacto y Medio; 2 en Expandido (la sala y quién está, una al lado de la otra). -->
+        <helpers:AdaptiveColumns Style="{StaticResource PreviewColumns}">
+            <!-- La sala: anillo estático (sin animación) con la fase y la cuenta atrás, el plan de bloques y el montón. -->
+            <Border Style="{StaticResource Card}" Padding="20">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_RoomOverline}" Style="{StaticResource Overline}" />
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_RoomName}" Style="{StaticResource Title3}" />
+                    <Grid WidthRequest="168" HeightRequest="168" HorizontalOptions="Center">
+                        <helpers:ProgressRingView Progress="0.25" Thickness="10"
+                                                  TrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                                  ProgressColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                        <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
+                            <Border Style="{StaticResource Chip}" HorizontalOptions="Center"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}">
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{x:Static helpers:Icons.Timer}" Style="{StaticResource ChipIcon}" />
+                                    <Label Text="{x:Static res:AppResources.TogetherPreview_PhaseStudy}" Style="{StaticResource ChipText}" />
+                                </HorizontalStackLayout>
+                            </Border>
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_Countdown}" FontFamily="OpenSansSemibold" FontSize="36"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <helpers:SegmentedBarView Count="4" DoneCount="1" CurrentIndex="1" HeightRequest="10"
+                                              DoneColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="{x:Static res:AppResources.TogetherPreview_RoomBlock}" Style="{StaticResource Footnote}" VerticalOptions="Center" />
+                        <HorizontalStackLayout Grid.Column="1" Spacing="-10">
+                            <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{x:Static res:AppResources.Together_SampleName1}" Seed="sample-1" />
+                            <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{x:Static res:AppResources.Together_SampleName2}" Seed="sample-2" />
+                            <helpers:AvatarView Style="{StaticResource StackedAvatar}" Name="{x:Static res:AppResources.Together_SampleName3}" Seed="sample-4" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Quién está (§10, PersonRow): avatar de 48 con punto de presencia al estudiar y el estado en texto. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{x:Static res:AppResources.TogetherPreview_InRoomTitle}" Style="{StaticResource Title3}" Margin="0,0,0,4" />
+                    <Grid Style="{StaticResource PersonRow}" Padding="0,6">
+                        <Grid WidthRequest="48" HeightRequest="48" VerticalOptions="Center">
+                            <helpers:AvatarView Size="48" Name="{x:Static res:AppResources.Together_SampleName1}" Seed="sample-1" />
+                            <Ellipse Style="{StaticResource PresenceDot}" />
+                        </Grid>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{x:Static res:AppResources.Together_SampleName1}" Style="{StaticResource LabelText}" />
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_StatusStudying}" Style="{StaticResource Footnote}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Grid Style="{StaticResource PersonRow}" Padding="0,6">
+                        <Grid WidthRequest="48" HeightRequest="48" VerticalOptions="Center">
+                            <helpers:AvatarView Size="48" Name="{x:Static res:AppResources.Together_SampleName2}" Seed="sample-2" />
+                            <Ellipse Style="{StaticResource PresenceDot}" />
+                        </Grid>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{x:Static res:AppResources.Together_SampleName2}" Style="{StaticResource LabelText}" />
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_StatusStudying}" Style="{StaticResource Footnote}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Grid Style="{StaticResource PersonRow}" Padding="0,6">
+                        <helpers:AvatarView Size="48" VerticalOptions="Center" Name="{x:Static res:AppResources.Together_SampleName3}" Seed="sample-4" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{x:Static res:AppResources.Together_SampleName3}" Style="{StaticResource LabelText}" />
+                            <Label Text="{x:Static res:AppResources.TogetherPreview_StatusBreak}" Style="{StaticResource Footnote}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </helpers:AdaptiveColumns>
+    </VerticalStackLayout>
+</ContentView>

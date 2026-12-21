@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup en Android 11 y anteriores (android:fullBackupContent).
+     Se excluyen:
+     - El archivo de SecureStorage de MAUI Essentials: sus claves viven en el Keystore, que no se copia, y restaurado en
+       otro dispositivo sería ilegible. El nombre es "<ApplicationId>.microsoft.maui.essentials.preferences.xml": si
+       cambia ApplicationId en StudyFlow.csproj, hay que cambiarlo aquí y en data_extraction_rules.xml (los recursos no
+       admiten ${applicationId}).
+     - "studyflow.device.xml" (PreferencesDeviceIdStore.SharedName): el id de dispositivo de los retos. Si dos
+       dispositivos lo compartieran, cada uno sustituiría las contribuciones del otro; al faltar se genera otro.
+     Sin <include>, todo lo demás (la BD de SQLite y Preferences) se sigue copiando. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="com.companyname.studyflow.microsoft.maui.essentials.preferences.xml" />
+    <exclude domain="sharedpref" path="studyflow.device.xml" />
+</full-backup-content>

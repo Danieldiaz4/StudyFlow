@@ -1,0 +1,57 @@
+# Compilación
+bin/
+obj/
+artifacts/
+TestResults/
+*.zip
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.swp
+
+# Claude Code: preferencias locales (pueden contener rutas o permisos personales)
+.claude/settings.local.json
+
+# Secretos y firmas: nunca al repositorio
+*.pfx
+*.p12
+*.keystore
+*.jks
+*.mobileprovision
+.env
+appsettings.*.local.json
+
+# Bases de datos locales y migraciones generadas a mano
+*.db3
+*.db3-shm
+*.db3-wal
+migrate.sql
+
+# Fuera del repositorio de momento
+docs/screenshots/
+docs/informe-emulador-capturas/
+.codex/
+
+# Configuración interna de agentes: solo se versiona .claude/CLAUDE.md (guía técnica)
+.claude/*
+!.claude/CLAUDE.md
+AGENTS.md
+
+# Planes de acción y documentos internos de trabajo
+*Plan-de-accion*.md
+docs/Plan-arreglo-*.md
+docs/Revision-*.md
+docs/informe-*.md
+docs/design-brief.md
+docs/StudyFlow-Frontend-Fallos-visuales.md
+docs/StudyFlow-Frontend-Protocolo-sesiones.md
+docs/StudyFlow-Roadmap-Social.md
+docs/StudyFlow-Verificacion-y-Despliegue.md
+docs/StudyFlow-Social-Etapa-1-Prueba-manual.md
+
+# Documentación interna del equipo
+/docs/
+server/StudyFlow.Api/docs/
