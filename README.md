@@ -44,14 +44,35 @@ dotnet build StudyFlow.csproj -f net10.0-windows10.0.19041.0
 dotnet test tests/StudyFlow.Tests/StudyFlow.Tests.csproj
 ```
 
-La API de cuentas es un proyecto aparte (`server/StudyFlow.Api`, ASP.NET Core). En local usa SQL Server LocalDB y escucha en `https://localhost:7180`, la dirección que la app usa en Debug; los detalles y la configuración para Azure están en [server/StudyFlow.Api/README.md](server/StudyFlow.Api/README.md).
+Para ejecutar en un dispositivo, selecciónalo como destino de inicio en Visual Studio. En Android e iOS, StudyFlow solicita permiso para notificaciones solo cuando se activa o se guarda un recordatorio, o se empieza una sesión Pomodoro. La entrega y hora de los avisos quedan sujetas a los permisos y restricciones de ahorro de energía del sistema operativo.
+
+### Ejecutar la API en local
+
+La app funciona sin la API. Solo la necesitan las funciones con cuenta: amigos, actividad, retos y salas. La API es un
+proyecto aparte (`server/StudyFlow.Api`, ASP.NET Core + SQL Server) y no hace falta ninguna cuenta de Azure para probarla:
+el repositorio ya trae la configuración de desarrollo (`appsettings.Development.json`).
+
+**Requisitos:** .NET SDK 10 y SQL Server LocalDB (se instala con Visual Studio en Windows).
 
 ```powershell
+dotnet dev-certs https --trust
 sqllocaldb start MSSQLLocalDB
 dotnet run --project server/StudyFlow.Api/StudyFlow.Api.csproj --launch-profile https
 ```
 
-Para ejecutar en un dispositivo, selecciónalo como destino de inicio en Visual Studio. En Android e iOS, StudyFlow solicita permiso para notificaciones solo cuando se activa o se guarda un recordatorio, o se empieza una sesión Pomodoro. La entrega y hora de los avisos quedan sujetas a los permisos y restricciones de ahorro de energía del sistema operativo.
+- Escucha en `https://localhost:7180`, la dirección que usa la app compilada en **Debug**. Con la API en marcha, ejecuta
+  la app en Windows y crea una cuenta desde **Tú** → **Cuenta**.
+- Al arrancar crea la base `StudyFlowDev` en LocalDB y aplica las migraciones; no hay que preparar nada más.
+- La clave JWT de `appsettings.Development.json` es pública y **solo de desarrollo**: la API se niega a arrancar con
+  ella fuera de `Development`.
+- Comprobación rápida: `https://localhost:7180/health` responde `Healthy`.
+- En macOS o Linux no hay LocalDB: usa SQL Server en Docker y cambia `ConnectionStrings:Default` con
+  `dotnet user-secrets` o con la variable de entorno `ConnectionStrings__Default`.
+- Desde un emulador o un móvil, `localhost` no es tu PC y el certificado de desarrollo no es de confianza. Para probar las
+  funciones con cuenta en local, usa la app en Windows.
+
+Más detalles de la API en [server/StudyFlow.Api/README.md](server/StudyFlow.Api/README.md). Para desplegar tu propia
+copia en Azure, sigue [infra/README.md](infra/README.md).
 
 ## Arquitectura
 
