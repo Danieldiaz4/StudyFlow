@@ -79,6 +79,14 @@ Invoke-RestMethod "https://$app.azurewebsites.net/health"
 
 `/health` debe responder `Healthy`. Si hay migraciones nuevas, aplica el paso 6 antes de publicar.
 
+Para que la app use esta API, compílala con su dirección (sin ella, Release no tiene servidor):
+
+```powershell
+dotnet build StudyFlow.csproj -f net10.0-android -c Release -p:ApiBaseUrl=https://$app.azurewebsites.net/
+```
+
+Para que sea la opción por defecto en Release, añade esa URL como valor de `ApiBaseUrl` en `StudyFlow.csproj`.
+
 Si no arranca, mira el registro:
 
 ```powershell

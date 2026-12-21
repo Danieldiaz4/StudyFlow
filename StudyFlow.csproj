@@ -97,6 +97,33 @@
 		<InternalsVisibleTo Include="StudyFlow.Tests" />
 	</ItemGroup>
 
+	<!--
+		Dirección de la API (Data/Conexion.cs). Se elige al compilar: dotnet build -c Release -p:ApiBaseUrl=https://mi-api.azurewebsites.net/
+		Sin valor: Debug usa la API local y Release no tiene servidor (las funciones con cuenta quedan desactivadas).
+	-->
+	<PropertyGroup>
+		<ApiBaseUrl Condition="'$(ApiBaseUrl)' == '' and '$(Configuration)' == 'Debug'">https://localhost:7180/</ApiBaseUrl>
+	</PropertyGroup>
+	<Target Name="GenerateApiConfig" BeforeTargets="MarkupCompilePass1;XamlPreCompile;CoreCompile">
+		<Error Condition="'$(ApiBaseUrl)' != '' and ('$(ApiBaseUrl.StartsWith(`https://`))' != 'true' or '$(ApiBaseUrl.Contains(`?`))' == 'true' or '$(ApiBaseUrl.Contains(`#`))' == 'true' or '$(ApiBaseUrl.Contains(`&quot;`))' == 'true' or '$(ApiBaseUrl.Contains(`\`))' == 'true')"
+			   Text="ApiBaseUrl debe ser una URL https:// sin consulta ni fragmento. Valor recibido: '$(ApiBaseUrl)'." />
+		<PropertyGroup>
+			<_ApiConfigFile>$(IntermediateOutputPath)ApiConfig.g.cs</_ApiConfigFile>
+			<_ApiConfigContent>// &lt;auto-generated /&gt; Generado por StudyFlow.csproj a partir de la propiedad ApiBaseUrl.
+namespace StudyFlow.Data%3B
+
+internal static class BuildApiConfig
+{
+    public const string ServerAddress = &quot;$(ApiBaseUrl)&quot;%3B
+}</_ApiConfigContent>
+		</PropertyGroup>
+		<WriteLinesToFile File="$(_ApiConfigFile)" Lines="$(_ApiConfigContent)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<ItemGroup>
+			<Compile Include="$(_ApiConfigFile)" />
+			<FileWrites Include="$(_ApiConfigFile)" />
+		</ItemGroup>
+	</Target>
+
 	<!-- La API ASP.NET Core (server/StudyFlow.Api) es un proyecto aparte: tampoco se compila con la app. -->
 	<ItemGroup>
 		<Compile Remove="server\**" />

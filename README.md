@@ -71,6 +71,17 @@ dotnet run --project server/StudyFlow.Api/StudyFlow.Api.csproj --launch-profile 
 - Desde un emulador o un móvil, `localhost` no es tu PC y el certificado de desarrollo no es de confianza. Para probar las
   funciones con cuenta en local, usa la app en Windows.
 
+**Elegir el servidor al compilar.** La dirección de la API sale de la propiedad MSBuild `ApiBaseUrl`. Sin valor, Debug
+usa `https://localhost:7180/` y Release no tiene servidor, así que las funciones con cuenta muestran que no están
+disponibles. Para apuntar a otra API, por ejemplo tu propio despliegue:
+
+```powershell
+dotnet build StudyFlow.csproj -f net10.0-android -c Release -p:ApiBaseUrl=https://mi-api.azurewebsites.net/
+```
+
+Solo se acepta HTTPS; con otra dirección la compilación falla. También sirve en Debug, por ejemplo para probar desde un
+emulador contra una API desplegada.
+
 Más detalles de la API en [server/StudyFlow.Api/README.md](server/StudyFlow.Api/README.md). Para desplegar tu propia
 copia en Azure, sigue [infra/README.md](infra/README.md).
 
@@ -164,7 +175,7 @@ Pruebas xUnit de ViewModels, servicios, `Conexion` (con un `HttpMessageHandler` 
   - El historial es del dispositivo, no de la cuenta: cerrar sesión o cambiar de cuenta no lo borra ni lo sube. Entrar con una cuenta distinta de la última vinculada, o crear otra, pide confirmación antes de guardar nada. Solo se envían el correo, la contraseña y el nombre visible que se escribe en el formulario; crear la cuenta no cambia el alias local.
   - Cerrar sesión siempre funciona en local; la revocación en el servidor se intenta en segundo plano. Solo un rechazo explícito del servidor (`invalid_refresh_token`) cierra la sesión: un error de red, un 403 o un 5xx la conservan.
   - Solo «Amigos» hace llamadas de red al abrirse; Perfil lee el estado de la cuenta del dispositivo.
-  - Destino previsto: Azure App Service con Azure SQL. Aún no hay despliegue, así que en Release no hay servidor configurado. Con el emulador de Android no se puede usar la API local (`localhost` es el propio emulador).
+  - Destino previsto: Azure App Service con Azure SQL. Aún no hay despliegue: Release no tiene servidor salvo que se compile con `-p:ApiBaseUrl=...`. Con el emulador de Android no se puede usar la API local (`localhost` es el propio emulador).
   - Amigos (tramo B): canjear un código crea una solicitud que la otra persona debe aceptar. Hay un único código activo por cuenta y el servidor guarda solo su hash, así que el código solo se ve al crearlo (tras reiniciar la app hay que crear otro para verlo). La lista de amigos y solicitudes se guarda solo en memoria: no entra en SQLite ni en las copias y se borra al cerrar sesión o cambiar de cuenta; sin conexión se muestra la última copia de esa ejecución, si la hay. Sin probar a mano ni contra SQL Server.
   - Bloqueo, reporte, privacidad y eliminación (tramo C): desde «Amigos», el botón «Más…» de cada amigo o solicitud permite bloquear (borra la amistad y las solicitudes de la pareja e impide nuevas en ambos sentidos; la otra persona no recibe aviso, pero al canjear el código ve «No puedes enviar una solicitud a esta persona») y reportar (motivo de una lista y comentario opcional, obligatorio con «Otro»; después ofrece bloquear). «Cuenta» → «Privacidad» reúne el interruptor «Aceptar solicitudes nuevas», la lista de bloqueados con «Desbloquear» (no restaura la amistad), qué datos guarda el servidor y la eliminación de la cuenta: pide la contraseña y es inmediata e irreversible; borra en el servidor la cuenta y sus datos sociales, conserva los reportes desvinculados y, en el dispositivo, cierra la sesión y olvida la cuenta vinculada sin tocar el historial. Los reportes se guardan en la tabla `Reports` y se atienden a mano. Probado a mano en Windows contra SQL Server LocalDB; sin probar en Android ni iOS.
   - Recuperación de acceso y confirmación de correo (tramo D):

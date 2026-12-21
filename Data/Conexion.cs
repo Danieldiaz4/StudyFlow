@@ -15,9 +15,6 @@ namespace StudyFlow.Data;
 /// </summary>
 public sealed class Conexion
 {
-    /// <summary>API local de desarrollo (Debug). Cámbiala aquí si el servidor usa otro puerto.</summary>
-    public const string DevelopmentServerAddress = "https://localhost:7180/";
-
     /// <summary>Límite de cada petición, incluida la lectura de la respuesta.</summary>
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
 
@@ -40,13 +37,15 @@ public sealed class Conexion
         ServerAddress = NormalizeServerAddress(serverAddress);
     }
 
-    /// <summary>Debug: la API local; Release: null hasta que exista el despliegue.</summary>
-    public static Uri? DefaultServerAddress =>
-#if DEBUG
-        new(DevelopmentServerAddress);
-#else
-        null;
-#endif
+    /// <summary>
+    /// Dirección elegida al compilar con la propiedad MSBuild <c>ApiBaseUrl</c> (ver <c>StudyFlow.csproj</c>).
+    /// Sin valor: la API local en Debug y ningún servidor en Release.
+    /// </summary>
+    public static Uri? DefaultServerAddress => FromBuildSetting(BuildApiConfig.ServerAddress);
+
+    /// <summary>Texto vacío = sin servidor. La validación (HTTPS, sin consulta) la hace el constructor.</summary>
+    internal static Uri? FromBuildSetting(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : new Uri(value, UriKind.Absolute);
 
     /// <summary>Raíz del servidor (siempre HTTPS y acabada en «/») o null si no está configurado.</summary>
     public Uri? ServerAddress { get; }

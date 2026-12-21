@@ -101,7 +101,7 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
 - `Data/DBManager.cs`: crea las tablas de forma perezosa y segura ante concurrencia
   y centraliza las consultas (`ConfigureAwait(false)`).
 - `Data/Conexion.cs`: llamadas a la API de cuentas (`server/StudyFlow.Api`, ASP.NET Core + Identity + EF Core SQL Server;
-  tests en `tests/StudyFlow.Api.Tests`). En Debug apunta a `https://localhost:7180`; en Release no hay servidor configurado.
+  tests en `tests/StudyFlow.Api.Tests`). La dirección sale de la propiedad MSBuild `ApiBaseUrl` (`BuildApiConfig`, generado al compilar): sin valor, Debug usa `https://localhost:7180` y Release no tiene servidor.
 - Cuentas opcionales: `AccountPage`/`AccountViewModel` → `Services/AccountService.cs` (`IAccountService`) → `Conexion`.
   La sesión vive en `SecureStorage` (`IAccountSessionStore`), fuera de SQLite; el historial nunca se sube.
 - Amigos (con cuenta): `FriendsPage`/`FriendsViewModel` → `Services/FriendsService.cs` (`IFriendsService`, Singleton con caché
@@ -143,7 +143,7 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   sin que el backend sea obligatorio para usar la app.
 
 **Pendiente / mejoras futuras**
-- Desplegar la API en Azure (`infra/`) y configurar su URL en `Data/Conexion.cs` para Release.
+- Desplegar la API en Azure (`infra/`) y poner su URL como valor de `ApiBaseUrl` para Release en `StudyFlow.csproj`.
 - CI/CD con GitHub Actions.
 - Sincronización opcional con la API para usar varios dispositivos.
 

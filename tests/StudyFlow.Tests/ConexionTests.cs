@@ -39,6 +39,18 @@ public sealed class ConexionTests
             new Conexion(new HttpClient(_handler), _connectivity, NullLogger<Conexion>.Instance, new Uri("http://api.studyflow.test/")));
     }
 
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("https://studyflow-api.azurewebsites.net", "https://studyflow-api.azurewebsites.net/")]
+    public void FromBuildSetting_Value_ServerAddressIsNormalizedOrNotConfigured(string value, string? expected)
+    {
+        var conexion = new Conexion(new HttpClient(_handler), _connectivity, NullLogger<Conexion>.Instance,
+            Conexion.FromBuildSetting(value));
+
+        Assert.Equal(expected, conexion.ServerAddress?.ToString());
+        Assert.Equal(expected is not null, conexion.IsConfigured);
+    }
+
     [Fact]
     public async Task RegisterAsync_Success_PostsCamelCaseBodyToAuthRegister()
     {
