@@ -819,6 +819,13 @@
         </Setter>
     </Style>
 
+    <!-- Botón que cubre una SettingsRow entera: los márgenes negativos compensan su Padding (16,8) y el alto es el de la fila. -->
+    <Style x:Key="SettingsRowButton" TargetType="Button" BasedOn="{StaticResource RowOverlayButton}">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Margin" Value="-16,-8" />
+        <Setter Property="MinimumHeightRequest" Value="56" />
+    </Style>
+
     <!-- Botón flotante (§10, «Nuevo objetivo» en Plan): 56 de alto, radio 18, Accent/OnAccent, sombra elevada y 16 sobre la
          barra inferior. Solo con ventana Compacta o Media: en Expandida lo sustituye la acción de la cabecera. Redefine los
          estados de BaseButton porque añade el grupo del ancho de ventana (una clase de estilo los pisaría). -->

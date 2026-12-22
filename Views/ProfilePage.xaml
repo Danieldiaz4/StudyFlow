@@ -93,54 +93,86 @@
                 </helpers:ContentColumn>
             </DataTemplate>
         </CollectionView.ItemTemplate>
-        <!-- Ajustes (§10 «Fila de ajustes»): filas tocables en una tarjeta con divisores. Sin iconos: el subconjunto de
+        <!-- Ajustes (§10 «Fila de ajustes»): filas tocables en una tarjeta con divisores. El
+             SettingsRowButton (último hijo) recibe el foco, el comando y el nombre accesible. Sin iconos: el subconjunto de
              Material Symbols no tiene persona ni candado. -->
         <CollectionView.Footer>
-            <helpers:ContentColumn Padding="{OnIdiom Default='0,8,0,32', Desktop='0,8,0,40'}">
+            <helpers:ContentColumn Padding="{OnIdiom Default='20,8,20,32', Desktop='24,8,24,40'}">
                 <VerticalStackLayout Spacing="12">
                     <Label Text="{x:Static res:AppResources.Profile_SettingsTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
                     <Border Style="{StaticResource Card}" Padding="0">
                         <VerticalStackLayout>
-                            <Grid Style="{StaticResource SettingsRow}"
-                                  SemanticProperties.Description="{Binding AccountDescription}"
-                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_AccountHint}">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenAccountCommand}" />
-                                </Grid.GestureRecognizers>
-                                <Label Text="{x:Static res:AppResources.Profile_Account}" Style="{StaticResource SettingsRowTitle}" />
-                                <Label Grid.Column="1" Text="{Binding AccountSummary}" Style="{StaticResource SettingsRowValue}" LineBreakMode="TailTruncation" />
+                            <Grid Style="{StaticResource SettingsRow}">
+                                <Label Text="{x:Static res:AppResources.Profile_Account}" Style="{StaticResource SettingsRowTitle}" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{Binding AccountSummary}" Style="{StaticResource SettingsRowValue}" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False" />
                                 <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                                <Button Style="{StaticResource SettingsRowButton}" Command="{Binding OpenAccountCommand}"
+                                        SemanticProperties.Description="{Binding AccountDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Profile_AccountHint}" />
                             </Grid>
                             <BoxView Style="{StaticResource Divider}" IsVisible="{Binding IsSignedIn}" />
-                            <Grid Style="{StaticResource SettingsRow}" IsVisible="{Binding IsSignedIn}"
-                                  SemanticProperties.Description="{x:Static res:AppResources.Privacy_Title}"
-                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_PrivacyHint}">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenPrivacyCommand}" />
-                                </Grid.GestureRecognizers>
-                                <Label Text="{x:Static res:AppResources.Privacy_Title}" Style="{StaticResource SettingsRowTitle}" />
+                            <Grid Style="{StaticResource SettingsRow}" IsVisible="{Binding IsSignedIn}">
+                                <Label Text="{x:Static res:AppResources.Privacy_Title}" Style="{StaticResource SettingsRowTitle}" AutomationProperties.IsInAccessibleTree="False" />
                                 <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                                <Button Style="{StaticResource SettingsRowButton}" Command="{Binding OpenPrivacyCommand}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Privacy_Title}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Profile_PrivacyHint}" />
                             </Grid>
                             <BoxView Style="{StaticResource Divider}" />
-                            <Grid Style="{StaticResource SettingsRow}"
-                                  SemanticProperties.Description="{Binding RemindersDescription}"
-                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_RemindersHint}">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenRemindersCommand}" />
-                                </Grid.GestureRecognizers>
-                                <Label Text="{x:Static res:AppResources.Reminders_Title}" Style="{StaticResource SettingsRowTitle}" />
-                                <Label Grid.Column="1" Text="{Binding RemindersSummary}" Style="{StaticResource SettingsRowValue}" />
+                            <Grid Style="{StaticResource SettingsRow}">
+                                <Label Text="{x:Static res:AppResources.Reminders_Title}" Style="{StaticResource SettingsRowTitle}" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{Binding RemindersSummary}" Style="{StaticResource SettingsRowValue}" AutomationProperties.IsInAccessibleTree="False" />
                                 <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                                <Button Style="{StaticResource SettingsRowButton}" Command="{Binding OpenRemindersCommand}"
+                                        SemanticProperties.Description="{Binding RemindersDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Profile_RemindersHint}" />
                             </Grid>
                             <BoxView Style="{StaticResource Divider}" />
-                            <Grid Style="{StaticResource SettingsRow}"
-                                  SemanticProperties.Description="{x:Static res:AppResources.Profile_DataDescription}"
-                                  SemanticProperties.Hint="{x:Static res:AppResources.Profile_DataHint}">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenBackupCommand}" />
-                                </Grid.GestureRecognizers>
-                                <Label Text="{x:Static res:AppResources.Backup_Title}" Style="{StaticResource SettingsRowTitle}" />
+                            <!-- Aspecto: se elige aquí mismo, sin abrir otra pantalla. -->
+                            <VerticalStackLayout Padding="16,12" Spacing="8">
+                                <Label Text="{x:Static res:AppResources.Profile_ThemeTitle}" Style="{StaticResource SettingsRowTitle}" />
+                                <Border Style="{StaticResource Field}" Padding="4" HeightRequest="-1">
+                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                                        <Button Text="{x:Static res:AppResources.Profile_ThemeSystem}" Style="{StaticResource ModeSegmentButton}" Command="{Binding UseSystemThemeCommand}"
+                                                SemanticProperties.Description="{x:Static res:AppResources.Profile_ThemeSystemDescription}">
+                                            <Button.Triggers>
+                                                <DataTrigger TargetType="Button" Binding="{Binding IsSystemTheme}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                                    <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.Profile_ThemeSystemSelected}" />
+                                                </DataTrigger>
+                                            </Button.Triggers>
+                                        </Button>
+                                        <Button Grid.Column="1" Text="{x:Static res:AppResources.Profile_ThemeLight}" Style="{StaticResource ModeSegmentButton}" Command="{Binding UseLightThemeCommand}"
+                                                SemanticProperties.Description="{x:Static res:AppResources.Profile_ThemeLightDescription}">
+                                            <Button.Triggers>
+                                                <DataTrigger TargetType="Button" Binding="{Binding IsLightTheme}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                                    <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.Profile_ThemeLightSelected}" />
+                                                </DataTrigger>
+                                            </Button.Triggers>
+                                        </Button>
+                                        <Button Grid.Column="2" Text="{x:Static res:AppResources.Profile_ThemeDark}" Style="{StaticResource ModeSegmentButton}" Command="{Binding UseDarkThemeCommand}"
+                                                SemanticProperties.Description="{x:Static res:AppResources.Profile_ThemeDarkDescription}">
+                                            <Button.Triggers>
+                                                <DataTrigger TargetType="Button" Binding="{Binding IsDarkTheme}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                                    <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.Profile_ThemeDarkSelected}" />
+                                                </DataTrigger>
+                                            </Button.Triggers>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+                            <BoxView Style="{StaticResource Divider}" />
+                            <Grid Style="{StaticResource SettingsRow}">
+                                <Label Text="{x:Static res:AppResources.Backup_Title}" Style="{StaticResource SettingsRowTitle}" AutomationProperties.IsInAccessibleTree="False" />
                                 <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                                <Button Style="{StaticResource SettingsRowButton}" Command="{Binding OpenBackupCommand}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Profile_DataDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Profile_DataHint}" />
                             </Grid>
                         </VerticalStackLayout>
                     </Border>

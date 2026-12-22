@@ -107,7 +107,7 @@ public sealed class ChallengeDetailViewModel : BaseViewModel, IQueryAttributable
         InviteCommand = new AsyncRelayCommand(InviteAsync, OnUnexpectedErrorAsync, () => !IsBusy && !IsOffline && CanManageInvitations);
         RevokeInvitationCommand = new AsyncRelayCommand<ChallengeParticipantEntry>(RevokeInvitationAsync, OnUnexpectedErrorAsync);
         LeaveCommand = new AsyncRelayCommand(LeaveAsync, OnUnexpectedErrorAsync, () => !IsBusy && !IsOffline && CanLeave);
-        OpenAccountCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
+        OpenAccountCommand = new AsyncRelayCommand<bool>(signIn => AccountViewModel.OpenAsync(_navigation, signIn), OnNavigationErrorAsync);
     }
 
     /// <summary>Parámetros de navegación para abrir el reto <paramref name="challengeId"/>.</summary>
@@ -296,7 +296,8 @@ public sealed class ChallengeDetailViewModel : BaseViewModel, IQueryAttributable
     public AsyncRelayCommand<ChallengeParticipantEntry> RevokeInvitationCommand { get; }
     /// <summary>Confirma (avisando si cancela el reto para todos) y abandona.</summary>
     public AsyncRelayCommand LeaveCommand { get; }
-    public AsyncRelayCommand OpenAccountCommand { get; }
+    /// <summary>Abre «Cuenta» en «Entrar» (<see langword="true"/>) o en «Crear cuenta».</summary>
+    public AsyncRelayCommand<bool> OpenAccountCommand { get; }
 
     // ===================== Ciclo de vida =====================
 

@@ -24,6 +24,8 @@ public sealed class AccountViewModel : BaseViewModel, IQueryAttributable
     public const string EmailParameter = "email";
     /// <summary>Parámetro de vuelta desde «Recuperar la contraseña»: la contraseña se cambió (bool).</summary>
     public const string PasswordChangedParameter = "passwordChanged";
+    /// <summary>Parámetro de apertura: mostrar «Entrar» en lugar de «Crear cuenta» (bool).</summary>
+    public const string SignInParameter = "signIn";
 
     public static string PasswordChangedNotice => AppResources.Account_PasswordChangedNotice;
     public static string EmailConfirmedNotice => AppResources.Account_EmailConfirmedNotice;
@@ -281,13 +283,20 @@ public sealed class AccountViewModel : BaseViewModel, IQueryAttributable
         [PasswordChangedParameter] = new PasswordChangedToken()
     };
 
+    /// <summary>Abre «Cuenta» en «Entrar» (<paramref name="signIn"/>) o en «Crear cuenta», con un parámetro de un solo uso.</summary>
+    public static Task OpenAsync(INavigationService navigation, bool signIn) => signIn
+        ? navigation.GoToAsync(Route, new ShellNavigationQueryParameters { [SignInParameter] = true })
+        : navigation.GoToAsync(Route);
+
     /// <summary>
+    /// Apertura desde «Ya tengo cuenta» (<see cref="SignInParameter"/>): formulario de acceso.
     /// Vuelta desde «Recuperar la contraseña»: formulario de acceso con el email ya escrito y el aviso. Se ignora si ya
     /// hay sesión (la página no ofrece la recuperación con sesión) y si ese mismo aviso ya se aplicó. La sesión de esa
     /// cuenta, si la había, ya la cerró el servicio; al aparecer la página se vuelve a leer el estado.
     /// </summary>
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
+        if (query.TryGetValue(SignInParameter, out var signIn) && signIn is true && !IsBusy) IsRegisterMode = false;
         if (!query.TryGetValue(PasswordChangedParameter, out var value) || value is not PasswordChangedToken token) return;
         if (ReferenceEquals(token, _appliedPasswordChange) || IsSignedIn) return;
         _appliedPasswordChange = token;

@@ -8,10 +8,12 @@ namespace StudyFlow
         private readonly StudyReminderService _reminders;
         private readonly ISharingSignals _sharing;
         private readonly StudyFlow.ViewModel.AppShellViewModel _shellViewModel;
+        private readonly ThemeService _theme;
         private bool _remindersRescheduled;
 
         public App(StudySessionService session, StudyReminderService reminders, ISharingSignals sharing,
-            StudyFlow.ViewModel.AppShellViewModel shellViewModel, StudyFlow.Helpers.IReducedMotionService reducedMotion)
+            StudyFlow.ViewModel.AppShellViewModel shellViewModel, StudyFlow.Helpers.IReducedMotionService reducedMotion,
+            ThemeService theme)
         {
             // Antes de InitializeComponent: los behaviors creados por el XAML consultan Motion.IsReduced.
             StudyFlow.Helpers.Motion.Initialize(reducedMotion);
@@ -19,7 +21,11 @@ namespace StudyFlow
             _session = session;
             _reminders = reminders;
             _sharing = sharing;
+            _theme = theme;
             InitializeComponent();
+            // Antes de crear la ventana, para no mostrar un instante el tema del sistema. Sin -=: los dos viven toda la ejecución.
+            UserAppTheme = _theme.Theme;
+            _theme.Changed += (_, _) => UserAppTheme = _theme.Theme;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

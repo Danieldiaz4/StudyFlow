@@ -46,7 +46,7 @@ viven en SQLite (`studyflow.db3`, en `FileSystem.AppDataDirectory`).
 - Historial de sesiones por objetivo.
 - Progreso: minutos y sesiones de la semana, objetivos pendientes y actividad diaria de lunes a domingo.
 - Hasta 6 recordatorios, cada uno con hora y días de la semana, en Android e iOS con APIs nativas.
-- Tema claro/oscuro según el sistema.
+- Tema claro/oscuro según el sistema o elegido en Tú → Ajustes (`Services/ThemeService`, en Preferences; `App` lo aplica con `UserAppTheme`).
 
 **Arquitectura actual**
 ```text
@@ -91,7 +91,7 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
     (restaurar el `AppThemeBinding` deja colores viejos).
   - **Campos:** el aspecto lo da el `Border` con estilo `Field`. Los handlers quitan el adorno nativo de la `Entry`
     (`Platforms/Android/Helpers/FieldHandlers`: subrayado; `Platforms/Windows/Helpers/FieldHandlers`: borde y fondo del
-    `TextBox`). Cada `Field` con `Entry` lleva un `DataTrigger` `IsFocused` (borde Brand de 2), único indicador de foco en Windows.
+    `TextBox` y del `ComboBox` de `Picker`, con `Title` como texto de ejemplo). Cada `Field` con `Entry` o `Picker` lleva un `DataTrigger` `IsFocused` (borde Brand de 2), único indicador de foco en Windows.
   - **Regla:** en los `Style` compartidos, los `AdaptiveTrigger` van en `helpers:AdaptiveStates.Groups`, nunca en
     `VisualStateManager.VisualStateGroups`. MAUI comparte los disparadores entre elementos y solo funcionaría el primero.
 - ViewModels (uno por página, Transient): `MainViewModel`, `StudyPlanViewModel`, `SessionViewModel`, `ProgressViewModel`,

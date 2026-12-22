@@ -10,6 +10,7 @@ namespace StudyFlow.Platforms.Windows.Helpers;
 /// <c>Field</c> que envuelve cada <c>Entry</c>, como en Android (<c>Platforms/Android/Helpers/FieldHandlers</c>). Sin esto
 /// se veía un segundo borde dentro del campo. Los estados de ratón y foco de WinUI leen estos recursos de la plantilla,
 /// así que se sustituyen en el propio control (estilo ligero) y no solo la propiedad.
+/// Lo mismo con el <c>ComboBox</c> de cada <c>Picker</c>, cuyo título además pasa a texto de ejemplo.
 /// </summary>
 public static class FieldHandlers
 {
@@ -35,4 +36,38 @@ public static class FieldHandlers
             foreach (var key in TransparentBrushKeys) resources[key] = _transparent;
             foreach (var key in ZeroThicknessKeys) resources[key] = new WinThickness(0);
         });
+
+    private static readonly string[] ComboBoxTransparentBrushKeys =
+    [
+        "ComboBoxBackground", "ComboBoxBackgroundPointerOver", "ComboBoxBackgroundPressed", "ComboBoxBackgroundDisabled",
+        "ComboBoxBackgroundFocused", "ComboBoxBackgroundUnfocused", "ComboBoxBackgroundBorderBrushFocused",
+        "ComboBoxBackgroundBorderBrushUnfocused", "ComboBoxItemPillFillBrush",
+        "ComboBoxBorderBrush", "ComboBoxBorderBrushPointerOver", "ComboBoxBorderBrushPressed", "ComboBoxBorderBrushDisabled",
+    ];
+
+    /// <summary>
+    /// MAUI pone <c>Picker.Title</c> como cabecera encima del <c>ComboBox</c>: no cabía en los 48 de alto del campo (salía
+    /// recortado) y su color no seguía el tema. Aquí se muestra dentro, como texto de ejemplo, igual que en Android.
+    /// MAUI crea la cabecera tanto al aplicar <c>Title</c> como <c>TitleColor</c>: se quita después de los dos.
+    /// </summary>
+    public static void FitComboBoxInField()
+    {
+        PickerHandler.Mapper.AppendToMapping(nameof(Microsoft.Maui.IPicker.Title), UseTitleAsPlaceholder);
+        PickerHandler.Mapper.AppendToMapping(nameof(Microsoft.Maui.IPicker.TitleColor), UseTitleAsPlaceholder);
+        PickerHandler.Mapper.AppendToMapping("NoComboBoxChrome", (handler, _) =>
+        {
+            var comboBox = handler.PlatformView;
+            comboBox.VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center;
+            _transparent ??= new WinBrush(WinColors.Transparent);
+            foreach (var key in ComboBoxTransparentBrushKeys) comboBox.Resources[key] = _transparent;
+        });
+    }
+
+    private static void UseTitleAsPlaceholder(IPickerHandler handler, Microsoft.Maui.IPicker picker)
+    {
+        var comboBox = handler.PlatformView;
+        comboBox.Header = null;
+        comboBox.HeaderTemplate = null;
+        comboBox.PlaceholderText = picker.Title ?? string.Empty;
+    }
 }

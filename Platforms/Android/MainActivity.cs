@@ -17,11 +17,12 @@ namespace StudyFlow
                 SystemBars.Apply(this, configuration);
         }
 
-        // Con ConfigChanges.UiMode la actividad no se recrea al cambiar el tema del sistema: las barras se ajustan aquí.
+        // Con ConfigChanges.UiMode la actividad no se recrea al cambiar de tema: las barras se ajustan aquí. newConfig trae
+        // el tema del sistema; los recursos de la actividad, el efectivo (AppCompat aplica el elegido en Tú → Ajustes).
         public override void OnConfigurationChanged(Configuration newConfig)
         {
             base.OnConfigurationChanged(newConfig);
-            SystemBars.Apply(this, newConfig);
+            SystemBars.Apply(this, Resources?.Configuration ?? newConfig);
         }
     }
 }

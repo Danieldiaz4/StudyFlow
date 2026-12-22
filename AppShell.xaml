@@ -94,29 +94,35 @@
     </Shell.ItemTemplate>
 
     <!-- Tarjeta de la persona al pie del menú (§5): avatar de 36, nombre y «Perfil y ajustes». Abre Tú. Con el menú
-         estrecho (72) solo queda el avatar. -->
+         estrecho (72) solo queda el avatar. El RowOverlayButton (último hijo) recibe el foco, el comando y el nombre accesible;
+         un gesto en el Border no se podía activar con teclado ni con Narrador. -->
     <Shell.FlyoutFooter>
-        <Border Margin="12,8,12,16" Padding="10,8" MinimumHeightRequest="52" Style="{StaticResource TappableCard}"
-                SemanticProperties.Description="{Binding CurrentUser.Description}" ToolTipProperties.Text="{Binding CurrentUser.Description}">
+        <Border Margin="12,8,12,16" Padding="0" MinimumHeightRequest="52" Style="{StaticResource TappableCard}"
+                ToolTipProperties.Text="{Binding CurrentUser.Description}">
             <!-- Menú estrecho (72): sin relleno y con 18 a cada lado, para que quepa el avatar de 36. -->
             <Border.Triggers>
                 <DataTrigger TargetType="Border" Binding="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" Value="False">
                     <Setter Property="Margin" Value="18,8,18,16" />
-                    <Setter Property="Padding" Value="0,8" />
                 </DataTrigger>
             </Border.Triggers>
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Command="{Binding CurrentUser.OpenProfileCommand}" />
-            </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10">
-                <helpers:AvatarView Grid.RowSpan="2" Size="36" IsSelf="True" Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
-                                    AutomationProperties.IsInAccessibleTree="False" />
-                <Label Grid.Column="1" Text="{Binding CurrentUser.Name}" Style="{StaticResource LabelText}" LineBreakMode="TailTruncation"
-                       AutomationProperties.IsInAccessibleTree="False"
-                       IsVisible="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" />
-                <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Shell_ProfileAndSettings}" Style="{StaticResource Footnote}"
-                       AutomationProperties.IsInAccessibleTree="False"
-                       IsVisible="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" />
+            <Grid>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" Padding="10,8">
+                    <Grid.Triggers>
+                        <DataTrigger TargetType="Grid" Binding="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" Value="False">
+                            <Setter Property="Padding" Value="0,8" />
+                        </DataTrigger>
+                    </Grid.Triggers>
+                    <helpers:AvatarView Grid.RowSpan="2" Size="36" IsSelf="True" Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"
+                                        AutomationProperties.IsInAccessibleTree="False" />
+                    <Label Grid.Column="1" Text="{Binding CurrentUser.Name}" Style="{StaticResource LabelText}" LineBreakMode="TailTruncation"
+                           AutomationProperties.IsInAccessibleTree="False"
+                           IsVisible="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Shell_ProfileAndSettings}" Style="{StaticResource Footnote}"
+                           AutomationProperties.IsInAccessibleTree="False"
+                           IsVisible="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" />
+                </Grid>
+                <Button Style="{StaticResource RowOverlayButton}" CornerRadius="20" MinimumHeightRequest="54" Command="{Binding CurrentUser.OpenProfileCommand}"
+                        SemanticProperties.Description="{Binding CurrentUser.Description}" />
             </Grid>
         </Border>
     </Shell.FlyoutFooter>

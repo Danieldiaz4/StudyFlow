@@ -171,7 +171,7 @@ public sealed class FriendsViewModel : BaseViewModel
         MoreActionsCommand = new AsyncRelayCommand<FriendEntry>(ShowMoreActionsAsync, OnUnexpectedErrorAsync);
         BlockCommand = new AsyncRelayCommand<FriendEntry>(BlockAsync, OnUnexpectedErrorAsync);
         ReportCommand = new AsyncRelayCommand<FriendEntry>(ReportAsync, OnUnexpectedErrorAsync);
-        OpenAccountCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
+        OpenAccountCommand = new AsyncRelayCommand<bool>(signIn => AccountViewModel.OpenAsync(_navigation, signIn), OnNavigationErrorAsync);
         OpenProfileCommand = new AsyncRelayCommand<FriendEntry>(OpenProfileAsync, OnProfileNavigationErrorAsync);
     }
 
@@ -375,7 +375,8 @@ public sealed class FriendsViewModel : BaseViewModel
     public AsyncRelayCommand<FriendEntry> BlockCommand { get; }
     /// <summary>Pide motivo y comentario, envía el reporte y después ofrece bloquear.</summary>
     public AsyncRelayCommand<FriendEntry> ReportCommand { get; }
-    public AsyncRelayCommand OpenAccountCommand { get; }
+    /// <summary>Abre «Cuenta» en «Entrar» (<see langword="true"/>) o en «Crear cuenta».</summary>
+    public AsyncRelayCommand<bool> OpenAccountCommand { get; }
     /// <summary>Abre el perfil de una amistad (vitrina y logros compartidos); las solicitudes no tienen perfil.</summary>
     public AsyncRelayCommand<FriendEntry> OpenProfileCommand { get; }
 

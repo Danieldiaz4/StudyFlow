@@ -130,7 +130,13 @@
                             <Label Text="{x:Static res:AppResources.Rooms_GoalTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
                             <Label Text="{x:Static res:AppResources.Rooms_GoalExplanation}" Style="{StaticResource Footnote}" />
                             <Border Style="{StaticResource Field}" IsVisible="{Binding HasGoals}">
-                                <Picker ItemsSource="{Binding Goals}" SelectedItem="{Binding SelectedGoal}" Title="{x:Static res:AppResources.Rooms_GoalPickerTitle}"
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference GoalPicker}, x:DataType=Picker}" Value="True">
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Picker x:Name="GoalPicker" ItemsSource="{Binding Goals}" SelectedItem="{Binding SelectedGoal}" Title="{x:Static res:AppResources.Rooms_GoalPickerTitle}"
                                         SemanticProperties.Description="{x:Static res:AppResources.Rooms_GoalPickerDescription}"
                                         SemanticProperties.Hint="{x:Static res:AppResources.Rooms_GoalPickerHint}" />
                             </Border>

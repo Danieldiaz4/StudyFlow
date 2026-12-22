@@ -76,6 +76,23 @@ public sealed class AccountViewModelTests : IAsyncDisposable
         Assert.False(_viewModel.HasError);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OpenAsync_FromTogetherWelcome_OpensRequestedForm(bool signIn)
+    {
+        var navigation = new FakeNavigationService();
+        await AccountViewModel.OpenAsync(navigation, signIn);
+        var (route, parameters) = Assert.Single(navigation.Navigations);
+
+        if (parameters is not null) _viewModel.ApplyQueryAttributes(parameters);
+        await _viewModel.InitializeAsync();
+
+        Assert.Equal(AccountViewModel.Route, route);
+        Assert.True(_viewModel.ShowForm);
+        Assert.Equal(signIn, _viewModel.IsLoginMode);
+    }
+
     [Fact]
     public async Task InitializeAsync_ReadFails_ShowsErrorAndRetryThenRecovers()
     {

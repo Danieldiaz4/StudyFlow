@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Bienvenida de Juntos sin cuenta (docs/design-system.md §12 «Sin cuenta»): una sola pantalla común en las cuatro
-     subsecciones en lugar de un aviso «Necesitas una cuenta» por página. Los botones ejecutan AccountCommand.
+     subsecciones en lugar de un aviso «Necesitas una cuenta» por página. Los botones ejecutan AccountCommand; el
+     parámetro (bool) dice si «Cuenta» se abre en «Entrar» (True) o en «Crear cuenta» (False).
      Debajo, en las cuatro pestañas (Preview != None) y solo en modo bienvenida, una vista previa decorativa de la pestaña
      (Views/Together*Preview). El code-behind la crea la primera vez que hace falta: con cuenta no se crea nunca. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -37,16 +38,16 @@
                 <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                     <Button Text="{x:Static res:AppResources.Together_CreateAccount}" Style="{StaticResource AccentButton}"
                             IsVisible="{Binding IsWelcome, Source={x:Reference Root}}"
-                            Command="{Binding AccountCommand, Source={x:Reference Root}}"
+                            Command="{Binding AccountCommand, Source={x:Reference Root}}" CommandParameter="{x:Boolean False}"
                             SemanticProperties.Hint="{x:Static res:AppResources.Together_AccountHint}" />
                     <Button Text="{x:Static res:AppResources.Together_SignInAgain}" Style="{StaticResource AccentButton}"
                             IsVisible="{Binding IsSessionExpired, Source={x:Reference Root}}"
-                            Command="{Binding AccountCommand, Source={x:Reference Root}}"
+                            Command="{Binding AccountCommand, Source={x:Reference Root}}" CommandParameter="{x:Boolean True}"
                             SemanticProperties.Hint="{x:Static res:AppResources.Together_AccountHint}" />
                     <!-- Enlace sobre Hero: texto OnHero (el Brand del LinkButton no tiene contraste sobre el verde oscuro). -->
                     <Button Text="{x:Static res:AppResources.Together_HaveAccount}" Style="{StaticResource HeroLinkButton}" HorizontalOptions="Center"
                             IsVisible="{Binding IsWelcome, Source={x:Reference Root}}"
-                            Command="{Binding AccountCommand, Source={x:Reference Root}}"
+                            Command="{Binding AccountCommand, Source={x:Reference Root}}" CommandParameter="{x:Boolean True}"
                             SemanticProperties.Hint="{x:Static res:AppResources.Together_AccountHint}" />
                 </VerticalStackLayout>
             </helpers:AdaptiveColumns>

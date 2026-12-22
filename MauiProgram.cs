@@ -132,6 +132,7 @@ namespace StudyFlow
             builder.Services.AddSingleton<StudyStatsService>();
             builder.Services.AddSingleton<WelcomeService>();
             builder.Services.AddSingleton<PomodoroSettingsService>();
+            builder.Services.AddSingleton<ThemeService>();
             // Singleton a propósito: conserva la sesión en curso aunque se salga de SessionPage.
             builder.Services.AddSingleton<StudySessionService>();
 #if WINDOWS
@@ -139,6 +140,7 @@ namespace StudyFlow
             builder.Services.AddSingleton<IFileExportPlatformService, StudyFlow.Platforms.Windows.Helpers.SaveFileExportService>();
             StudyFlow.Platforms.Windows.Helpers.CheckBoxHandlers.RemoveMinWidth();
             StudyFlow.Platforms.Windows.Helpers.FieldHandlers.RemoveTextBoxChrome();
+            StudyFlow.Platforms.Windows.Helpers.FieldHandlers.FitComboBoxInField();
             StudyFlow.Platforms.Windows.Helpers.ButtonFocusVisuals.UseBrandRing();
             StudyFlow.Platforms.Windows.Helpers.ShellMenuHandlers.Configure();
 #else

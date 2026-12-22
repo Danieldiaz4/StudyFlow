@@ -105,7 +105,7 @@ public sealed class RoomsViewModel : BaseViewModel
         OpenRoomCommand = new AsyncRelayCommand(OpenCurrentRoomAsync, OnNavigationErrorAsync, () => HasOpenRoom);
         GoToSessionCommand = new AsyncRelayCommand(GoToSessionAsync, OnNavigationErrorAsync, () => HasLocalSession);
         OpenPlanCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AppRoutes.Plan), OnNavigationErrorAsync);
-        OpenAccountCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
+        OpenAccountCommand = new AsyncRelayCommand<bool>(signIn => AccountViewModel.OpenAsync(_navigation, signIn), OnNavigationErrorAsync);
         RetryCommand = new AsyncRelayCommand(LoadAsync, OnUnexpectedErrorAsync, () => !IsBusy);
         Validate();
     }
@@ -329,7 +329,8 @@ public sealed class RoomsViewModel : BaseViewModel
     /// <summary>Aviso «Sin conexión» de crear y unirse: solo sin sala abierta (con ella se puede volver sin red).</summary>
     public bool ShowOfflineNotice => IsOffline && !HasOpenRoom;
     public AsyncRelayCommand OpenPlanCommand { get; }
-    public AsyncRelayCommand OpenAccountCommand { get; }
+    /// <summary>Abre «Cuenta» en «Entrar» (<see langword="true"/>) o en «Crear cuenta».</summary>
+    public AsyncRelayCommand<bool> OpenAccountCommand { get; }
     public AsyncRelayCommand RetryCommand { get; }
 
     // ===================== Ciclo de vida =====================

@@ -11,7 +11,7 @@ namespace StudyFlow.ViewModel;
 
 /// <summary>
 /// ViewModel de <c>ProfilePage</c> (<b>Tú</b>, docs/design-system.md §5 y §11): avatar, alias local, vitrina y logros y,
-/// debajo, las filas de Ajustes (Cuenta, Privacidad con sesión, Recordatorios y Tus datos).
+/// debajo, las filas de Ajustes (Cuenta, Privacidad con sesión, Recordatorios, Aspecto y Tus datos).
 /// </summary>
 public sealed class ProfileViewModel : BaseViewModel
 {
@@ -33,6 +33,7 @@ public sealed class ProfileViewModel : BaseViewModel
     private readonly ILogger<ProfileViewModel> _logger;
     private readonly ISharingService? _sharing;
     private readonly StudyReminderService? _reminders;
+    private readonly ThemeService? _theme;
     private string _alias = string.Empty;
     private string _accountSummary = NoAccountSummary;
     private string _remindersSummary = AppResources.Profile_RemindersNone;
@@ -72,6 +73,14 @@ public sealed class ProfileViewModel : BaseViewModel
     public AsyncRelayCommand OpenRemindersCommand { get; }
     /// <summary>Abre «Tus datos» (exportar, copia de seguridad y restaurar).</summary>
     public AsyncRelayCommand OpenBackupCommand { get; }
+    // Aspecto: se guarda y se aplica al momento.
+    public RelayCommand UseSystemThemeCommand { get; }
+    public RelayCommand UseLightThemeCommand { get; }
+    public RelayCommand UseDarkThemeCommand { get; }
+
+    public bool IsSystemTheme => !IsLightTheme && !IsDarkTheme;
+    public bool IsLightTheme => _theme?.Theme == AppTheme.Light;
+    public bool IsDarkTheme => _theme?.Theme == AppTheme.Dark;
 
     /// <summary>La persona de este dispositivo (semilla del color del avatar). Opcional en los tests.</summary>
     public UserAvatarModel? CurrentUser { get; }
@@ -134,9 +143,11 @@ public sealed class ProfileViewModel : BaseViewModel
     /// <param name="sharing">Compartir logros (etapa 3). Sin él (null) no se muestra nada social.</param>
     /// <param name="reminders">Resumen de la fila «Recordatorios». Sin él (null) la fila muestra «Sin recordatorios».</param>
     /// <param name="currentUser">La persona de este dispositivo, para el color del avatar.</param>
+    /// <param name="theme">Aspecto elegido. Sin él (null) se muestra «Sistema» y elegir no hace nada.</param>
     public ProfileViewModel(IAchievementService service, IDialogService dialogs, IAccountService accounts,
         INavigationService navigation, ILogger<ProfileViewModel> logger, TimeProvider? time = null,
-        ISharingService? sharing = null, StudyReminderService? reminders = null, UserAvatarModel? currentUser = null)
+        ISharingService? sharing = null, StudyReminderService? reminders = null, UserAvatarModel? currentUser = null,
+        ThemeService? theme = null)
     {
         _service = service;
         _dialogs = dialogs;
@@ -146,11 +157,15 @@ public sealed class ProfileViewModel : BaseViewModel
         _sharing = sharing;
         _reminders = reminders;
         CurrentUser = currentUser;
+        _theme = theme;
         _time = time ?? TimeProvider.System;
         OpenAccountCommand = new(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
         OpenPrivacyCommand = new(() => _navigation.GoToAsync(PrivacyViewModel.Route), OnNavigationErrorAsync, () => IsSignedIn);
         OpenRemindersCommand = new(() => _navigation.GoToAsync(RemindersViewModel.Route), OnNavigationErrorAsync);
         OpenBackupCommand = new(() => _navigation.GoToAsync(BackupViewModel.Route), OnNavigationErrorAsync);
+        UseSystemThemeCommand = new(() => SelectTheme(AppTheme.Unspecified));
+        UseLightThemeCommand = new(() => SelectTheme(AppTheme.Light));
+        UseDarkThemeCommand = new(() => SelectTheme(AppTheme.Dark));
         ShareCommand = new(ShareAsync, OnSharingErrorAsync);
         RetractCommand = new(RetractAsync, OnSharingErrorAsync);
         RetryCommand = new(InitializeAsync, OnErrorAsync, () => !IsBusy);
@@ -190,6 +205,14 @@ public sealed class ProfileViewModel : BaseViewModel
         _isVisible = false;
         if (_sharing is not null) _sharing.SharingStateChanged -= OnSharingStateChanged;
         _sharingCts?.Cancel();
+    }
+
+    private void SelectTheme(AppTheme theme)
+    {
+        _theme?.Save(theme);
+        OnPropertyChanged(nameof(IsSystemTheme));
+        OnPropertyChanged(nameof(IsLightTheme));
+        OnPropertyChanged(nameof(IsDarkTheme));
     }
 
     /// <summary>Lee los recordatorios para la fila de Ajustes. Nunca lanza: si falla, la fila invita a abrirlos.</summary>

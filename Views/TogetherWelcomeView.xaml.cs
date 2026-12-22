@@ -15,7 +15,7 @@ public enum TogetherPreviewKind
 }
 
 /// <summary>
-/// Bienvenida común de Juntos sin cuenta. Expone el comando que abre la cuenta (crear o entrar) y, si la sesión ha
+/// Bienvenida común de Juntos sin cuenta. Expone el comando que abre la cuenta (parámetro bool: entrar o crear) y, si la sesión ha
 /// caducado (<see cref="IsSessionExpired"/>), muestra <see cref="Message"/> y solo la acción de volver a entrar.
 /// En modo bienvenida y con <see cref="Preview"/> distinto de <see cref="TogetherPreviewKind.None"/> añade debajo una
 /// vista previa de la pestaña.

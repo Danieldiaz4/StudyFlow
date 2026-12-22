@@ -153,7 +153,7 @@ public sealed class RoomViewModel : BaseViewModel, IQueryAttributable
         RemoveParticipantCommand = new AsyncRelayCommand<RoomParticipantEntry>(RemoveParticipantAsync, OnUnexpectedErrorAsync);
         RetryCommand = new AsyncRelayCommand(RetryAsync, OnUnexpectedErrorAsync);
         BackCommand = new AsyncRelayCommand(GoBackAsync, OnUnexpectedErrorAsync);
-        OpenAccountCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AccountViewModel.Route), OnUnexpectedErrorAsync);
+        OpenAccountCommand = new AsyncRelayCommand<bool>(signIn => AccountViewModel.OpenAsync(_navigation, signIn), OnUnexpectedErrorAsync);
     }
 
     /// <summary>Parámetros de navegación para abrir la sala <paramref name="roomId"/>.</summary>
@@ -379,7 +379,8 @@ public sealed class RoomViewModel : BaseViewModel, IQueryAttributable
     public AsyncRelayCommand RetryCommand { get; }
     /// <summary>«Volver» desde el resumen.</summary>
     public AsyncRelayCommand BackCommand { get; }
-    public AsyncRelayCommand OpenAccountCommand { get; }
+    /// <summary>Abre «Cuenta» en «Entrar» (<see langword="true"/>) o en «Crear cuenta».</summary>
+    public AsyncRelayCommand<bool> OpenAccountCommand { get; }
 
     // ===================== Ciclo de vida =====================
 

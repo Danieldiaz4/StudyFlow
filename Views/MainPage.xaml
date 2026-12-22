@@ -9,8 +9,7 @@
              x:Class="StudyFlow.Views.MainPage"
              x:DataType="vm:MainViewModel"
              Title="{x:Static res:AppResources.Shell_Today}"
-             Shell.NavBarIsVisible="False"
-             SemanticProperties.Description="{x:Static res:AppResources.Main_PageDescription}">
+             Shell.NavBarIsVisible="False">
     <ContentPage.Resources>
         <Style x:Key="LiveTime" TargetType="Label" BasedOn="{StaticResource Title3}">
             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />

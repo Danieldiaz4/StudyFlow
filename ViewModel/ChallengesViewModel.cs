@@ -83,7 +83,7 @@ public sealed class ChallengesViewModel : BaseViewModel
         OpenSelectedCommand = new AsyncRelayCommand(() => NavigateToDetailAsync(_selectedId), OnNavigationErrorAsync);
         AcceptInvitationCommand = new AsyncRelayCommand<ChallengeEntry>(AcceptInvitationAsync, OnUnexpectedErrorAsync);
         DeclineInvitationCommand = new AsyncRelayCommand<ChallengeEntry>(DeclineInvitationAsync, OnUnexpectedErrorAsync);
-        OpenAccountCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
+        OpenAccountCommand = new AsyncRelayCommand<bool>(signIn => AccountViewModel.OpenAsync(_navigation, signIn), OnNavigationErrorAsync);
     }
 
     /// <summary>Secciones en este orden y solo las que tienen retos: invitaciones, en curso y terminados.</summary>
@@ -194,7 +194,8 @@ public sealed class ChallengesViewModel : BaseViewModel
     public AsyncRelayCommand<ChallengeEntry> AcceptInvitationCommand { get; }
     /// <summary>Confirma y rechaza la invitación de la fila.</summary>
     public AsyncRelayCommand<ChallengeEntry> DeclineInvitationCommand { get; }
-    public AsyncRelayCommand OpenAccountCommand { get; }
+    /// <summary>Abre «Cuenta» en «Entrar» (<see langword="true"/>) o en «Crear cuenta».</summary>
+    public AsyncRelayCommand<bool> OpenAccountCommand { get; }
 
     /// <summary>La página pasa el ancho de la ventana: en Expandida, lista y detalle.</summary>
     public void SetWindowWidth(double width)

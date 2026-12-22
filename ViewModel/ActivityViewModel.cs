@@ -84,7 +84,7 @@ public sealed class ActivityViewModel : BaseViewModel
             () => !IsBusy && !RequiresSignIn);
         LoadMoreCommand = new AsyncRelayCommand(() => LoadMoreAsync(retry: false), OnUnexpectedErrorAsync);
         RetryLoadMoreCommand = new AsyncRelayCommand(() => LoadMoreAsync(retry: true), OnUnexpectedErrorAsync);
-        OpenAccountCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
+        OpenAccountCommand = new AsyncRelayCommand<bool>(signIn => AccountViewModel.OpenAsync(_navigation, signIn), OnNavigationErrorAsync);
         OpenFriendsCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(AppRoutes.Friends), OnNavigationErrorAsync);
         OpenAuthorCommand = new AsyncRelayCommand<ActivityEntry>(OpenAuthorAsync, OnNavigationErrorAsync);
     }
@@ -180,7 +180,8 @@ public sealed class ActivityViewModel : BaseViewModel
     public AsyncRelayCommand LoadMoreCommand { get; }
     /// <summary>«Reintentar» del pie tras un fallo al pedir la siguiente página.</summary>
     public AsyncRelayCommand RetryLoadMoreCommand { get; }
-    public AsyncRelayCommand OpenAccountCommand { get; }
+    /// <summary>Abre «Cuenta» en «Entrar» (<see langword="true"/>) o en «Crear cuenta».</summary>
+    public AsyncRelayCommand<bool> OpenAccountCommand { get; }
     /// <summary>Estado vacío: lleva a «Amigos» para añadir amistades.</summary>
     public AsyncRelayCommand OpenFriendsCommand { get; }
     /// <summary>Abre el perfil del autor de una publicación ajena.</summary>

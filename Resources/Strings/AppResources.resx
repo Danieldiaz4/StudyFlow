@@ -1767,9 +1767,6 @@
   <data name="Main_NextGoal" xml:space="preserve">
     <value>Siguiente objetivo</value>
   </data>
-  <data name="Main_PageDescription" xml:space="preserve">
-    <value>Inicio de StudyFlow</value>
-  </data>
   <data name="Profile_RemindersActiveOne" xml:space="preserve">
     <value>1 activo</value>
   </data>
@@ -3779,6 +3776,36 @@
   </data>
   <data name="Profile_PrivacyHint" xml:space="preserve">
     <value>Abre la pantalla de privacidad</value>
+  </data>
+  <data name="Profile_ThemeTitle" xml:space="preserve">
+    <value>Aspecto</value>
+  </data>
+  <data name="Profile_ThemeSystem" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Profile_ThemeLight" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Profile_ThemeDark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="Profile_ThemeSystemDescription" xml:space="preserve">
+    <value>Usar el tema del sistema</value>
+  </data>
+  <data name="Profile_ThemeLightDescription" xml:space="preserve">
+    <value>Usar el tema claro</value>
+  </data>
+  <data name="Profile_ThemeDarkDescription" xml:space="preserve">
+    <value>Usar el tema oscuro</value>
+  </data>
+  <data name="Profile_ThemeSystemSelected" xml:space="preserve">
+    <value>Usar el tema del sistema, seleccionado</value>
+  </data>
+  <data name="Profile_ThemeLightSelected" xml:space="preserve">
+    <value>Usar el tema claro, seleccionado</value>
+  </data>
+  <data name="Profile_ThemeDarkSelected" xml:space="preserve">
+    <value>Usar el tema oscuro, seleccionado</value>
   </data>
   <data name="Profile_SettingsTitle" xml:space="preserve">
     <value>Ajustes</value>
