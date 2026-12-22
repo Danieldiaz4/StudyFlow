@@ -209,7 +209,7 @@ El detalle de cada parte y el porqué de las decisiones están en [ARCHITECTURE.
 
 Fuentes [Open Sans](https://fonts.google.com/specimen/Open+Sans) y
 [Material Symbols](https://fonts.google.com/icons), de Google, con licencia
-[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+[Apache 2.0](licenses/Apache-2.0.txt). Más detalles en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
