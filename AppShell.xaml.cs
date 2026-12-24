@@ -1,11 +1,12 @@
 using StudyFlow.Helpers;
+using StudyFlow.Services;
 using StudyFlow.ViewModel;
 using StudyFlow.Views;
 
 namespace StudyFlow;
 
 // Shell conserva una pila de navegación por pestaña, así que una SessionPage puede seguir abierta en otra pestaña.
-// No se cierra desde aquí: en Windows, navegar en una pestaña oculta deja la navegación pendiente y, al volver
+// No se cierra mientras está oculta: en Windows, navegar en una pestaña oculta deja la navegación pendiente y, al volver
 // a ella, Shell lanza «Pending Navigations still processing» y cierra la app. SessionViewModel se mantiene al día
 // escuchando a StudySessionService.
 public partial class AppShell : Shell
@@ -79,6 +80,22 @@ public partial class AppShell : Shell
     private void ApplyFlyoutWidth(bool expanded)
     {
         if (_isDesktop) FlyoutWidth = expanded ? ExpandedFlyoutWidth : CompactFlyoutWidth;
+    }
+
+    // Menú lateral de escritorio: Tú no se queda encima de la sección y pulsar la sección actual vuelve a su raíz
+    // (AppRoutes.MenuDestination). Shell avisa de esa pulsación con origen Unknown y destino igual a la ubicación actual.
+    // Se cancela y se navega después: no se puede iniciar otra navegación dentro de esta.
+    protected override void OnNavigating(ShellNavigatingEventArgs args)
+    {
+        base.OnNavigating(args);
+        if (!_isDesktop || !args.CanCancel) return;
+        var current = args.Current?.Location.OriginalString;
+        var target = args.Target?.Location.OriginalString;
+        var fromMenu = args.Source is ShellNavigationSource.ShellItemChanged or ShellNavigationSource.ShellSectionChanged
+            || (args.Source == ShellNavigationSource.Unknown && current == target);
+        if (!fromMenu || AppRoutes.MenuDestination(current, target) is not { } destination) return;
+        args.Cancel();
+        Dispatcher.Dispatch(async () => await _viewModel.OpenSectionAsync(destination));
     }
 
     // Reenvío del ciclo de vida: el nombre del avatar se relee al navegar (p. ej. al volver de Cuenta). No lanza.

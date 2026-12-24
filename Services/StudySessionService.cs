@@ -18,6 +18,8 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     IActiveRoomGate? rooms = null)
 {
     internal static readonly TimeSpan NoteSaveDelay = TimeSpan.FromSeconds(1);
+    /// <summary>En modo Libre, tiempo seguido de estudio tras el que se propone descansar.</summary>
+    public static readonly TimeSpan BreakSuggestionAfter = TimeSpan.FromMinutes(40);
 
     // Serializa las escrituras: cada una toma el estado actual, así la última siempre refleja el más reciente.
     private readonly SemaphoreSlim _persistLock = new(1, 1);
@@ -32,6 +34,8 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     // y no sobrevive a un reinicio de la app.
     private DateTimeOffset? _runningSince;
     private DateTime _startedAtUtc;
+    // Fin del descanso de una sesión Libre en pausa. Solo en memoria: si la app se cierra, queda como una pausa normal.
+    private DateTimeOffset? _breakEndsAt;
     private string _note = string.Empty;
     private Task? _restore;
     private CancellationTokenSource? _noteSaveCts;
@@ -64,6 +68,16 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     public TimeSpan Elapsed => _runningSince is { } since
         ? _accumulated + Since(since)
         : _accumulated;
+
+    /// <summary>Tiempo seguido desde que se empezó o reanudó; cero en pausa.</summary>
+    public TimeSpan Uninterrupted => _runningSince is { } since ? Since(since) : TimeSpan.Zero;
+
+    /// <summary>Modo Libre con mucho tiempo seguido: conviene descansar. En Pomodoro los descansos ya van en los bloques.</summary>
+    public bool ShouldSuggestBreak => Mode == SessionMode.Libre && Uninterrupted >= BreakSuggestionAfter;
+
+    /// <summary>Descanso en modo Libre: lo que queda (cero si ya terminó), o <c>null</c> si no se está descansando.</summary>
+    public TimeSpan? BreakRemaining => _breakEndsAt is not { } end ? null
+        : end > time.GetUtcNow() ? end - time.GetUtcNow() : TimeSpan.Zero;
 
     public SessionMode Mode { get; private set; }
 
@@ -173,6 +187,19 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     {
         if (!HasStarted || IsFinishing) return Task.CompletedTask;
         if (IsRunning) Pause(); else Resume();
+        OnStateChanged();
+        return SaveStateAsync();
+    }
+
+    /// <summary>
+    /// Pausa una sesión Libre para descansar los minutos de descanso elegidos en Pomodoro (5 por defecto). El descanso no
+    /// cuenta como estudio y termina al reanudar; al acabar su tiempo solo se avisa.
+    /// </summary>
+    public Task StartBreakAsync()
+    {
+        if (!IsRunning || IsFinishing || Mode != SessionMode.Libre) return Task.CompletedTask;
+        Pause();
+        _breakEndsAt = time.GetUtcNow() + Pomodoro.Break;
         OnStateChanged();
         return SaveStateAsync();
     }
@@ -364,12 +391,14 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     {
         if (!alerts.IsSupported) return;
         var onTime = alerts.CanAlertOnTime;
-        if (IsPomodoroRunning && (AlertsUnavailable || _scheduledOnTime != onTime))
+        if ((IsPomodoroRunning || IsBreakPending) && (AlertsUnavailable || _scheduledOnTime != onTime))
             await RefreshAlertsAsync(requestPermission: false);
         if (_lastSeenOnTime == onTime) return;
         _lastSeenOnTime = onTime;
         OnStateChanged();
     }
+
+    private bool IsBreakPending => BreakRemaining > TimeSpan.Zero && !IsFinishing;
 
     private bool IsPomodoroRunning => Mode == SessionMode.Pomodoro && IsRunning && !IsFinishing;
 
@@ -378,7 +407,8 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         Math.Clamp((int)Math.Ceiling(AlertHorizon / (Pomodoro.Study + Pomodoro.Break)) * 2, 2, alerts.MaxAlerts);
 
     /// <summary>
-    /// Programa los próximos cambios de fase si hay una sesión Pomodoro en marcha; si no, quita los avisos.
+    /// Programa los próximos cambios de fase si hay una sesión Pomodoro en marcha, o el fin del descanso de una sesión
+    /// Libre; si no, quita los avisos.
     /// Nunca lanza: sin avisos, la sesión sigue igual.
     /// </summary>
     private async Task RefreshAlertsAsync(bool requestPermission = true)
@@ -387,11 +417,11 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         await _alertsLock.WaitAsync();
         try
         {
-            if (IsPomodoroRunning)
+            if (IsPomodoroRunning || IsBreakPending)
             {
                 _alertsScheduled = true;
                 _scheduledOnTime = alerts.CanAlertOnTime;
-                await alerts.ScheduleAsync(BuildAlerts(), requestPermission);
+                await alerts.ScheduleAsync(IsPomodoroRunning ? BuildAlerts() : BuildBreakAlert(), requestPermission);
             }
             else if (_alertsScheduled)
             {
@@ -410,6 +440,10 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
             _alertsLock.Release();
         }
     }
+
+    private List<PomodoroAlert> BuildBreakAlert() => _breakEndsAt is { } end
+        ? [new PomodoroAlert(end, AppResources.StudySession_AlertBreakEndTitle, AppResources.StudySession_AlertFreeBreakEndMessage)]
+        : [];
 
     private List<PomodoroAlert> BuildAlerts()
     {
@@ -475,7 +509,11 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         _runningSince = null;
     }
 
-    private void Resume() => _runningSince ??= time.GetUtcNow();
+    private void Resume()
+    {
+        _breakEndsAt = null;
+        _runningSince ??= time.GetUtcNow();
+    }
 
     // Nunca negativo, aunque el usuario atrase la hora del sistema.
     private TimeSpan Since(DateTimeOffset start)
@@ -489,6 +527,7 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         CancelNoteSave();
         _accumulated = TimeSpan.Zero;
         _runningSince = null;
+        _breakEndsAt = null;
         HasStarted = false;
         IsFinishing = false;
         _note = string.Empty;

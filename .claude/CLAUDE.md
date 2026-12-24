@@ -63,6 +63,8 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Windows:** menú lateral fijo de 232; por debajo de 1008, solo iconos (72). Lo decide `AppShell` con `Window.SizeChanged`.
   - **Tú:** `ProfilePage`, ruta `tu`, se abre desde el avatar de la cabecera.
   - **Rutas:** en `Services/AppRoutes`. `//inicio` es alias de `//hoy`.
+  - **Menú lateral y Tú:** `AppShell.OnNavigating` (solo escritorio) usa `AppRoutes.MenuDestination`: Tú se cierra al pulsar una sección
+    y pulsar la actual vuelve a su raíz. Toda página de detalle nueva lleva `views:BackTitleView.IsAttached="{OnPlatform Default=False, WinUI=True}"`.
   - **Juntos:** un `Tab` con `ActivityPage`, `RoomsPage`, `ChallengesPage` y `FriendsPage`. En Windows, Shell no dibuja
     estas subpestañas; las dibujan `Views/TogetherTabsView` y `ViewModel/TogetherTabsModel` (`OnPlatform WinUI`).
   - **Juntos sin cuenta:** `TogetherWelcomeView` muestra la invitación y una vista previa decorativa con datos de ejemplo
@@ -73,6 +75,12 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
     `StudyPlanViewModel`/`GoalFormView` para el objetivo.
   - **Fin de sesión:** `SessionPage` pasa a un resumen (`Views/SessionSummaryView`, mismo `SessionViewModel`). El «antes»
     se deduce con `StudyStatsService.GetSessionSummary`, restando la sesión recién guardada.
+  - **Descansos en Libre:** `StudySessionService.StartBreakAsync`/`BreakRemaining` (en memoria) y `Views/SessionBreakView`; se proponen a los 40 min seguidos.
+  - **Tareas de la sesión:** `ViewModel/SessionTasksModel` y `Views/SessionTasksView`; tabla `SessionTasks` (esquema v11). Las hechas se ligan a la
+    sesión en `DBManager.FinishActiveSessionAsync`; las demás siguen abiertas en el objetivo.
+  - **Sombras que cambian con el estado:** usar `NoShadow`, nunca `x:Null`. En Windows, pasar de null a una sombra puede lanzar una
+    `COMException` en plena notificación (al finalizar una sesión salía «No se pudo guardar» con la sesión ya guardada).
+  - **Ventana baja:** `SessionTimerView` calcula el diámetro del anillo con el alto de la ventana. Mínimo de la ventana: 480×480 (`AdaptiveBreakpoints`).
   - **Modo enfoque:** `SessionPage` muestra `Views/SessionFocusView` (mismo `SessionViewModel`, creada bajo demanda),
     en columna o lado a lado según la altura. En el descanso Pomodoro la página pone su fondo (`UpdateBreakTint`).
 - Componentes adaptativos y visuales en `Helpers/`:

@@ -48,4 +48,7 @@ public static class Icons
     /// Open Sans, que se usan con la fuente de texto (estilo <c>MoreActionsButton</c>), no con <see cref="OutlineFont"/>.
     /// </summary>
     public const string MoreDots = "•••";
+
+    /// <summary>Aspa de «quitar» (U+00D7) de Open Sans: tampoco está en el subconjunto de Material Symbols.</summary>
+    public const string CloseMark = "×";
 }

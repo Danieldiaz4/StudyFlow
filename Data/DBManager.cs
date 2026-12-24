@@ -4,12 +4,12 @@ using StudyFlow.Resources.Strings;
 
 namespace StudyFlow.Data;
 
-/// <summary>Inicializa SQLite y centraliza las operaciones de temas, objetivos, sesiones, metas semanales, recordatorios, logros, la cola social y la sala en curso.</summary>
+/// <summary>Inicializa SQLite y centraliza las operaciones de temas, objetivos, sesiones y sus tareas, metas semanales, recordatorios, logros, la cola social y la sala en curso.</summary>
 public sealed class DBManager(string databasePath)
 {
     public const string FileName = "studyflow.db3";
     /// <summary>Versión del esquema (<c>PRAGMA user_version</c>). Al cambiar tablas, súbela y añade su paso en <see cref="Migrate"/>.</summary>
-    public const int SchemaVersion = 10;
+    public const int SchemaVersion = 11;
 
     // Tablas que identifican una BD de StudyFlow desde v0 (antes del versionado ya existían).
     private static readonly string[] RequiredTables = [nameof(StudyTopic), nameof(StudyGoal), "StudySessions"];
@@ -95,6 +95,8 @@ public sealed class DBManager(string databasePath)
         if (version < 9) connection.CreateTable<SocialOutboxEntry>();
         // v10: sala de estudio en curso (ligada a la cuenta, fuera de las copias de seguridad).
         if (version < 10) connection.CreateTable<ActiveRoomSession>();
+        // v11: tareas de las sesiones de estudio.
+        if (version < 11) connection.CreateTable<SessionTask>();
         connection.Execute($"PRAGMA user_version = {SchemaVersion}");
     }
 
@@ -173,6 +175,8 @@ public sealed class DBManager(string databasePath)
             await _database.RunInTransactionAsync(connection =>
             {
                 connection.Delete<StudyGoal>(goal.Id);
+                connection.Execute(
+                    $"DELETE FROM {SessionTasksTable} WHERE {nameof(SessionTask.GoalId)} = ? AND {nameof(SessionTask.SessionId)} IS NULL", goal.Id);
                 IncrementAchievementRevision(connection);
             }).ConfigureAwait(false);
         }
@@ -225,7 +229,8 @@ public sealed class DBManager(string databasePath)
 
     /// <summary>
     /// Registra la sesión terminada y borra la sesión en curso en la misma transacción. También pone el objetivo
-    /// en progreso por si no se pudo guardar al empezar.
+    /// en progreso por si no se pudo guardar al empezar, liga a la sesión las tareas hechas del objetivo y las deja en
+    /// <see cref="StudySession.CompletedTasks"/>.
     /// </summary>
     public async Task FinishActiveSessionAsync(StudySession session)
     {
@@ -240,10 +245,42 @@ public sealed class DBManager(string databasePath)
                 connection.Insert(session);
                 connection.Delete<ActiveStudySession>(ActiveStudySession.SingletonId);
                 MarkGoalInProgress(connection, session.GoalId);
+                connection.Execute(
+                    $"UPDATE {SessionTasksTable} SET {nameof(SessionTask.SessionId)} = ? WHERE {nameof(SessionTask.GoalId)} = ? " +
+                    $"AND {nameof(SessionTask.IsDone)} = 1 AND {nameof(SessionTask.SessionId)} IS NULL", session.Id, session.GoalId);
+                session.CompletedTasks = [.. connection.Table<SessionTask>().Where(t => t.SessionId == session.Id)
+                    .OrderBy(t => t.CreatedAtUtc).Select(t => t.Title)];
             }).ConfigureAwait(false);
         }
         finally { _achievementLock.Release(); }
     }
+
+    private const string SessionTasksTable = "SessionTasks";
+
+    /// <summary>Tareas abiertas del objetivo (también las hechas que aún no pertenecen a una sesión), por orden de creación.</summary>
+    public async Task<List<SessionTask>> GetOpenSessionTasksAsync(string goalId)
+    {
+        await InitializeAsync().ConfigureAwait(false);
+        return await _database.Table<SessionTask>()
+            .Where(t => t.GoalId == goalId && t.SessionId == null)
+            .OrderBy(t => t.CreatedAtUtc)
+            .ToListAsync().ConfigureAwait(false);
+    }
+
+    // Las escrituras de tareas comparten exclusión con la restauración, como las de sesiones.
+    public Task AddSessionTaskAsync(SessionTask task) =>
+        WithAchievementsAsync(() => _database.InsertAsync(task));
+
+    /// <summary>Marca o desmarca una tarea abierta; si ya pertenece a una sesión, no cambia.</summary>
+    public Task SetSessionTaskDoneAsync(string id, bool isDone) =>
+        WithAchievementsAsync(() => _database.ExecuteAsync(
+            $"UPDATE {SessionTasksTable} SET {nameof(SessionTask.IsDone)} = ? WHERE {nameof(SessionTask.Id)} = ? AND {nameof(SessionTask.SessionId)} IS NULL",
+            isDone, id));
+
+    /// <summary>Quita una tarea abierta; si ya pertenece a una sesión, sigue en el historial.</summary>
+    public Task DeleteSessionTaskAsync(string id) =>
+        WithAchievementsAsync(() => _database.ExecuteAsync(
+            $"DELETE FROM {SessionTasksTable} WHERE {nameof(SessionTask.Id)} = ? AND {nameof(SessionTask.SessionId)} IS NULL", id));
 
     // Solo cambia «por empezar»: un objetivo completado o archivado conserva su estado.
     private static void MarkGoalInProgress(SQLiteConnection connection, string goalId) =>
@@ -313,10 +350,18 @@ public sealed class DBManager(string databasePath)
     public async Task<List<StudySession>> GetSessionsForGoalAsync(string goalId)
     {
         await InitializeAsync().ConfigureAwait(false);
-        return await _database.Table<StudySession>()
+        var sessions = await _database.Table<StudySession>()
             .Where(s => s.GoalId == goalId)
             .OrderByDescending(s => s.StartedAtUtc)
             .ToListAsync().ConfigureAwait(false);
+        var tasks = await _database.Table<SessionTask>()
+            .Where(t => t.GoalId == goalId && t.SessionId != null)
+            .OrderBy(t => t.CreatedAtUtc)
+            .ToListAsync().ConfigureAwait(false);
+        if (tasks.Count == 0) return sessions;
+        var bySession = tasks.ToLookup(t => t.SessionId, t => t.Title);
+        foreach (var session in sessions) session.CompletedTasks = [.. bySession[session.Id]];
+        return sessions;
     }
 
     /// <summary>Segundos estudiados por objetivo (sesiones terminadas), con una sola consulta agrupada.</summary>
@@ -809,7 +854,7 @@ public sealed class DBManager(string databasePath)
                 connection.CreateTables(CreateFlags.None, typeof(StudyTopic), typeof(StudyGoal), typeof(StudySession),
                     typeof(ActiveStudySession), typeof(WeeklyGoal), typeof(WeeklyGoalHistory), typeof(StudyReminder),
                     typeof(AchievementUnlock), typeof(LocalProfile), typeof(FeaturedAchievement), typeof(AchievementEvaluationState),
-                    typeof(SocialOutboxEntry), typeof(ActiveRoomSession));
+                    typeof(SocialOutboxEntry), typeof(ActiveRoomSession), typeof(SessionTask));
                 NormalizeRestoredAchievements(connection);
                 connection.Execute($"DELETE FROM {nameof(ActiveStudySession)}");
                 // La cola social y la sala en curso están ligadas a la cuenta y al momento: restaurar una copia las deja vacías.

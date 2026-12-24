@@ -40,6 +40,31 @@ public sealed class StudySessionServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task StartBreakAsync_FreeSession_ExcludesTheBreakAndAlertsAtItsEnd()
+    {
+        _service.SelectGoal(_goal);
+        await _service.StartAsync();
+        _time.Advance(StudySessionService.BreakSuggestionAfter);
+        Assert.True(_service.ShouldSuggestBreak);
+
+        _alerts.ScheduleError = new InvalidOperationException("Sin permiso");
+        await _service.StartBreakAsync();
+        Assert.True(_service.AlertsUnavailable);
+        // Permiso concedido en Ajustes durante el descanso.
+        _alerts.ScheduleError = null;
+        await _service.RefreshAlertsIfStaleAsync();
+
+        Assert.Equal(_time.GetUtcNow() + _service.Pomodoro.Break, Assert.Single(_alerts.Pending).At);
+        _time.Advance(TimeSpan.FromMinutes(6));
+        Assert.Equal(TimeSpan.Zero, _service.BreakRemaining);
+        await _service.TogglePauseAsync();
+        Assert.Null(_service.BreakRemaining);
+        Assert.False(_service.ShouldSuggestBreak);
+        Assert.Empty(_alerts.Pending);
+        Assert.Equal(StudySessionService.BreakSuggestionAfter, _service.Studied);
+    }
+
+    [Fact]
     public async Task Elapsed_WithPause_ExcludesPausedTime()
     {
         _service.SelectGoal(_goal);

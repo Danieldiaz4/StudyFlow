@@ -5,10 +5,12 @@
              xmlns:models="clr-namespace:StudyFlow.Models"
              xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
              xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
              x:Class="StudyFlow.Views.RemindersPage"
              x:DataType="vm:RemindersViewModel"
              Title="{x:Static res:AppResources.Reminders_Title}"
-             Shell.TabBarIsVisible="False">
+             Shell.TabBarIsVisible="False"
+             views:BackTitleView.IsAttached="{OnPlatform Default=False, WinUI=True}">
     <ContentPage.Resources>
         <Style x:Key="ReminderTime" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
             <Setter Property="FontFamily" Value="OpenSansSemibold" />

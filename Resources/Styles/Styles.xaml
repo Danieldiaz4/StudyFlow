@@ -384,6 +384,11 @@
             Offset="0,8" Radius="24"
             Opacity="{AppThemeBinding Light=0.14, Dark=0.5}" />
 
+    <!-- «Sin sombra» para los controles que la ganan o pierden según su estado. Nunca x:Null: en Windows, MAUI envuelve o
+         desenvuelve el control nativo al pasar de null a una sombra y puede fallar («COMException 0x800F1000») en plena
+         notificación, p. ej. al finalizar una sesión. -->
+    <Shadow x:Key="NoShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
+
     <Style x:Key="Card" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
@@ -556,7 +561,7 @@
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
     </Style>
 
-    <!-- Plantilla de una sesión del historial (§6, Sesión): fecha · nota (o «Sin nota») · duración legible. La última fila
+    <!-- Plantilla de una sesión del historial (§6, Sesión): fecha · nota (o «Sin nota») y tareas hechas · duración legible. La última fila
          (StudySession.IsLastInHistory) cierra la tarjeta con las esquinas inferiores redondeadas; la cabecera de la lista
          pone la parte de arriba. -->
     <DataTemplate x:Key="SessionHistoryRowTemplate" x:DataType="models:StudySession">
@@ -570,15 +575,20 @@
                 </Border.Triggers>
                 <Grid ColumnDefinitions="76,*,Auto" RowDefinitions="*,1" ColumnSpacing="12">
                     <Label Text="{Binding DateLabel}" FontFamily="OpenSansSemibold" FontSize="13" Margin="16,14,0,14" VerticalOptions="Center" />
-                    <Label Grid.Column="1" Text="{Binding Notes}" FontSize="13" LineBreakMode="TailTruncation" MaxLines="1" VerticalOptions="Center">
-                        <Label.Triggers>
-                            <DataTrigger TargetType="Label" Binding="{Binding HasNotes}" Value="False">
-                                <Setter Property="Text" Value="{x:Static res:AppResources.Session_NoNote}" />
-                                <Setter Property="FontAttributes" Value="Italic" />
-                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
-                            </DataTrigger>
-                        </Label.Triggers>
-                    </Label>
+                    <!-- Nota y, debajo, las tareas hechas en la sesión. -->
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="0,14" VerticalOptions="Center">
+                        <Label IsVisible="{Binding ShowNoteLine}" Text="{Binding Notes}" FontSize="13" LineBreakMode="TailTruncation" MaxLines="1">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding HasNotes}" Value="False">
+                                    <Setter Property="Text" Value="{x:Static res:AppResources.Session_NoNote}" />
+                                    <Setter Property="FontAttributes" Value="Italic" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Label IsVisible="{Binding HasCompletedTasks}" Text="{Binding CompletedTasksLabel}" Style="{StaticResource Footnote}"
+                               LineBreakMode="TailTruncation" MaxLines="2" />
+                    </VerticalStackLayout>
                     <Label Grid.Column="2" Text="{Binding DurationLabel}" FontFamily="OpenSansSemibold" FontSize="13" Margin="0,0,16,0" VerticalOptions="Center" />
                     <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" Margin="16,0">
                         <BoxView.Triggers>
@@ -964,6 +974,7 @@
         <Setter Property="CornerRadius" Value="28" />
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Shadow" Value="{StaticResource NoShadow}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -986,7 +997,7 @@
                             <Setter Property="BorderWidth" Value="1" />
                             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
                             <Setter Property="Opacity" Value="{AppThemeBinding Light={StaticResource RoundButtonDisabledOpacityLight}, Dark={StaticResource RoundButtonDisabledOpacityDark}}" />
-                            <Setter Property="Shadow" Value="{x:Null}" />
+                            <Setter Property="Shadow" Value="{StaticResource NoShadow}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>

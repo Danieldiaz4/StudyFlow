@@ -42,6 +42,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     private bool _isVisible;
     private bool _isFocusMode;
     private bool _isBreak;
+    private BreakGuide _breakGuide;
+    private string _breakMessage = string.Empty;
     // Restauraciones de sesión en curso (InitializeAsync puede solaparse); Iniciar espera a que no quede ninguna.
     private int _restoresInProgress;
     private bool _restoreFailed;
@@ -67,9 +69,13 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     private DateTime _summaryDay;
     private double _summaryWeekProgress;
     private int _summaryStreakDays;
+    private int _summaryTasks;
     private static readonly StudySession[] NoSessions = [];
     // Última fase vista por el reloj (null fuera de una sesión Pomodoro): sirve para vibrar al cambiar de fase.
     private (int Block, PomodoroPhase Phase)? _lastPhase;
+
+    // Descansos en modo Libre: propuesta tras mucho tiempo seguido, descanso en marcha y descanso terminado.
+    private enum BreakGuide { None, Suggested, Resting, Over }
 
     public ObservableCollection<StudySession> History { get; } = [];
     public override bool IsEmpty => History.Count == 0;
@@ -157,6 +163,29 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     /// <summary>El modo solo se elige antes de empezar; durante la sesión el selector se oculta.</summary>
     public bool CanChangeMode => !_session.HasStarted;
     public bool ShowPlanEditor => IsPomodoro && !HasStarted;
+    /// <summary>Libre sin empezar: dice cuándo se propondrá descansar, como el resumen de bloques en Pomodoro.</summary>
+    public bool ShowFreeModeInfo => !IsPomodoro && !HasStarted;
+    public string FreeModeInfo => string.Format(CultureInfo.CurrentCulture, AppResources.Session_FreeModeInfo,
+        (int)StudySessionService.BreakSuggestionAfter.TotalMinutes);
+    /// <summary>«Llevas 42 min seguidos…», «Descanso: quedan 04:32» o «Se acabó el descanso…». Vacío si no hay nada que decir.</summary>
+    public string BreakMessage
+    {
+        get => _breakMessage;
+        private set
+        {
+            if (!SetProperty(ref _breakMessage, value)) return;
+            OnPropertyChanged(nameof(HasBreakMessage));
+            OnPropertyChanged(nameof(ShowBreakGuide));
+        }
+    }
+    public bool HasBreakMessage => _breakMessage.Length > 0;
+    public bool CanTakeBreak => !IsPomodoro && IsRunning;
+    public bool ShowBreakGuide => CanTakeBreak || HasBreakMessage;
+    /// <summary>«Descansar 5 min»: los minutos de descanso elegidos en Pomodoro.</summary>
+    public string TakeBreakText => string.Format(CultureInfo.CurrentCulture, AppResources.Session_TakeBreak, _session.Pomodoro.BreakMinutes);
+    /// <summary>Tareas del objetivo; se pueden preparar antes de empezar.</summary>
+    public SessionTasksModel Tasks { get; }
+    public bool ShowTasks => ShowTimer && _session.Goal is { IsActive: true };
     public bool ShowPomodoroProgress => IsPomodoro && HasStarted;
     /// <summary>«25 min de estudio · 5 min de descanso».</summary>
     public string PlanSummary => string.Format(CultureInfo.CurrentCulture, AppResources.Session_PlanSummary,
@@ -169,13 +198,16 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     public string CompletedBlocksLabel { get => _completedBlocksLabel; private set => SetProperty(ref _completedBlocksLabel, value); }
     public string StopwatchDescription => IsPomodoro ? AppResources.Session_StopwatchPomodoro : AppResources.Session_StopwatchFree;
     /// <summary>No se pudieron programar los avisos (p. ej. sin permiso de notificaciones).</summary>
-    public bool ShowAlertsUnavailable => IsPomodoro && _alerts.IsSupported && _session.AlertsUnavailable;
+    public bool ShowAlertsUnavailable => UsesAlerts && _alerts.IsSupported && _session.AlertsUnavailable;
     /// <summary>Android 12+ sin permiso de alarmas exactas: los avisos pueden retrasarse.</summary>
-    public bool ShowOnTimeHint => IsPomodoro && _alerts.IsSupported && !_canAlertOnTime && !_session.AlertsUnavailable;
+    public bool ShowOnTimeHint => UsesAlerts && _alerts.IsSupported && !_canAlertOnTime && !_session.AlertsUnavailable;
+    // Avisan los bloques del Pomodoro y el fin de un descanso en modo Libre.
+    private bool UsesAlerts => IsPomodoro || _session.BreakRemaining is not null;
 
     public AsyncRelayCommand StartCommand { get; }
     public AsyncRelayCommand PauseCommand { get; }
     public AsyncRelayCommand FinishCommand { get; }
+    public AsyncRelayCommand TakeBreakCommand { get; }
     public RelayCommand SelectFreeModeCommand { get; }
     public RelayCommand SelectPomodoroModeCommand { get; }
     public AsyncRelayCommand EditPomodoroPlanCommand { get; }
@@ -200,6 +232,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         {
             if (!SetProperty(ref _isSummaryVisible, value)) return;
             OnPropertyChanged(nameof(ShowTimer));
+            OnPropertyChanged(nameof(ShowTasks));
             AnotherSessionCommand.NotifyCanExecuteChanged();
         }
     }
@@ -237,6 +270,11 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         _summaryStreakDays == 1 ? AppResources.Main_StreakChip_One : AppResources.Main_StreakChip_Other, _summaryStreakDays);
     /// <summary>Hoy es el primer día que suma: «+1» junto a la racha.</summary>
     public bool SummaryStreakIncreased => _summary is { StreakIncreased: true };
+    public bool SummaryHasTasks => _summaryTasks > 0;
+    /// <summary>«3 tareas completadas».</summary>
+    public string SummaryTasksLabel => _summaryTasks == 1
+        ? AppResources.Session_SummaryTasksOne
+        : string.Format(CultureInfo.CurrentCulture, AppResources.Session_SummaryTasksOther, _summaryTasks);
     /// <summary>El objetivo tiene duración estimada: el resumen muestra «x de y min» con su barra.</summary>
     public bool HasGoalProgress => _session.Goal is { EstimatedMinutes: > 0 };
 
@@ -262,6 +300,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         _time = time;
         _logger = logger;
         _achievements = achievements;
+        Tasks = new SessionTasksModel(db, time, logger);
+        TakeBreakCommand = new AsyncRelayCommand(TakeBreakAsync, OnUnexpectedErrorAsync, () => CanTakeBreak && !_session.IsFinishing);
         OpenProfileCommand = new AsyncRelayCommand(() => navigation.GoToAsync(ProfileViewModel.Route), OnUnexpectedErrorAsync);
         DismissCelebrationCommand = new RelayCommand(DismissCelebration);
         // La carga del historial añade las filas en bloque y notifica una sola vez al terminar (OnHistoryCountChanged).
@@ -362,9 +402,9 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
             // Se escucha al servicio mientras la página está visible: otra pantalla de sesión puede cambiarlo.
             _session.StateChanged -= OnSessionStateChanged;
             _session.StateChanged += OnSessionStateChanged;
-            if (_session.IsRunning) StartClock();
+            if (NeedsClock) StartClock();
         }
-        await LoadHistoryAsync();
+        await Task.WhenAll(LoadHistoryAsync(), Tasks.LoadAsync(_session.Goal?.Id));
         if (!_restoreFailed) await LoadCelebrationAsync();
     }
 
@@ -511,7 +551,19 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         var saving = _session.TogglePauseAsync();
         if (_session.IsRunning != wasRunning) _haptics.Perform(HapticKind.Click);
         RefreshState();
-        if (_session.IsRunning) StartClock(); else StopClock();
+        if (NeedsClock) StartClock(); else StopClock();
+        await SaveProgressAsync(saving);
+    }
+
+    // El reloj sigue durante el descanso para mostrar la cuenta atrás.
+    private bool NeedsClock => _session.IsRunning || _session.BreakRemaining is not null;
+
+    private async Task TakeBreakAsync()
+    {
+        var saving = _session.StartBreakAsync();
+        _haptics.Perform(HapticKind.Click);
+        RefreshState();
+        if (NeedsClock) StartClock();
         await SaveProgressAsync(saving);
     }
 
@@ -537,6 +589,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         StudySession? saved = null;
         try
         {
+            // Las casillas recién marcadas tienen que estar en la BD para quedar ligadas a esta sesión.
+            await Tasks.FlushAsync();
             // FinishAsync marca IsFinishing antes de esperar: se refresca para bloquear Pausar mientras se guarda.
             var saving = _session.FinishAsync();
             RefreshState();
@@ -555,8 +609,10 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
             await _dialogs.ShowAlertAsync(AppResources.StudyPlan_SaveFailedTitle, AppResources.Session_FinishFailed);
         }
         RefreshState();
-        if (_session.IsRunning) StartClock();
+        if (NeedsClock) StartClock();
         if (saved is null) return;
+        _summaryTasks = saved.CompletedTasks.Length;
+        await Tasks.LoadAsync(saved.GoalId);
         // Ni el resumen ni los logros entran en el manejo de errores del guardado: la sesión ya está guardada.
         if (!await ShowSummaryAsync(saved)) return;
         await LoadCelebrationAsync();
@@ -617,6 +673,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         OnPropertyChanged(nameof(SummaryWeekTotal));
         OnPropertyChanged(nameof(SummaryHasStreak));
         OnPropertyChanged(nameof(SummaryStreakIncreased));
+        OnPropertyChanged(nameof(SummaryHasTasks));
+        OnPropertyChanged(nameof(SummaryTasksLabel));
     }
 
     private void HideSummary()
@@ -704,9 +762,11 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     private void HandleSessionStateChanged()
     {
         RefreshState();
-        if (!_session.IsRunning) StopClock();
+        if (!NeedsClock) StopClock();
         else if (_clockCts is null) StartClock();
-        if (_session.Goal?.Id != _historyGoalId) _ = LoadHistoryAsync();
+        if (_session.Goal?.Id == _historyGoalId) return;
+        _ = LoadHistoryAsync();
+        _ = Tasks.LoadAsync(_session.Goal?.Id);
     }
 
     private void StartClock()
@@ -759,6 +819,12 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         OnPropertyChanged(nameof(CanChangeMode));
         OnPropertyChanged(nameof(ShowPlanEditor));
         OnPropertyChanged(nameof(ShowPomodoroProgress));
+        OnPropertyChanged(nameof(ShowFreeModeInfo));
+        OnPropertyChanged(nameof(CanTakeBreak));
+        OnPropertyChanged(nameof(ShowBreakGuide));
+        OnPropertyChanged(nameof(TakeBreakText));
+        OnPropertyChanged(nameof(ShowTasks));
+        TakeBreakCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(PlanSummary));
         OnPropertyChanged(nameof(PlanDescription));
         OnPropertyChanged(nameof(StopwatchDescription));
@@ -786,10 +852,12 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         Elapsed = position is { } p ? FormatCountdown(p.Remaining) : FormatElapsed(elapsed);
         StatusLabel = IsBlockedByRoom ? BlockedByRoomMessage
             : !HasStarted ? AppResources.Session_NotStarted
+            : _session.BreakRemaining is not null ? AppResources.Session_Break
             : !IsRunning ? AppResources.Session_Paused
             : position is { } running ? PhaseName(running.Phase)
             : AppResources.Session_Running;
         UpdatePomodoroProgress(position, fromTick);
+        UpdateBreakGuide(fromTick);
 
         var estimated = _session.Goal?.EstimatedMinutes ?? 0;
         var studiedSeconds = _historySeconds + (int)studied.TotalSeconds;
@@ -799,7 +867,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
 
     private void UpdatePomodoroProgress(PomodoroPosition? position, bool fromTick)
     {
-        IsBreak = HasStarted && position is { Phase: PomodoroPhase.Descanso };
+        IsBreak = HasStarted && (position is { Phase: PomodoroPhase.Descanso } || _session.BreakRemaining is not null);
         if (position is not { } p || !HasStarted)
         {
             _lastPhase = null;
@@ -815,6 +883,28 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         // Solo el reloj, con la pantalla visible, avisa del cambio: el resto de refrescos solo actualizan la referencia.
         if (fromTick && _isVisible && IsRunning && _lastPhase is { } last && last != phase) _haptics.Perform(HapticKind.LongPress);
         _lastPhase = phase;
+    }
+
+    private void UpdateBreakGuide(bool fromTick)
+    {
+        var remaining = _session.BreakRemaining;
+        var guide = remaining is { } left ? (left > TimeSpan.Zero ? BreakGuide.Resting : BreakGuide.Over)
+            : _session.ShouldSuggestBreak ? BreakGuide.Suggested
+            : BreakGuide.None;
+        BreakMessage = guide switch
+        {
+            BreakGuide.Suggested => string.Format(CultureInfo.CurrentCulture, AppResources.Session_BreakSuggestion,
+                StudyStatsService.FormatDuration((int)_session.Uninterrupted.TotalMinutes)),
+            BreakGuide.Resting => string.Format(CultureInfo.CurrentCulture, AppResources.Session_BreakRemaining, FormatCountdown(remaining!.Value)),
+            BreakGuide.Over => AppResources.Session_BreakOver,
+            _ => string.Empty
+        };
+        if (guide == _breakGuide) return;
+        _breakGuide = guide;
+        // Como en Pomodoro: solo el reloj, con la pantalla visible, avisa del cambio.
+        if (!fromTick || !_isVisible || guide is not (BreakGuide.Suggested or BreakGuide.Over)) return;
+        _haptics.Perform(HapticKind.LongPress);
+        _announcer.Announce(BreakMessage);
     }
 
     private static string PhaseName(PomodoroPhase phase) => phase == PomodoroPhase.Descanso ? AppResources.Session_Break : AppResources.Session_Study;

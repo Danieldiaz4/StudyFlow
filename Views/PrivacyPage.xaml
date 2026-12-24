@@ -4,10 +4,12 @@
              xmlns:helpers="clr-namespace:StudyFlow.Helpers"
              xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
              xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
              x:Class="StudyFlow.Views.PrivacyPage"
              x:DataType="vm:PrivacyViewModel"
              Title="{x:Static res:AppResources.Privacy_Title}"
-             Shell.TabBarIsVisible="False">
+             Shell.TabBarIsVisible="False"
+             views:BackTitleView.IsAttached="{OnPlatform Default=False, WinUI=True}">
     <ContentPage.Resources>
         <Style x:Key="BulletText" TargetType="Label" BasedOn="{StaticResource BodyMuted}">
             <Setter Property="Margin" Value="8,0,0,0" />

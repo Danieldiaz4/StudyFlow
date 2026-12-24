@@ -34,6 +34,19 @@ public sealed class StudySession
     }
     [Ignore]
     public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);
+    /// <summary>Títulos de las tareas completadas en la sesión (tabla <c>SessionTasks</c>; los rellena <c>DBManager</c>).</summary>
+    [Ignore]
+    public string[] CompletedTasks { get; set; } = [];
+    [Ignore]
+    public bool HasCompletedTasks => CompletedTasks.Length > 0;
+    /// <summary>«Hecho: joins, subconsultas».</summary>
+    [Ignore]
+    public string CompletedTasksLabel => HasCompletedTasks
+        ? string.Format(CultureInfo.CurrentCulture, AppResources.Session_HistoryTasks, string.Join(", ", CompletedTasks))
+        : string.Empty;
+    /// <summary>Con tareas hechas y sin nota no hace falta decir «Sin nota».</summary>
+    [Ignore]
+    public bool ShowNoteLine => HasNotes || !HasCompletedTasks;
     /// <summary>Última fila del historial: cierra la tarjeta con las esquinas inferiores redondeadas.</summary>
     [Ignore]
     public bool IsLastInHistory { get; set; }

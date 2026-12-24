@@ -52,6 +52,10 @@
                 </VisualStateManager.VisualStateGroups>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="14,0" BackgroundColor="Transparent">
                     <Grid.Triggers>
+                        <!-- Menú estrecho: sin la separación del texto oculto la fila cabe en sus 48 y no se corta por la derecha. -->
+                        <DataTrigger TargetType="Grid" Binding="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" Value="False">
+                            <Setter Property="ColumnSpacing" Value="0" />
+                        </DataTrigger>
                         <DataTrigger TargetType="Grid" Binding="{Binding IsChecked}" Value="True">
                             <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
                         </DataTrigger>
@@ -99,10 +103,10 @@
     <Shell.FlyoutFooter>
         <Border Margin="12,8,12,16" Padding="0" MinimumHeightRequest="52" Style="{StaticResource TappableCard}"
                 ToolTipProperties.Text="{Binding CurrentUser.Description}">
-            <!-- Menú estrecho (72): sin relleno y con 18 a cada lado, para que quepa el avatar de 36. -->
+            <!-- Menú estrecho (72): sin relleno y con 17 a cada lado, para que quepa el avatar de 36 con el borde de 1. -->
             <Border.Triggers>
                 <DataTrigger TargetType="Border" Binding="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" Value="False">
-                    <Setter Property="Margin" Value="18,8,18,16" />
+                    <Setter Property="Margin" Value="17,8,17,16" />
                 </DataTrigger>
             </Border.Triggers>
             <Grid>
@@ -110,6 +114,7 @@
                     <Grid.Triggers>
                         <DataTrigger TargetType="Grid" Binding="{Binding IsFlyoutExpanded, Source={x:Reference Root}, x:DataType=local:AppShell}" Value="False">
                             <Setter Property="Padding" Value="0,8" />
+                            <Setter Property="ColumnSpacing" Value="0" />
                         </DataTrigger>
                     </Grid.Triggers>
                     <helpers:AvatarView Grid.RowSpan="2" Size="36" IsSelf="True" Name="{Binding CurrentUser.Name}" Seed="{Binding CurrentUser.Seed}"

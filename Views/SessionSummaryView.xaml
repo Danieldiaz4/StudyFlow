@@ -30,6 +30,8 @@
             <Label Text="{x:Static res:AppResources.Session_SummaryMinutesCaption}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
+        <Label IsVisible="{Binding SummaryHasTasks}" Text="{Binding SummaryTasksLabel}" Style="{StaticResource LabelText}" HorizontalTextAlignment="Center" />
+
         <!-- Meta semanal: el anillo lleva la descripción completa (progreso y lo que falta); los textos visibles no se repiten al lector. -->
         <VerticalStackLayout IsVisible="{Binding SummaryHasWeeklyGoal}" Spacing="8">
             <Label Text="{x:Static res:AppResources.Session_SummaryWeeklyGoal}" Style="{StaticResource Overline}" HorizontalTextAlignment="Center"

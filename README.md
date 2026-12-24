@@ -33,6 +33,8 @@
 
 **Estudiar**
 - Cronómetro libre o Pomodoro con bloques configurables.
+- Descansos: en Pomodoro van en los bloques y, en modo libre, la app los propone a los 40 minutos seguidos.
+- Tareas por sesión: apunta los temas que quieres ver y márcalos; lo que no termines queda para la próxima.
 - Modo enfoque: solo el reloj, sin distracciones.
 - La sesión en curso se recupera aunque el sistema cierre la app.
 - Notas por sesión, historial por objetivo y resumen al terminar.

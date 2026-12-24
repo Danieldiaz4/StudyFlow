@@ -3127,7 +3127,7 @@
     <value>Notifications may arrive a few minutes late</value>
   </data>
   <data name="Session_AlertsUnavailable" xml:space="preserve">
-    <value>No notification permission: block changes will only show while the app is open.</value>
+    <value>No notification permission: alerts will only show while the app is open.</value>
   </data>
   <data name="Session_AllowExactAlarms" xml:space="preserve">
     <value>Allow exact alarms</value>
@@ -4355,5 +4355,68 @@
   </data>
   <data name="Heatmap_Compact" xml:space="preserve">
     <value>The map shows the last 26 weeks.</value>
+  </data>
+  <data name="Common_BackTooltip" xml:space="preserve">
+    <value>Back (Esc)</value>
+  </data>
+  <data name="Session_FreeModeInfo" xml:space="preserve">
+    <value>Suggests a break after {0} min in a row.</value>
+  </data>
+  <data name="Session_TakeBreak" xml:space="preserve">
+    <value>Take a {0} min break</value>
+  </data>
+  <data name="Session_TakeBreakHint" xml:space="preserve">
+    <value>Pauses the session; the break doesn't count as study time</value>
+  </data>
+  <data name="Session_BreakSuggestion" xml:space="preserve">
+    <value>You've been studying for {0} straight. A short break will help you regain focus.</value>
+  </data>
+  <data name="Session_BreakRemaining" xml:space="preserve">
+    <value>Break: {0} left</value>
+  </data>
+  <data name="Session_BreakOver" xml:space="preserve">
+    <value>Break's over. Resume whenever you're ready.</value>
+  </data>
+  <data name="StudySession_AlertFreeBreakEndMessage" xml:space="preserve">
+    <value>Resume your session whenever you're ready.</value>
+  </data>
+  <data name="Session_TasksTitle" xml:space="preserve">
+    <value>Tasks for this session</value>
+  </data>
+  <data name="Session_TasksEmpty" xml:space="preserve">
+    <value>List what you want to cover and tick it off as you go. Anything unfinished stays for next time.</value>
+  </data>
+  <data name="Session_TasksProgress" xml:space="preserve">
+    <value>{0} of {1} completed</value>
+  </data>
+  <data name="Session_TasksAllDone" xml:space="preserve">
+    <value>All done!</value>
+  </data>
+  <data name="Session_TaskPlaceholder" xml:space="preserve">
+    <value>Add a topic or a task</value>
+  </data>
+  <data name="Session_TaskNewDescription" xml:space="preserve">
+    <value>New task</value>
+  </data>
+  <data name="Session_TaskAddDescription" xml:space="preserve">
+    <value>Add task</value>
+  </data>
+  <data name="Session_TaskRemoveDescription" xml:space="preserve">
+    <value>Remove “{0}”</value>
+  </data>
+  <data name="Session_TasksLimit" xml:space="preserve">
+    <value>You can have up to {0} tasks at a time.</value>
+  </data>
+  <data name="Session_TasksError" xml:space="preserve">
+    <value>Couldn't load or save your tasks. Please try again.</value>
+  </data>
+  <data name="Session_SummaryTasksOne" xml:space="preserve">
+    <value>1 task completed</value>
+  </data>
+  <data name="Session_SummaryTasksOther" xml:space="preserve">
+    <value>{0} tasks completed</value>
+  </data>
+  <data name="Session_HistoryTasks" xml:space="preserve">
+    <value>Done: {0}</value>
   </data>
 </root>

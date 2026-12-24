@@ -23,6 +23,14 @@ public static class AdaptiveBreakpoints
     /// <summary>Ancho mínimo de la clase Expandida.</summary>
     public const double Expanded = 1008;
 
+    /// <summary>
+    /// Tamaño mínimo de la ventana en escritorio: con el menú de iconos caben las cuatro pestañas de Juntos y, en Sesión,
+    /// el cronómetro con sus botones.
+    /// </summary>
+    public const double MinWindowWidth = 480;
+    /// <inheritdoc cref="MinWindowWidth"/>
+    public const double MinWindowHeight = 480;
+
     /// <summary>Clase de ancho para un ancho de ventana. NaN o negativo cuenta como Compacto.</summary>
     public static WindowSizeClass FromWidth(double width) =>
         width >= Expanded ? WindowSizeClass.Expanded

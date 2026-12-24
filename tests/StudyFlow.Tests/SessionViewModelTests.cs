@@ -111,6 +111,29 @@ public sealed class SessionViewModelTests : IAsyncDisposable
         viewModel.Suspend();
     }
 
+    [Fact]
+    public async Task FreeSession_LongStretchThenBreak_GuidesTheBreakAndAnnouncesItsEnd()
+    {
+        var viewModel = Create(_goal);
+        await viewModel.InitializeAsync();
+        await viewModel.StartCommand.ExecuteAsync();
+        Assert.False(viewModel.HasBreakMessage);
+        _time.Advance(TimeSpan.FromMinutes(41));
+        await WaitUntilAsync(() => viewModel.BreakMessage.Contains("41 min"));
+
+        await viewModel.TakeBreakCommand.ExecuteAsync();
+        Assert.Equal("Descanso: quedan 05:00", viewModel.BreakMessage);
+        Assert.True(viewModel.IsPaused);
+        Assert.False(viewModel.CanTakeBreak);
+        _time.Advance(TimeSpan.FromMinutes(5));
+        await WaitUntilAsync(() => viewModel.BreakMessage.StartsWith("Se acabó", StringComparison.Ordinal));
+
+        await viewModel.PauseCommand.ExecuteAsync();
+        Assert.True(viewModel.IsRunning);
+        Assert.False(viewModel.HasBreakMessage);
+        viewModel.Suspend();
+    }
+
     // ===================== Modo Pomodoro =====================
 
     [Fact]

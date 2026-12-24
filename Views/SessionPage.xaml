@@ -8,7 +8,8 @@
              x:Class="StudyFlow.Views.SessionPage"
              x:DataType="vm:SessionViewModel"
              Title="{Binding GoalTitle}"
-             Shell.TabBarIsVisible="False">
+             Shell.TabBarIsVisible="False"
+             views:BackTitleView.IsAttached="{OnPlatform Default=False, WinUI=True}">
     <ContentPage.Resources>
         <!-- Raíz (§11): en Compacto y Medio, una sola lista con el cronómetro en la cabecera; en Expandido, el cronómetro a la
              izquierda y la nota y el historial a la derecha. -->
@@ -46,7 +47,7 @@
                                 <AdaptiveTrigger MinWindowWidth="0" />
                             </VisualState.StateTriggers>
                             <VisualState.Setters>
-                                <Setter Property="Padding" Value="{OnIdiom Default='0,16,0,0', Desktop='0,32,0,0'}" />
+                                <Setter Property="Padding" Value="0,16,0,0" />
                             </VisualState.Setters>
                         </VisualState>
                         <VisualState x:Name="Expanded">
@@ -110,6 +111,8 @@
                 <helpers:ContentColumn>
                     <VerticalStackLayout Style="{StaticResource HistoryHeaderStack}">
                         <views:SessionTimerView StyleClass="NarrowOnly" />
+
+                        <views:SessionTasksView IsVisible="{Binding ShowTasks}" />
 
                         <!-- Nota opcional (oculta durante el resumen: la sesión ya está guardada). -->
                         <VerticalStackLayout IsVisible="{Binding ShowTimer}" Spacing="8">

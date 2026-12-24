@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:helpers="clr-namespace:StudyFlow.Helpers"
              xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
              xmlns:vm="clr-namespace:StudyFlow.ViewModel"
              x:Class="StudyFlow.Views.SessionFocusView"
              x:DataType="vm:SessionViewModel"
@@ -37,7 +38,7 @@
                         <Label Text="{Binding GoalMinutes}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
                 </Grid>
-                <VerticalStackLayout x:Name="Controls" Grid.Row="2" Spacing="22" MaximumWidthRequest="480" VerticalOptions="Center">
+                <VerticalStackLayout x:Name="Controls" Grid.Row="2" Spacing="22" MinimumWidthRequest="260" MaximumWidthRequest="480" VerticalOptions="Center">
                     <Label IsVisible="{Binding ShowPomodoroProgress}" Text="{Binding BlockLabel}"
                            Style="{StaticResource Title3}" HorizontalTextAlignment="Center" />
                     <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}"
@@ -49,6 +50,7 @@
                         <Button Grid.Column="1" Text="{x:Static res:AppResources.Session_Finish}" Command="{Binding FinishCommand}"
                                 Style="{StaticResource ActionButton}" />
                     </Grid>
+                    <views:SessionBreakView IsVisible="{Binding ShowBreakGuide}" />
                     <VerticalStackLayout Spacing="2">
                         <Button Text="{x:Static res:AppResources.Focus_Exit}" Command="{Binding ToggleFocusCommand}"
                                 HorizontalOptions="Center" Style="{StaticResource LinkButton}" />

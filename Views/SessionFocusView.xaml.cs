@@ -8,13 +8,17 @@ public partial class SessionFocusView : ContentView
 {
     // Alto de todo lo que no es el anillo en una columna (título, bloque, botones, salir y márgenes).
     private const double ColumnChrome = 300;
+    // Modo Libre: se reserva siempre el botón «Descansar», para que pausar no cambie la forma, y el mensaje solo cuando sale.
+    private const double BreakButtonHeight = 66;
+    private const double BreakMessageHeight = 56;
     // Ancho de la columna del título y los controles cuando van a la derecha del anillo.
     private const double SideColumnWidth = 360;
     // Alto que no es el anillo cuando va a la izquierda: relleno de la vista y un margen para que no toque los bordes.
     private const double SideChrome = 72;
     // Ancho que no es el anillo ni la columna derecha cuando van lado a lado: relleno de la vista y separación entre columnas.
     private const double SideGutter = 104;
-    private const double MinRing = 240;
+    // Una columna por debajo de este diámetro pasa a lado a lado si el ancho lo permite; si no, el anillo sigue encogiendo.
+    private const double MinColumnRing = 240;
     private const double MinSideRing = 160;
     private const double MaxRing = 420;
     private SessionViewModel? _session;
@@ -46,13 +50,15 @@ public partial class SessionFocusView : ContentView
     private async void OnPhaseChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_session is null) return;
-        if (e.PropertyName == nameof(SessionViewModel.IsLongElapsed)) ResizeClock();
+        if (e.PropertyName is nameof(SessionViewModel.IsLongElapsed) or nameof(SessionViewModel.HasBreakMessage)) ResizeClock();
         if (e.PropertyName != nameof(SessionViewModel.IsBreak)) return;
         var target = _session.IsBreak ? 1 : 0;
         BreakTint.CancelAnimations();
         if (Motion.IsReduced) BreakTint.Opacity = target;
         else await BreakTint.FadeToAsync(target, MotionPolicy.EntranceMs, Easing.CubicInOut);
     }
+
+    private double ColumnHeight => ColumnChrome + (_session is { IsPomodoro: false } ? BreakButtonHeight : 0);
 
     protected override void OnSizeAllocated(double width, double height)
     {
@@ -65,7 +71,8 @@ public partial class SessionFocusView : ContentView
     private void ApplyShape()
     {
         if (_session is null || Width <= 0 || Height <= 0) return;
-        var sideBySide = Width > Height && Height - ColumnChrome < MinRing;
+        var sideBySide = Width > Height && Height - ColumnHeight < MinColumnRing
+            && Width >= MinSideRing + SideColumnWidth + SideGutter;
         if (sideBySide != _isSideBySide)
         {
             _isSideBySide = sideBySide;
@@ -97,7 +104,7 @@ public partial class SessionFocusView : ContentView
         if (_session is null || Width <= 0 || Height <= 0) return;
         var diameter = _isSideBySide == true
             ? Math.Clamp(Math.Min(Height - SideChrome, Width - SideColumnWidth - SideGutter), MinSideRing, MaxRing)
-            : Math.Clamp(Math.Min(Width - 40, Height - ColumnChrome), MinRing, MaxRing);
+            : Math.Clamp(Math.Min(Width - 40, Height - ColumnHeight - (_session.HasBreakMessage ? BreakMessageHeight : 0)), MinSideRing, MaxRing);
         Ring.WidthRequest = Ring.HeightRequest = diameter;
         TimeLabel.FontSize = Math.Floor(diameter / (_session.IsLongElapsed ? 6.8 : 5.8));
     }

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Tareas de la sesión (design-system §6): lo que la persona quiere ver en este rato, con casilla. Hereda el
+     SessionViewModel de la página. BindableLayout: como mucho hay 20 filas (SessionTask.MaxOpenPerGoal). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:models="clr-namespace:StudyFlow.Models"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.SessionTasksView"
+             x:DataType="vm:SessionViewModel">
+    <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label Text="{x:Static res:AppResources.Session_TasksTitle}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                <Label Grid.Column="1" IsVisible="{Binding Tasks.HasItems}" Text="{Binding Tasks.ProgressLabel}" Style="{StaticResource Footnote}"
+                       VerticalOptions="Center" />
+            </Grid>
+            <Label Text="{x:Static res:AppResources.Session_TasksEmpty}" Style="{StaticResource Footnote}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding Tasks.HasItems}" Value="True">
+                        <Setter Property="IsVisible" Value="False" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+
+            <VerticalStackLayout IsVisible="{Binding Tasks.HasItems}" BindableLayout.ItemsSource="{Binding Tasks.Items}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SessionTaskItem">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" MinimumHeightRequest="44">
+                            <CheckBox IsChecked="{Binding IsDone}" VerticalOptions="Center" SemanticProperties.Description="{Binding Title}"
+                                      Color="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" LineBreakMode="WordWrap"
+                                   AutomationProperties.IsInAccessibleTree="False">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                                </Label.GestureRecognizers>
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Button Grid.Column="2" Text="{x:Static helpers:Icons.CloseMark}" Style="{StaticResource IconButton}"
+                                    FontFamily="OpenSansRegular" BackgroundColor="Transparent" Command="{Binding RemoveCommand}"
+                                    TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}"
+                                    SemanticProperties.Description="{Binding RemoveDescription}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Border Style="{StaticResource Field}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference TaskEntry}, x:DataType=Entry}" Value="True">
+                            <Setter Property="StrokeThickness" Value="2" />
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Entry x:Name="TaskEntry" Text="{Binding Tasks.NewTitle}" Placeholder="{x:Static res:AppResources.Session_TaskPlaceholder}"
+                           MaxLength="{x:Static models:SessionTask.MaxTitleLength}" ReturnType="Done" ReturnCommand="{Binding Tasks.AddCommand}"
+                           SemanticProperties.Description="{x:Static res:AppResources.Session_TaskNewDescription}" />
+                </Border>
+                <Button Grid.Column="1" Text="{x:Static helpers:Icons.Add}" Style="{StaticResource IconButton}" VerticalOptions="Center"
+                        Command="{Binding Tasks.AddCommand}" SemanticProperties.Description="{x:Static res:AppResources.Session_TaskAddDescription}" />
+            </Grid>
+            <Label IsVisible="{Binding Tasks.HasMessage}" Text="{Binding Tasks.Message}" Style="{StaticResource ErrorText}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

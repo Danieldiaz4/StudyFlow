@@ -8,7 +8,8 @@
              x:Class="StudyFlow.Views.FriendProfilePage"
              x:DataType="vm:FriendProfileViewModel"
              Title="{Binding DisplayName}"
-             Shell.TabBarIsVisible="False">
+             Shell.TabBarIsVisible="False"
+             views:BackTitleView.IsAttached="{OnPlatform Default=False, WinUI=True}">
     <Grid RowDefinitions="Auto,*">
         <!-- Sin conexión (§12): aviso fijo arriba; las tarjetas en caché, al 70 %. -->
         <helpers:ContentColumn IsVisible="{Binding HasStaleNotice}" Padding="{OnIdiom Default='20,12,20,0', Desktop='24,16,24,0'}">

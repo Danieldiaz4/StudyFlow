@@ -15,7 +15,7 @@ namespace StudyFlow.ViewModel;
 /// </summary>
 public sealed class ProfileViewModel : BaseViewModel
 {
-    public const string Route = "tu";
+    public const string Route = AppRoutes.Profile;
     public static string NoAccountSummary => AppResources.Profile_NoAccountSummary;
     public static string AccountUnknownSummary => AppResources.Profile_AccountUnknownSummary;
     // Compartir logros (etapa 3).

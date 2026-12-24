@@ -54,7 +54,7 @@ public sealed class DBManagerActiveRoomTests : IAsyncDisposable
         var reopened = new DBManager(_database.FilePath);
 
         Assert.Null(await reopened.GetActiveRoomSessionAsync());
-        Assert.Equal(10, await reopened.GetSchemaVersionAsync());
+        Assert.Equal(DBManager.SchemaVersion, await reopened.GetSchemaVersionAsync());
         Assert.Single(await reopened.GetSessionsForGoalAsync(goal.Id));
         Assert.Equal("Álgebra", (await reopened.GetGoalAsync(goal.Id))!.Title);
     }

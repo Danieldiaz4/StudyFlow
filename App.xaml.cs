@@ -30,7 +30,12 @@ namespace StudyFlow
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            var window = new Window(new AppShell(_shellViewModel));
+            // El mínimo solo se aplica en escritorio: en móvil el tamaño lo pone el sistema.
+            var window = new Window(new AppShell(_shellViewModel))
+            {
+                MinimumWidth = StudyFlow.Helpers.AdaptiveBreakpoints.MinWindowWidth,
+                MinimumHeight = StudyFlow.Helpers.AdaptiveBreakpoints.MinWindowHeight,
+            };
             // Reenvío del ciclo de vida: los avisos del Pomodoro se renuevan al salir y se revisan al volver.
             window.Stopped += OnWindowStopped;
             window.Resumed += OnWindowResumed;
