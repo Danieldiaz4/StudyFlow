@@ -32,11 +32,15 @@
 		<ApplicationTitle>StudyFlow</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.studyflow</ApplicationId>
+		<ApplicationId>io.github.danieldiaz4.studyflow</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
+
+		<!-- Release: sin símbolos y sin la ruta local del proyecto (incluye el nombre de usuario) dentro de los binarios. -->
+		<DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+		<PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=/_/</PathMap>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>

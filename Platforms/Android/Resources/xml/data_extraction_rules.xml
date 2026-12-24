@@ -5,11 +5,11 @@
      ("studyflow.device.xml"); todo lo demás se sigue copiando. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="sharedpref" path="com.companyname.studyflow.microsoft.maui.essentials.preferences.xml" />
+        <exclude domain="sharedpref" path="io.github.danieldiaz4.studyflow.microsoft.maui.essentials.preferences.xml" />
         <exclude domain="sharedpref" path="studyflow.device.xml" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="sharedpref" path="com.companyname.studyflow.microsoft.maui.essentials.preferences.xml" />
+        <exclude domain="sharedpref" path="io.github.danieldiaz4.studyflow.microsoft.maui.essentials.preferences.xml" />
         <exclude domain="sharedpref" path="studyflow.device.xml" />
     </device-transfer>
 </data-extraction-rules>
