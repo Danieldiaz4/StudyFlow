@@ -283,7 +283,10 @@ public sealed class RemindersViewModel : BaseViewModel
             if (error is null) CloseEditor();
             else EditorError = error;
         }
-        if (error is null) await LoadAsync();
+        if (error is not null) return;
+        // Guardar puede haber pedido el permiso de notificaciones: se vuelve a leer para no dejar un aviso obsoleto.
+        await RefreshNotificationsAsync();
+        await LoadAsync();
     }
 
     private async Task DeleteAsync(ReminderItem? item)
@@ -328,6 +331,8 @@ public sealed class RemindersViewModel : BaseViewModel
             await _service.SetEnabledAsync(item.Id, enabled);
             item.Reminder.IsEnabled = enabled;
             ErrorMessage = null;
+            // Activarlo también puede haber pedido el permiso de notificaciones.
+            await RefreshNotificationsAsync();
         }
         catch (Exception ex)
         {

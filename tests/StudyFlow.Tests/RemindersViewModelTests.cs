@@ -232,6 +232,36 @@ public sealed class RemindersViewModelTests : IAsyncDisposable
         Assert.False(_viewModel.ShowOnTimeHint);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ShowNotificationsHint_PermissionGrantedWhileActivating_HidesHint(bool save)
+    {
+        _platform.NotificationsAllowed = false;
+        await _database.Db.SaveReminderAsync(Reminder(8, enabled: false));
+        await _viewModel.InitializeAsync();
+        var gate = NewGate();
+        _platform.ScheduleGate = gate;
+
+        Task pending;
+        if (save)
+        {
+            _viewModel.AddCommand.Execute(null);
+            pending = _viewModel.SaveCommand.ExecuteAsync();
+        }
+        else
+        {
+            _viewModel.Reminders[0].IsEnabled = true;
+            pending = _viewModel.WhenToggledAsync();
+        }
+        // La persona acepta el permiso en el diálogo del sistema mientras se programa el aviso.
+        _platform.NotificationsAllowed = true;
+        gate.SetResult();
+        await pending;
+
+        Assert.False(_viewModel.ShowNotificationsHint);
+    }
+
     // --- Revisión: concurrencia ---
 
     [Fact]
