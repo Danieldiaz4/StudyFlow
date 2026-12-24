@@ -67,6 +67,9 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<!-- Avisos y licencias de terceros: tienen que acompañar a la app compilada. -->
+		<MauiAsset Include="THIRD-PARTY-NOTICES.md;licenses\*.txt" LogicalName="licenses/%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
