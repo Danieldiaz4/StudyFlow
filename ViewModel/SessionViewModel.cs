@@ -63,6 +63,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     private bool _isSummaryVisible;
     private bool _animateSummary;
     private string _summaryMinutes = string.Empty;
+    private string _summaryMinutesDescription = string.Empty;
     private SessionSummary? _summary;
     // Objetivo y día local de la sesión resumida: otro objetivo elegido u otro día cierran el resumen.
     private string? _summaryGoalId;
@@ -244,6 +245,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     public bool AnimateSummary { get => _animateSummary; private set => SetProperty(ref _animateSummary, value); }
     /// <summary>«25 min»: tiempo de estudio de la sesión guardada.</summary>
     public string SummaryMinutes { get => _summaryMinutes; private set => SetProperty(ref _summaryMinutes, value); }
+    /// <summary>Lo mismo para lectores de pantalla: «25 minutos de estudio».</summary>
+    public string SummaryMinutesDescription { get => _summaryMinutesDescription; private set => SetProperty(ref _summaryMinutesDescription, value); }
     public bool SummaryHasWeeklyGoal => _summary?.WeeklyGoalAfter is not null;
     /// <summary>Sin meta semanal, el total de la semana en texto: «Esta semana: 2 h 10 min».</summary>
     public bool SummaryShowWeekTotal => _summary is { WeeklyGoalAfter: null };
@@ -251,7 +254,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     public double SummaryWeekProgress { get => _summaryWeekProgress; private set => SetProperty(ref _summaryWeekProgress, value); }
     /// <summary>«45 / 300 min».</summary>
     public string SummaryWeekGoalLabel => _summary?.WeeklyGoalAfter?.ProgressLabel ?? string.Empty;
-    /// <summary>«Faltan 4 h 15 min» o «¡Meta cumplida!».</summary>
+    /// <summary>«Faltan 4 h 15 min» o «Meta cumplida».</summary>
     public string SummaryWeekGoalRemaining => _summary?.WeeklyGoalAfter?.RemainingLabel ?? string.Empty;
     public string SummaryWeekGoalDescription => _summary?.WeeklyGoalAfter?.Description ?? string.Empty;
     public string SummaryWeekTotal => _summary is { } summary
@@ -651,6 +654,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         _summaryDay = _time.GetLocalNow().Date;
         var minutes = StudyStatsService.ToMinutes(saved.DurationSeconds);
         SummaryMinutes = StudyStatsService.FormatDuration(minutes);
+        SummaryMinutesDescription = string.Format(CultureInfo.CurrentCulture, AppResources.Session_SummaryMinutesDescription,
+            StudyStatsService.FormatSpokenDuration(minutes));
         // Primero los valores de antes, sin animar; después los de ahora, que el anillo y la racha animan.
         AnimateSummary = false;
         SummaryWeekProgress = summary?.WeeklyGoalBefore?.Progress ?? 0;

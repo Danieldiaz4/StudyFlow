@@ -24,11 +24,9 @@
 
         <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
 
-        <!-- Cifra de la sesión y su pie. -->
-        <VerticalStackLayout>
-            <Label Text="{Binding SummaryMinutes}" Style="{StaticResource SummaryValue}" />
-            <Label Text="{x:Static res:AppResources.Session_SummaryMinutesCaption}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
-        </VerticalStackLayout>
+        <!-- Cifra de la sesión. Al lector de pantalla se le dice además que es tiempo de estudio. -->
+        <Label Text="{Binding SummaryMinutes}" Style="{StaticResource SummaryValue}"
+               SemanticProperties.Description="{Binding SummaryMinutesDescription}" />
 
         <Label IsVisible="{Binding SummaryHasTasks}" Text="{Binding SummaryTasksLabel}" Style="{StaticResource LabelText}" HorizontalTextAlignment="Center" />
 

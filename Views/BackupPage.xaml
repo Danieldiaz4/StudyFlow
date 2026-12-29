@@ -26,8 +26,6 @@
         </ScrollView.Behaviors>
         <helpers:ContentColumn Padding="{OnIdiom Default='20,16,20,32', Desktop='24,24,24,40'}">
             <VerticalStackLayout Spacing="16">
-                <Label Text="{x:Static res:AppResources.Backup_Intro}" Style="{StaticResource BodyMuted}" />
-
                 <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}"
                                    SemanticProperties.Description="{x:Static res:AppResources.Backup_BusyDescription}" />
                 <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />

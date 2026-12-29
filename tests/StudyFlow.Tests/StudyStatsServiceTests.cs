@@ -165,7 +165,7 @@ public sealed class StudyStatsServiceTests : IAsyncDisposable
     [Theory]
     [InlineData(0, 30, "Faltan 30 min")]
     [InlineData(29 * 60 + 30, 30, "Falta 1 min")]
-    [InlineData(31 * 60, 30, "¡Meta cumplida!")]
+    [InlineData(31 * 60, 30, "Meta cumplida")]
     public void WeeklyGoalProgress_StudiedAndTarget_ShowsRemaining(int studiedSeconds, int target, string expected) =>
         Assert.Equal(expected, new WeeklyGoalProgress(null, "Todos", target, studiedSeconds).RemainingLabel);
 

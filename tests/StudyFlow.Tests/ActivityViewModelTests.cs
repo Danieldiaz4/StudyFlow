@@ -12,7 +12,7 @@ namespace StudyFlow.Tests;
 /// <summary>Pantalla «Actividad»: carga, paginación, refresco, reacciones, retirar y cambios de cuenta o de actividad.</summary>
 public sealed class ActivityViewModelTests
 {
-    private const string StaleText = "Mostrando los datos de las 10:00; pueden no estar actualizados.";
+    private const string StaleText = "Datos de las 10:00. Puede que no estén actualizados.";
 
     private static readonly Guid Ana = SharingVmData.Ana;
     private static readonly Guid Bea = SharingVmData.Bea;

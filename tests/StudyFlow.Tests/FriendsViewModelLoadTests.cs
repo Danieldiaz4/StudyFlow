@@ -50,7 +50,7 @@ public sealed class FriendsViewModelLoadTests
         await Vm.RefreshCommand.ExecuteAsync();
 
         Assert.Equal(new[] { "Beatriz" }, _h.Names());
-        Assert.Equal("Mostrando los datos de las 10:00; pueden no estar actualizados.", Vm.StaleNotice);
+        Assert.Equal("Datos de las 10:00. Puede que no estén actualizados.", Vm.StaleNotice);
         Assert.True(Vm.HasStaleNotice);
         Assert.Equal(FriendsViewModel.NoNetworkMessage, Vm.ErrorMessage);
         Assert.Equal(FriendsViewModel.NoNetworkMessage, Assert.Single(_h.Announcer.Messages));

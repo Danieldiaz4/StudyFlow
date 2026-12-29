@@ -45,9 +45,6 @@
                 <DataTemplate x:DataType="vm:PrivacyListSection">
                     <helpers:ContentColumn>
                         <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,8', Desktop='0,24,0,8'}" Spacing="16">
-                            <Label Text="{x:Static res:AppResources.Privacy_Intro}"
-                                   Style="{StaticResource BodyMuted}" />
-
                             <Button IsVisible="{Binding ViewModel.ShowContent}" Text="{x:Static res:AppResources.Privacy_Refresh}" Command="{Binding ViewModel.RefreshCommand}"
                                     Style="{StaticResource SoftActionButton}" HorizontalOptions="Start"
                                     SemanticProperties.Hint="{x:Static res:AppResources.Privacy_RefreshHint}" />

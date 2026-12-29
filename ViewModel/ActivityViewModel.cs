@@ -155,7 +155,7 @@ public sealed class ActivityViewModel : BaseViewModel
     /// <summary>No se ha podido consultar y no hay copia anterior.</summary>
     public bool ShowUnknown => ShowContent && !_pageLoaded && !IsBusy;
 
-    /// <summary>«Mostrando los datos de las 18:30; pueden no estar actualizados.» si la actividad viene de la caché.</summary>
+    /// <summary>«Datos de las 18:30. Puede que no estén actualizados.» si la actividad viene de la caché.</summary>
     public string? StaleNotice
     {
         get => _staleNotice;

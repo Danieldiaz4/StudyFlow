@@ -90,8 +90,8 @@ public sealed class SessionCelebrationTests : IAsyncDisposable
         var state = await _database.Db.GetAchievementEvaluationStateAsync();
         Assert.Equal(state.DataRevision, state.ProcessedRevision);
         Assert.True(viewModel.HasCelebration);
-        Assert.Equal("¡Has desbloqueado un logro!", viewModel.CelebrationText);
-        Assert.Equal(["¡Has desbloqueado un logro! Primer paso."], _announcer.Messages);
+        Assert.Equal("Has desbloqueado un logro", viewModel.CelebrationText);
+        Assert.Equal(["Has desbloqueado un logro: Primer paso."], _announcer.Messages);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class SessionCelebrationTests : IAsyncDisposable
         await viewModel.StartCommand.ExecuteAsync();
         _time.Advance(TimeSpan.FromSeconds(10));
         await viewModel.FinishCommand.ExecuteAsync();
-        Assert.Equal("¡Has desbloqueado un logro!", viewModel.CelebrationText);
+        Assert.Equal("Has desbloqueado un logro", viewModel.CelebrationText);
 
         // «Otra sesión» cierra el resumen: los logros que ya mostró no se repiten en el de la segunda sesión.
         await viewModel.AnotherSessionCommand.ExecuteAsync();
@@ -116,11 +116,11 @@ public sealed class SessionCelebrationTests : IAsyncDisposable
         viewModel.Suspend();
 
         Assert.True(viewModel.HasCelebration);
-        Assert.Equal("¡Has desbloqueado un logro!", viewModel.CelebrationText);
+        Assert.Equal("Has desbloqueado un logro", viewModel.CelebrationText);
         Assert.Equal("Diez pasos", viewModel.CelebrationDetail);
         // El primer fin no trae logros nuevos y anuncia el resumen; el segundo anuncia solo su logro.
         Assert.Equal(
-            ["¡Has desbloqueado un logro! Primer paso.", "Sesión guardada: 0 minutos de estudio.", "¡Has desbloqueado un logro! Diez pasos."],
+            ["Has desbloqueado un logro: Primer paso.", "Sesión guardada: 0 minutos de estudio.", "Has desbloqueado un logro: Diez pasos."],
             _announcer.Messages);
     }
 }

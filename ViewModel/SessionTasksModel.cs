@@ -62,7 +62,7 @@ public sealed class SessionTasksModel : ObservableObject
     public ObservableCollection<SessionTaskItem> Items { get; } = [];
     public bool HasItems => Items.Count > 0;
     public string NewTitle { get => _newTitle; set => SetProperty(ref _newTitle, value); }
-    /// <summary>«1 de 3 completadas» o «¡Todas completadas!».</summary>
+    /// <summary>«1 de 3 completadas» o «Todas completadas».</summary>
     public string ProgressLabel
     {
         get

@@ -114,7 +114,7 @@ public sealed class FriendProfileViewModel : BaseViewModel, IQueryAttributable
     /// <summary>Perfil cargado sin ningún logro compartido.</summary>
     public override bool IsEmpty => ShowContent && Achievements.Count == 0;
 
-    /// <summary>«Mostrando los datos de las 18:30; pueden no estar actualizados.» si viene de la caché.</summary>
+    /// <summary>«Datos de las 18:30. Puede que no estén actualizados.» si viene de la caché.</summary>
     public string? StaleNotice
     {
         get => _staleNotice;
@@ -391,7 +391,7 @@ public sealed class SharedAchievementEntry
     /// <summary>«Conseguido el 3 de noviembre de 2026».</summary>
     public string Detail { get; }
     /// <summary>Descripción única de la tarjeta para lectores de pantalla.</summary>
-    public string Description => $"{Name}. {Condition} {Detail}.";
+    public string Description => $"{Name}. {Condition}. {Detail}.";
 
     internal bool HasSameContent(SharedAchievementEntry other) =>
         PostId == other.PostId && Name == other.Name && Detail == other.Detail;

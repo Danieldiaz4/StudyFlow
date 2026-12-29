@@ -243,7 +243,7 @@ public sealed class FriendsViewModel : BaseViewModel
         private set => SetProperty(ref _listFooter, value);
     }
 
-    /// <summary>«Mostrando los datos de las 18:30; pueden no estar actualizados.» tras un refresco fallido con caché.</summary>
+    /// <summary>«Datos de las 18:30. Puede que no estén actualizados.» tras un refresco fallido con caché.</summary>
     public string? StaleNotice
     {
         get => _staleNotice;
@@ -1073,7 +1073,7 @@ public sealed class FriendsViewModel : BaseViewModel
         result.FieldErrors.FirstOrDefault(e => string.Equals(e.Key, field, StringComparison.OrdinalIgnoreCase))
             .Value?.FirstOrDefault(m => !string.IsNullOrWhiteSpace(m));
 
-    /// <summary>«Mostrando los datos de las 18:30; pueden no estar actualizados.» (con la fecha si no es de hoy).</summary>
+    /// <summary>«Datos de las 18:30. Puede que no estén actualizados.» (con la fecha si no es de hoy).</summary>
     internal string BuildStaleNotice(DateTimeOffset retrievedAtUtc) => SharingMessages.BuildStaleNotice(retrievedAtUtc, _time);
 
     private string FormatLocal(DateTimeOffset utc, string format) =>

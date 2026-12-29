@@ -9,7 +9,7 @@ namespace StudyFlow.Tests;
 /// <summary>Perfil de una amistad: parámetros de navegación, vitrina, logros, perfil no disponible, caché y cambio de cuenta.</summary>
 public sealed class FriendProfileViewModelTests
 {
-    private const string StaleText = "Mostrando los datos de las 10:00; pueden no estar actualizados.";
+    private const string StaleText = "Datos de las 10:00. Puede que no estén actualizados.";
     private const string FirstSessionDetail = "Conseguido el 13 de noviembre de 2026";
 
     private static readonly Guid Ana = SharingVmData.Ana;

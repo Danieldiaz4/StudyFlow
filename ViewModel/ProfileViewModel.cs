@@ -672,7 +672,7 @@ public sealed class AchievementItem(AchievementProgress value, bool featured, Ti
                 .ToString(AppResources.Common_DateLongFormat, CultureInfo.CurrentCulture));
     /// <summary>Descripción única de la tarjeta para lectores de pantalla; las demás etiquetas se ocultan del árbol accesible.</summary>
     public string Description =>
-        $"{Name}. {Condition} {SpokenProgress}. {Status}.{(Recognition.Length == 0 ? string.Empty : $" {Recognition}.")}";
+        $"{Name}. {Condition}. {SpokenProgress}. {Status}.{(Recognition.Length == 0 ? string.Empty : $" {Recognition}.")}";
     public string FeatureDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_FeatureDescription, Name);
     public string RemoveDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RemoveFeaturedDescription, Name);
     public string UpDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_MoveUpDescription, Name);
@@ -709,7 +709,7 @@ public static class AchievementCelebration
     public static CelebrationBatch? Merge(CelebrationBatch? pending, CelebrationBatch claimed, int generation) =>
         CelebrationBatch.Merge(pending, claimed, generation);
 
-    /// <summary>«¡Has desbloqueado un logro!» / «¡Has desbloqueado 3 logros!».</summary>
+    /// <summary>«Has desbloqueado un logro» / «Has desbloqueado 3 logros».</summary>
     public static string Title(IReadOnlyList<string> achievementIds) => achievementIds.Count == 1
         ? AppResources.Profile_CelebrationTitle_One
         : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationTitle_Other, achievementIds.Count);
@@ -731,10 +731,12 @@ public static class AchievementCelebration
                 string.Join(", ", names.Take(names.Count - 1)), names[^1]);
     }
 
-    /// <summary>Texto completo para el lector de pantalla; termina siempre en un único punto.</summary>
+    /// <summary>Texto completo para el lector de pantalla: «Has desbloqueado un logro: Primer paso.». Termina siempre en un único punto.</summary>
     public static string Announcement(IReadOnlyList<string> achievementIds)
     {
         var detail = Detail(achievementIds);
-        return $"{Title(achievementIds)} {detail}{(detail.EndsWith('.') ? string.Empty : ".")}";
+        // Sin nombres conocidos, el detalle es una frase completa y no una enumeración.
+        var separator = detail == AppResources.Profile_CelebrationSeeProfile ? ". " : ": ";
+        return $"{Title(achievementIds)}{separator}{detail}{(detail.EndsWith('.') ? string.Empty : ".")}";
     }
 }

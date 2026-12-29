@@ -26,8 +26,6 @@
         <CollectionView.Header>
             <helpers:ContentColumn>
                 <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,12', Desktop='0,24,0,12'}" Spacing="16">
-                    <Label Text="{x:Static res:AppResources.Reminders_Intro}" Style="{StaticResource BodyMuted}" />
-
                     <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" />
                     <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
 

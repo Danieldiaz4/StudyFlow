@@ -119,7 +119,7 @@ public sealed class ChallengesViewModel : BaseViewModel
     /// <summary>Invitaciones pendientes de responder en la lista mostrada.</summary>
     public int PendingInvitationCount => _overview?.PendingInvitationCount ?? 0;
 
-    /// <summary>«Mostrando los datos de las 18:30; pueden no estar actualizados.» si la lista viene de la caché tras un fallo.</summary>
+    /// <summary>«Datos de las 18:30. Puede que no estén actualizados.» si la lista viene de la caché tras un fallo.</summary>
     public string? StaleNotice
     {
         get => _staleNotice;

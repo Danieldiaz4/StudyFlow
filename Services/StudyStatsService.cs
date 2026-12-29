@@ -68,7 +68,7 @@ public sealed record WeeklyGoalProgress(string? TopicId, string Name, int Target
     public double Progress => TargetMinutes <= 0 ? 0 : Math.Min(1, StudiedSeconds / (TargetMinutes * 60d));
     /// <summary>«45 / 300 min».</summary>
     public string ProgressLabel => string.Format(CultureInfo.CurrentCulture, AppResources.StudyStats_GoalProgress, StudiedMinutes, TargetMinutes);
-    /// <summary>«Faltan 4 h 15 min», «Falta 1 h», «Faltaron 20 min» (semana pasada) o «¡Meta cumplida!».</summary>
+    /// <summary>«Faltan 4 h 15 min», «Falta 1 h», «Faltaron 20 min» (semana pasada) o «Meta cumplida».</summary>
     public string RemainingLabel => IsMet
         ? MetLabel
         : string.Format(CultureInfo.CurrentCulture, RemainingTemplate(RemainingMinutes), StudyStatsService.FormatDuration(RemainingMinutes));
@@ -78,7 +78,7 @@ public sealed record WeeklyGoalProgress(string? TopicId, string Name, int Target
             IsPastWeek ? AppResources.StudyStats_GoalDescriptionPast : AppResources.StudyStats_GoalDescriptionCurrent,
             Name, StudyStatsService.FormatSpokenDuration(StudiedMinutes), StudyStatsService.FormatSpokenDuration(TargetMinutes)) + " " +
         (IsMet ? MetLabel
-            : string.Format(CultureInfo.CurrentCulture, RemainingTemplate(RemainingMinutes), StudyStatsService.FormatSpokenDuration(RemainingMinutes)) + ".");
+            : string.Format(CultureInfo.CurrentCulture, RemainingTemplate(RemainingMinutes), StudyStatsService.FormatSpokenDuration(RemainingMinutes))) + ".";
 
     private static string MetLabel => AppResources.StudyStats_GoalMet;
     /// <summary>«Falta {0}», «Faltan {0}», «Faltó {0}» o «Faltaron {0}».</summary>

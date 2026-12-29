@@ -94,7 +94,7 @@
     <value>Sign out</value>
   </data>
   <data name="Account_LogoutHint" xml:space="preserve">
-    <value>Unlinks this device; your history stays here</value>
+    <value>Unlinks this device. Your history stays here.</value>
   </data>
   <data name="Account_LogoutMessage" xml:space="preserve">
     <value>This device will no longer be linked to your account. Your history, goals and notes stay on this device.</value>
@@ -109,7 +109,7 @@
     <value>{0} minutes</value>
   </data>
   <data name="Account_NoNetwork" xml:space="preserve">
-    <value>No internet connection. Try again when you're online; you can keep using StudyFlow without an account.</value>
+    <value>You're offline. Try again when you have an internet connection.</value>
   </data>
   <data name="Account_NotSignedIn" xml:space="preserve">
     <value>You're not signed in to any account.</value>
@@ -121,7 +121,7 @@
     <value>Couldn't open Privacy. Please try again.</value>
   </data>
   <data name="Account_OptionalIntro" xml:space="preserve">
-    <value>An account is optional: StudyFlow works just the same without one. Your history, goals and notes stay on this device and are never uploaded.</value>
+    <value>An account is optional. Your history, goals and notes stay on this device and are never uploaded.</value>
   </data>
   <data name="Account_Password" xml:space="preserve">
     <value>Password</value>
@@ -274,73 +274,73 @@
     <value>Choose up to three different, known achievements.</value>
   </data>
   <data name="AchievementDefinition_Days30Description" xml:space="preserve">
-    <value>Study on 30 different dates.</value>
+    <value>Study on 30 days in total</value>
   </data>
   <data name="AchievementDefinition_Days30Name" xml:space="preserve">
-    <value>A month of days</value>
+    <value>Thirty days of study</value>
   </data>
   <data name="AchievementDefinition_Days7Description" xml:space="preserve">
-    <value>Study on 7 different dates.</value>
+    <value>Study on 7 days in total</value>
   </data>
   <data name="AchievementDefinition_Days7Name" xml:space="preserve">
     <value>Seven days of study</value>
   </data>
   <data name="AchievementDefinition_FirstSessionDescription" xml:space="preserve">
-    <value>Finish a session with at least one second of study.</value>
+    <value>Finish your first session</value>
   </data>
   <data name="AchievementDefinition_FirstSessionName" xml:space="preserve">
     <value>First step</value>
   </data>
   <data name="AchievementDefinition_Hours100Description" xml:space="preserve">
-    <value>Build up 360,000 seconds (100 hours) of actual study.</value>
+    <value>Study for 100 hours in total</value>
   </data>
   <data name="AchievementDefinition_Hours100Name" xml:space="preserve">
-    <value>Milestone: 100 hours</value>
+    <value>One hundred hours</value>
   </data>
   <data name="AchievementDefinition_Hours10Description" xml:space="preserve">
-    <value>Build up 36,000 seconds (10 hours) of actual study.</value>
+    <value>Study for 10 hours in total</value>
   </data>
   <data name="AchievementDefinition_Hours10Name" xml:space="preserve">
-    <value>Milestone: 10 hours</value>
+    <value>Ten hours</value>
   </data>
   <data name="AchievementDefinition_Hours50Description" xml:space="preserve">
-    <value>Build up 180,000 seconds (50 hours) of actual study.</value>
+    <value>Study for 50 hours in total</value>
   </data>
   <data name="AchievementDefinition_Hours50Name" xml:space="preserve">
-    <value>Milestone: 50 hours</value>
+    <value>Fifty hours</value>
   </data>
   <data name="AchievementDefinition_Return7Description" xml:space="preserve">
-    <value>Study again after 7 full dates without activity.</value>
+    <value>Come back after 7 full days without studying</value>
   </data>
   <data name="AchievementDefinition_Return7Name" xml:space="preserve">
     <value>Back to studying</value>
   </data>
   <data name="AchievementDefinition_Sessions10Description" xml:space="preserve">
-    <value>Finish 10 valid study sessions.</value>
+    <value>Finish 10 sessions</value>
   </data>
   <data name="AchievementDefinition_Sessions10Name" xml:space="preserve">
     <value>Ten steps</value>
   </data>
   <data name="AchievementDefinition_Sessions25Description" xml:space="preserve">
-    <value>Finish 25 valid study sessions.</value>
+    <value>Finish 25 sessions</value>
   </data>
   <data name="AchievementDefinition_Sessions25Name" xml:space="preserve">
     <value>Habit in motion</value>
   </data>
   <data name="AchievementDefinition_Streak3Description" xml:space="preserve">
-    <value>Study on 3 consecutive dates.</value>
+    <value>Study for 3 days without skipping one</value>
   </data>
   <data name="AchievementDefinition_Streak3Name" xml:space="preserve">
     <value>Three days in a row</value>
   </data>
   <data name="AchievementDefinition_WeekDays4Description" xml:space="preserve">
-    <value>Study on 4 different days in the same week, Monday to Sunday.</value>
+    <value>Study on 4 days of the same week, Monday to Sunday</value>
   </data>
   <data name="AchievementDefinition_WeekDays4Name" xml:space="preserve">
     <value>Consistency</value>
   </data>
   <data name="AchievementDefinition_WeeklyGoalDescription" xml:space="preserve">
-    <value>Meet an overall weekly goal or one for an existing topic.</value>
+    <value>Meet a weekly goal, either overall or for a topic</value>
   </data>
   <data name="AchievementDefinition_WeeklyGoalName" xml:space="preserve">
     <value>Goal reached</value>
@@ -349,7 +349,7 @@
     <value>Opens {0}'s profile</value>
   </data>
   <data name="Activity_EmptyMessage" xml:space="preserve">
-    <value>When you or your friends share achievements or completed weekly goals, they'll show up here. You can share your achievements from My profile.</value>
+    <value>Achievements and weekly goals you and your friends share show up here. Share yours from your profile.</value>
   </data>
   <data name="Activity_EmptyTitle" xml:space="preserve">
     <value>No activity yet</value>
@@ -367,10 +367,10 @@
     <value>Opens the friends screen to add someone</value>
   </data>
   <data name="Activity_Intro" xml:space="preserve">
-    <value>Achievements and weekly goals shared by you and your friends. Only reaction counts and your own reaction are shown, never who reacted.</value>
+    <value>You can see how many reactions each post has, but not who they came from.</value>
   </data>
   <data name="Activity_LoadFailed" xml:space="preserve">
-    <value>Your history is still saved on this device. Try again when you're online.</value>
+    <value>Try again when you're online.</value>
   </data>
   <data name="Activity_Loading" xml:space="preserve">
     <value>Loading activity</value>
@@ -510,9 +510,6 @@
   <data name="Backup_GoalCount_Other" xml:space="preserve">
     <value>{0} goals</value>
   </data>
-  <data name="Backup_Intro" xml:space="preserve">
-    <value>Take your data out of StudyFlow or recover it from a backup.</value>
-  </data>
   <data name="Backup_NoDataMessage" xml:space="preserve">
     <value>Log a session or create a goal before exporting.</value>
   </data>
@@ -535,7 +532,7 @@
     <value>Backup restored</value>
   </data>
   <data name="Backup_RestoreHint" xml:space="preserve">
-    <value>Choose a backup file; you'll be asked to confirm before your data is replaced</value>
+    <value>Choose a backup file. You'll be asked to confirm before your data is replaced.</value>
   </data>
   <data name="Backup_RestoreMessage" xml:space="preserve">
     <value>The backup “{0}” has {1}. Your current data will be replaced and can't be recovered.</value>
@@ -679,7 +676,7 @@
     <value>Leave the challenge</value>
   </data>
   <data name="ChallengeDetail_LeaveCancelsHint" xml:space="preserve">
-    <value>Asks for confirmation; the challenge will be cancelled for everyone</value>
+    <value>Asks for confirmation. The challenge will be cancelled for everyone.</value>
   </data>
   <data name="ChallengeDetail_LeaveFailedTitle" xml:space="preserve">
     <value>You couldn't leave the challenge</value>
@@ -712,7 +709,7 @@
     <value>You left this challenge: your minutes no longer count.</value>
   </data>
   <data name="ChallengeDetail_MySummaryMet" xml:space="preserve">
-    <value>Your goal: {0} min. You've done {1} min: you've met it!</value>
+    <value>Your goal: {0} min. You've done {1} min and met it.</value>
   </data>
   <data name="ChallengeDetail_MySummaryProgress" xml:space="preserve">
     <value>Your goal: {0} min. You've done {1} min.</value>
@@ -787,7 +784,7 @@
     <value>Withdraw the invitation?</value>
   </data>
   <data name="ChallengeDetail_Stale" xml:space="preserve">
-    <value>Showing the last saved copy; it may be out of date.</value>
+    <value>This is the last saved copy. It may be out of date.</value>
   </data>
   <data name="ChallengeDetail_StayAction" xml:space="preserve">
     <value>Stay in the challenge</value>
@@ -886,7 +883,7 @@
     <value>No goal yet</value>
   </data>
   <data name="ChallengeMessages_NoNetwork" xml:space="preserve">
-    <value>There's no internet connection. Challenges need a connection; the rest of StudyFlow works without it.</value>
+    <value>You're offline. Try again when you have an internet connection.</value>
   </data>
   <data name="ChallengeMessages_NotFound" xml:space="preserve">
     <value>This challenge is no longer available.</value>
@@ -898,7 +895,7 @@
     <value>Someone you chose is no longer your friend or there's a block. Check the list and try again.</value>
   </data>
   <data name="ChallengeMessages_NotSignedIn" xml:space="preserve">
-    <value>Challenges need an account. Sign in or create one in “Account”; the rest of StudyFlow works the same without it.</value>
+    <value>Challenges need an account. Sign in or create one in “Account”.</value>
   </data>
   <data name="ChallengeMessages_ParticipantLimit" xml:space="preserve">
     <value>A challenge can have at most {0} participants, including pending invitations.</value>
@@ -985,7 +982,7 @@
     <value>Badge: {0}</value>
   </data>
   <data name="Challenges_EmptyMessage" xml:space="preserve">
-    <value>Create one and invite your friends. Invitations you receive will also show up here.</value>
+    <value>Create one and invite your friends.</value>
   </data>
   <data name="Challenges_EmptyTitle" xml:space="preserve">
     <value>You don't have any challenges yet</value>
@@ -1009,7 +1006,7 @@
     <value>{0} invitations · open one to accept or decline</value>
   </data>
   <data name="Challenges_Intro" xml:space="preserve">
-    <value>One-week challenges with your friends: everyone sets their own goal in minutes and the group succeeds if everyone meets theirs. No leaderboards.</value>
+    <value>They last a week. Everyone picks their own goal in minutes, and the group succeeds if they all meet it.</value>
   </data>
   <data name="Challenges_InvitedBy" xml:space="preserve">
     <value>{0} invited you</value>
@@ -1132,7 +1129,7 @@
     <value>Your goal (minutes)</value>
   </data>
   <data name="CreateChallenge_Intro" xml:space="preserve">
-    <value>A challenge lasts one week. Each participant sets their goal in minutes and the group succeeds if everyone meets theirs.</value>
+    <value>It lasts a week. The group succeeds if everyone meets their goal.</value>
   </data>
   <data name="CreateChallenge_InviteHeading" xml:space="preserve">
     <value>Invite your friends</value>
@@ -1306,10 +1303,10 @@
     <value>{0}'s showcase</value>
   </data>
   <data name="FriendProfile_Unknown" xml:space="preserve">
-    <value>Your history is still saved on this device. Try again when you're online.</value>
+    <value>Try again when you're online.</value>
   </data>
   <data name="FriendProfile_UnknownAchievementCondition" xml:space="preserve">
-    <value>Update StudyFlow to see this achievement's details.</value>
+    <value>Update StudyFlow to see the details of this achievement</value>
   </data>
   <data name="FriendProfile_UnknownAchievementName" xml:space="preserve">
     <value>Achievement from another version of StudyFlow</value>
@@ -1426,7 +1423,7 @@
     <value>Creating the code…</value>
   </data>
   <data name="Friends_EmptyMessage" xml:space="preserve">
-    <value>Share your code or enter someone else's. Requests and friends will show up here.</value>
+    <value>Share your code or enter someone else's.</value>
   </data>
   <data name="Friends_EmptyTitle" xml:space="preserve">
     <value>No friends yet</value>
@@ -1471,7 +1468,7 @@
     <value>{0} requests · accept or decline</value>
   </data>
   <data name="Friends_Intro" xml:space="preserve">
-    <value>Add friends with an invitation code. They only see your display name; your history stays on this device.</value>
+    <value>Add friends with an invitation code. They only see your display name and what you share.</value>
   </data>
   <data name="Friends_InvitationCodeDescription" xml:space="preserve">
     <value>Your code: {0}</value>
@@ -1507,13 +1504,13 @@
     <value>You don't have an active code. Create one and share it: it expires after a few days and you can revoke it anytime.</value>
   </data>
   <data name="Friends_NoNetwork" xml:space="preserve">
-    <value>No internet connection. Friends needs a connection; the rest of StudyFlow works without one.</value>
+    <value>You're offline. Try again when you have an internet connection.</value>
   </data>
   <data name="Friends_NotNow" xml:space="preserve">
     <value>Not now</value>
   </data>
   <data name="Friends_NotSignedIn" xml:space="preserve">
-    <value>You need an account to add friends. Sign in or create one in “Account”; the rest of StudyFlow works the same without it.</value>
+    <value>You need an account to add friends. Sign in or create one in “Account”.</value>
   </data>
   <data name="Friends_OfferBlockMessage" xml:space="preserve">
     <value>Thanks, we'll review the report. Do you also want to block {0}? {1}</value>
@@ -1564,7 +1561,7 @@
     <value>New code created. The old one no longer works.</value>
   </data>
   <data name="Friends_RegenerateHint" xml:space="preserve">
-    <value>Replaces your code; the current one will stop working</value>
+    <value>Replaces your code. The current one will stop working.</value>
   </data>
   <data name="Friends_RegenerateMessage" xml:space="preserve">
     <value>Your current code will stop working: anyone who has it won't be able to use it to send you requests.</value>
@@ -1747,7 +1744,7 @@
     <value>Opens the Your data screen</value>
   </data>
   <data name="Main_EmptyMessage" xml:space="preserve">
-    <value>Create your first goal and StudyFlow will suggest what to study each day.</value>
+    <value>Create a goal and you'll see what to study each day here.</value>
   </data>
   <data name="Main_EmptyTitle" xml:space="preserve">
     <value>Start your study plan</value>
@@ -1828,7 +1825,7 @@
     <value>Change password</value>
   </data>
   <data name="PasswordReset_ChangePasswordHint" xml:space="preserve">
-    <value>Changes the password; then you'll sign in with the new one in Account</value>
+    <value>Changes the password. Then you'll sign in with the new one in Account.</value>
   </data>
   <data name="PasswordReset_ChangingDescription" xml:space="preserve">
     <value>Changing the password…</value>
@@ -1918,7 +1915,7 @@
     <value>Automatically share completed weekly goals</value>
   </data>
   <data name="Privacy_AutoShareWeeklyGoalsDetail" xml:space="preserve">
-    <value>Only the minutes of your overall weekly goal; never topics, goals or notes.</value>
+    <value>Only the minutes of your overall weekly goal. Never topics, goals or notes.</value>
   </data>
   <data name="Privacy_AutoShareWeeklyGoalsHint" xml:space="preserve">
     <value>Only the minutes of your overall goal are shared, never topics or notes</value>
@@ -1969,7 +1966,7 @@
     <value>Account deleted</value>
   </data>
   <data name="Privacy_DeleteHint" xml:space="preserve">
-    <value>Deletes your account permanently after asking you to confirm; your history stays on this device</value>
+    <value>Deletes your account permanently after asking you to confirm. Your history stays on this device.</value>
   </data>
   <data name="Privacy_DeleteIntro" xml:space="preserve">
     <value>Your account, email, display name, friends, requests and blocks are deleted right away. Reports are kept, unlinked from your account (they may include the display name you had at the time). This can't be undone.</value>
@@ -1978,7 +1975,7 @@
     <value>Your history, goals and notes stay on this device, and you can keep using StudyFlow without an account.</value>
   </data>
   <data name="Privacy_DeleteNoNetwork" xml:space="preserve">
-    <value>No internet connection. You need a connection to delete your account.</value>
+    <value>You're offline. You need an internet connection to delete your account.</value>
   </data>
   <data name="Privacy_DeletePasswordDescription" xml:space="preserve">
     <value>Your account password, to delete it</value>
@@ -1995,9 +1992,6 @@
   <data name="Privacy_GoToAccountHint" xml:space="preserve">
     <value>Goes back to the screen to sign in or create an account</value>
   </data>
-  <data name="Privacy_Intro" xml:space="preserve">
-    <value>Decide who can send you requests and what's shared automatically, manage blocked accounts, and delete your account if you need to.</value>
-  </data>
   <data name="Privacy_InvalidPassword" xml:space="preserve">
     <value>The password is incorrect.</value>
   </data>
@@ -2011,10 +2005,10 @@
     <value>You need an account</value>
   </data>
   <data name="Privacy_NoNetwork" xml:space="preserve">
-    <value>No internet connection. Privacy needs a connection; the rest of StudyFlow works without one.</value>
+    <value>You're offline. Try again when you have an internet connection.</value>
   </data>
   <data name="Privacy_NotSignedIn" xml:space="preserve">
-    <value>Privacy needs an account. Sign in or create one in “Account”; the rest of StudyFlow works just the same without it.</value>
+    <value>Privacy needs an account. Sign in or create one in “Account”.</value>
   </data>
   <data name="Privacy_Refresh" xml:space="preserve">
     <value>Refresh</value>
@@ -2074,7 +2068,7 @@
     <value>You've been signed out of your account. Sign in again in “Account” to see your privacy settings.</value>
   </data>
   <data name="Privacy_StaleData" xml:space="preserve">
-    <value>Showing the last known data; it may be out of date.</value>
+    <value>This is the last known data. It may be out of date.</value>
   </data>
   <data name="Privacy_Title" xml:space="preserve">
     <value>Privacy</value>
@@ -2092,7 +2086,7 @@
     <value>Couldn't unblock</value>
   </data>
   <data name="Privacy_UnblockHint" xml:space="preserve">
-    <value>They'll be able to send you requests again; the friendship isn't restored</value>
+    <value>They'll be able to send you requests again. The friendship isn't restored.</value>
   </data>
   <data name="Privacy_UnblockingDescription" xml:space="preserve">
     <value>Unblocking…</value>
@@ -2137,10 +2131,10 @@
     <value>Check them out in your profile.</value>
   </data>
   <data name="Profile_CelebrationTitle_One" xml:space="preserve">
-    <value>You unlocked an achievement!</value>
+    <value>You unlocked an achievement</value>
   </data>
   <data name="Profile_CelebrationTitle_Other" xml:space="preserve">
-    <value>You unlocked {0} achievements!</value>
+    <value>You unlocked {0} achievements</value>
   </data>
   <data name="Profile_DataChangedBlock" xml:space="preserve">
     <value>The data has changed and the profile has been updated. Check your alias and save it again.</value>
@@ -2149,7 +2143,7 @@
     <value>Edit alias</value>
   </data>
   <data name="Profile_Empty" xml:space="preserve">
-    <value>You haven't unlocked any achievements yet. Every study session counts.</value>
+    <value>No achievements yet. You get the first one when you finish a session.</value>
   </data>
   <data name="Profile_Feature" xml:space="preserve">
     <value>Feature</value>
@@ -2162,9 +2156,6 @@
   </data>
   <data name="Profile_Loading" xml:space="preserve">
     <value>Loading your profile</value>
-  </data>
-  <data name="Profile_LocalNote" xml:space="preserve">
-    <value>Your profile is local: it isn't an account and isn't shared.</value>
   </data>
   <data name="Profile_Locked" xml:space="preserve">
     <value>Not yet earned</value>
@@ -2425,13 +2416,10 @@
     <value>Edit reminder</value>
   </data>
   <data name="Reminders_EmptyMessage" xml:space="preserve">
-    <value>Add one and StudyFlow will let you know when it's time to study.</value>
+    <value>Add one with the time and days you want.</value>
   </data>
   <data name="Reminders_EmptyTitle" xml:space="preserve">
     <value>No reminders</value>
-  </data>
-  <data name="Reminders_Intro" xml:space="preserve">
-    <value>Choose what time and on which days you want StudyFlow to remind you to study.</value>
   </data>
   <data name="Reminders_LimitHint" xml:space="preserve">
     <value>Up to {0} reminders</value>
@@ -2575,7 +2563,7 @@
     <value>Asks for confirmation before leaving</value>
   </data>
   <data name="Room_LeaveHintOrganizer" xml:space="preserve">
-    <value>Asks for confirmation; the room will end for everyone</value>
+    <value>Asks for confirmation. The room will end for everyone.</value>
   </data>
   <data name="Room_LeaveMessage" xml:space="preserve">
     <value>You'll stop studying with the room. Your study time so far will be saved in your history.</value>
@@ -2641,7 +2629,7 @@
     <value>Couldn't create a new code</value>
   </data>
   <data name="Room_RegenerateHint" xml:space="preserve">
-    <value>Replaces the code; the current one will stop working</value>
+    <value>Replaces the code. The current one will stop working.</value>
   </data>
   <data name="Room_RegenerateMessage" xml:space="preserve">
     <value>The current code will stop working. People already inside stay in the room.</value>
@@ -2662,7 +2650,7 @@
     <value>Couldn't remove them</value>
   </data>
   <data name="Room_RemoveHint" xml:space="preserve">
-    <value>Asks for confirmation; they won't be able to rejoin</value>
+    <value>Asks for confirmation. They won't be able to rejoin.</value>
   </data>
   <data name="Room_RemoveMessage" xml:space="preserve">
     <value>{0} will leave the room and won't be able to rejoin with the code.</value>
@@ -2764,7 +2752,7 @@
     <value>Plan completed</value>
   </data>
   <data name="RoomMessages_ConnectionLost" xml:space="preserve">
-    <value>The room isn't responding; your study time keeps counting.</value>
+    <value>The room isn't responding. Your study time keeps counting.</value>
   </data>
   <data name="RoomMessages_DateTimeWeekdayFormat" xml:space="preserve">
     <value>dddd, MMMM d 'at' h:mm tt</value>
@@ -2842,7 +2830,7 @@
     <value>{0} min</value>
   </data>
   <data name="RoomMessages_NoNetwork" xml:space="preserve">
-    <value>There's no internet connection. Study rooms need a connection; the rest of StudyFlow works without one.</value>
+    <value>You're offline. Try again when you have an internet connection.</value>
   </data>
   <data name="RoomMessages_NotEnoughParticipants" xml:space="preserve">
     <value>At least 2 people need to be in the room to start.</value>
@@ -2860,7 +2848,7 @@
     <value>No session was saved because there was no study time.</value>
   </data>
   <data name="RoomMessages_NotSignedIn" xml:space="preserve">
-    <value>Study rooms need an account. Sign in or create one in “Account”; the rest of StudyFlow works the same without one.</value>
+    <value>Study rooms need an account. Sign in or create one in “Account”.</value>
   </data>
   <data name="RoomMessages_PausedBlockFormat" xml:space="preserve">
     <value>Paused · block {0} of {1}</value>
@@ -2896,7 +2884,7 @@
     <value>Your session has expired. Sign in again in “Account” to use study rooms.</value>
   </data>
   <data name="RoomMessages_SharedWithRoom" xml:space="preserve">
-    <value>The room sees your display name, whether you're online and whether you're in the room. Never your goal, its titles, notes or minutes. Study time is saved only on this device, in the goal you choose; breaks don't count.</value>
+    <value>The room sees your display name, whether you're online and whether you're in the room. Never your goal, its titles, notes or minutes. Study time is saved only on this device, in the goal you choose. Breaks don't count.</value>
   </data>
   <data name="RoomMessages_SpokenLessThanMinute" xml:space="preserve">
     <value>less than a minute left</value>
@@ -3019,13 +3007,13 @@
     <value>You're in a room</value>
   </data>
   <data name="Rooms_Intro" xml:space="preserve">
-    <value>Study together with a shared Pomodoro. The organizer sets the block plan and controls it; each person saves their study time in their own goal.</value>
+    <value>Study together with a shared Pomodoro. Each person's time is saved to their own goal.</value>
   </data>
   <data name="Rooms_JoinButton" xml:space="preserve">
     <value>Join</value>
   </data>
   <data name="Rooms_JoinCodeHint" xml:space="preserve">
-    <value>Eight letters or numbers; the hyphen is optional</value>
+    <value>Eight letters or numbers. The hyphen is optional.</value>
   </data>
   <data name="Rooms_JoinDescription" xml:space="preserve">
     <value>Join the room</value>
@@ -3094,7 +3082,7 @@
     <value>Open the room</value>
   </data>
   <data name="Rooms_OpenUntrackedRoomHint" xml:space="preserve">
-    <value>Opens the room; study time isn't saved on this device</value>
+    <value>Opens the room. Study time isn't saved on this device.</value>
   </data>
   <data name="Rooms_OtherDeviceRoom" xml:space="preserve">
     <value>Your account is still in a room this device isn't following. You can open it or leave it to create or join another one.</value>
@@ -3208,7 +3196,7 @@
     <value>Session note</value>
   </data>
   <data name="Session_NoteOptional" xml:space="preserve">
-    <value>Optional · saved when you finish</value>
+    <value>Optional</value>
   </data>
   <data name="Session_NotePlaceholder" xml:space="preserve">
     <value>Write a note about this session</value>
@@ -3301,7 +3289,7 @@
     <value>{0} min ago</value>
   </data>
   <data name="SharingMessages_NoNetwork" xml:space="preserve">
-    <value>There's no internet connection. Activity needs a connection; the rest of StudyFlow works without it.</value>
+    <value>You're offline. Try again when you have an internet connection.</value>
   </data>
   <data name="SharingMessages_NoReactions" xml:space="preserve">
     <value>No reactions</value>
@@ -3313,7 +3301,7 @@
     <value>Not shared</value>
   </data>
   <data name="SharingMessages_NotSignedIn" xml:space="preserve">
-    <value>Activity needs an account. Sign in or create one in “Account”; the rest of StudyFlow works the same without it.</value>
+    <value>Activity needs an account. Sign in or create one in “Account”.</value>
   </data>
   <data name="SharingMessages_NotUnlocked" xml:space="preserve">
     <value>You can only share achievements you've unlocked on this device.</value>
@@ -3349,10 +3337,10 @@
     <value>You've been signed out of your account. Sign in again in “Account” to see the activity.</value>
   </data>
   <data name="SharingMessages_StaleNoticeOtherDay" xml:space="preserve">
-    <value>Showing data from {0}; it may be out of date.</value>
+    <value>Data from {0}. It may be out of date.</value>
   </data>
   <data name="SharingMessages_StaleNoticeToday" xml:space="preserve">
-    <value>Showing data from {0}; it may be out of date.</value>
+    <value>Data from {0}. It may be out of date.</value>
   </data>
   <data name="SharingMessages_TimeFormat" xml:space="preserve">
     <value>h:mm tt</value>
@@ -3448,10 +3436,10 @@
     <value>Edit weekly goal</value>
   </data>
   <data name="StudyPlan_EmptyMessage" xml:space="preserve">
-    <value>Create a topic and its first goal to start studying.</value>
+    <value>Create a topic and its first goal.</value>
   </data>
   <data name="StudyPlan_EmptyTitle" xml:space="preserve">
-    <value>Your journey starts here</value>
+    <value>No goals yet</value>
   </data>
   <data name="StudyPlan_ErrorTitle" xml:space="preserve">
     <value>Error</value>
@@ -3469,10 +3457,10 @@
     <value>The goal has been added to your plan.</value>
   </data>
   <data name="StudyPlan_GoalArchived" xml:space="preserve">
-    <value>Goal archived.</value>
+    <value>Goal archived</value>
   </data>
   <data name="StudyPlan_GoalCompleted" xml:space="preserve">
-    <value>Goal completed. Great job!</value>
+    <value>Goal completed</value>
   </data>
   <data name="StudyPlan_GoalDescription" xml:space="preserve">
     <value>Goal name</value>
@@ -3643,7 +3631,7 @@
     <value>Time for a {0}-min break.</value>
   </data>
   <data name="StudySession_AlertBlockDoneTitle" xml:space="preserve">
-    <value>Block {0} done!</value>
+    <value>Block {0} done</value>
   </data>
   <data name="StudySession_AlertBreakEndMessage" xml:space="preserve">
     <value>Block {0} starts: {1} min of study.</value>
@@ -3679,7 +3667,7 @@
     <value>{0}: {1} of {2} that week.</value>
   </data>
   <data name="StudyStats_GoalMet" xml:space="preserve">
-    <value>Goal met!</value>
+    <value>Goal met</value>
   </data>
   <data name="StudyStats_GoalProgress" xml:space="preserve">
     <value>{0} / {1} min</value>
@@ -3760,7 +3748,7 @@
     <value>Study with your friends</value>
   </data>
   <data name="Together_WelcomeMessage" xml:space="preserve">
-    <value>An account is optional and your history is never uploaded.</value>
+    <value>You need an account to add friends, take on challenges and join rooms.</value>
   </data>
   <data name="Together_CreateAccount" xml:space="preserve">
     <value>Create account</value>
@@ -3835,7 +3823,7 @@
     <value>Set a weekly goal in Plan to see how much is left.</value>
   </data>
   <data name="Main_HeroGoalMet" xml:space="preserve">
-    <value>You have met your weekly goal!</value>
+    <value>Weekly goal met</value>
   </data>
   <data name="Main_HeroRemaining_One" xml:space="preserve">
     <value>{0} left to reach your weekly goal</value>
@@ -4084,7 +4072,7 @@
     <value>You're not in a room yet</value>
   </data>
   <data name="Rooms_EmptyMessage" xml:space="preserve">
-    <value>Create a room with your block plan or join with a code someone sent you.</value>
+    <value>Create a room or join with a code someone sent you.</value>
   </data>
   <data name="Rooms_OpenCreateHint" xml:space="preserve">
     <value>Opens the form to create a room</value>
@@ -4120,10 +4108,10 @@
     <value>Couldn't open the tab. Try again.</value>
   </data>
   <data name="Session_SummaryTitle" xml:space="preserve">
-    <value>Session complete!</value>
+    <value>Session saved</value>
   </data>
-  <data name="Session_SummaryMinutesCaption" xml:space="preserve">
-    <value>studied in this session</value>
+  <data name="Session_SummaryMinutesDescription" xml:space="preserve">
+    <value>{0} of study</value>
   </data>
   <data name="Session_SummaryWeeklyGoal" xml:space="preserve">
     <value>Weekly goal</value>
@@ -4312,7 +4300,7 @@
     <value>What would you like to study?</value>
   </data>
   <data name="Welcome_GoalIntro" xml:space="preserve">
-    <value>Set your first goal. You can edit it later in Plan.</value>
+    <value>You can change it later in Plan.</value>
   </data>
   <data name="Welcome_Weekly" xml:space="preserve">
     <value>How much time do you have each week?</value>
@@ -4333,7 +4321,7 @@
     <value>Open the timer when you’re ready to start.</value>
   </data>
   <data name="Welcome_NoGoal" xml:space="preserve">
-    <value>Your study space is ready</value>
+    <value>All set</value>
   </data>
   <data name="Welcome_NoGoalIntro" xml:space="preserve">
     <value>You can create your first goal on Today whenever you like.</value>
@@ -4351,7 +4339,7 @@
     <value>Couldn’t complete this step. Try again.</value>
   </data>
   <data name="Welcome_Busy" xml:space="preserve">
-    <value>Preparing your study space</value>
+    <value>Loading</value>
   </data>
   <data name="Heatmap_Compact" xml:space="preserve">
     <value>The map shows the last 26 weeks.</value>
@@ -4366,10 +4354,10 @@
     <value>Take a {0} min break</value>
   </data>
   <data name="Session_TakeBreakHint" xml:space="preserve">
-    <value>Pauses the session; the break doesn't count as study time</value>
+    <value>Pauses the session. The break doesn't count as study time.</value>
   </data>
   <data name="Session_BreakSuggestion" xml:space="preserve">
-    <value>You've been studying for {0} straight. A short break will help you regain focus.</value>
+    <value>You've been studying for {0} straight. Take a break if you need one.</value>
   </data>
   <data name="Session_BreakRemaining" xml:space="preserve">
     <value>Break: {0} left</value>
@@ -4384,13 +4372,13 @@
     <value>Tasks for this session</value>
   </data>
   <data name="Session_TasksEmpty" xml:space="preserve">
-    <value>List what you want to cover and tick it off as you go. Anything unfinished stays for next time.</value>
+    <value>Anything you don't finish stays for next time</value>
   </data>
   <data name="Session_TasksProgress" xml:space="preserve">
     <value>{0} of {1} completed</value>
   </data>
   <data name="Session_TasksAllDone" xml:space="preserve">
-    <value>All done!</value>
+    <value>All done</value>
   </data>
   <data name="Session_TaskPlaceholder" xml:space="preserve">
     <value>Add a topic or a task</value>

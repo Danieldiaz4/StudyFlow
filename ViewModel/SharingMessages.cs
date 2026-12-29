@@ -49,7 +49,7 @@ public static class SharingMessages
         _ => FriendsViewModel.UnexpectedErrorMessage
     };
 
-    /// <summary>«Mostrando los datos de las 18:30; pueden no estar actualizados.» (con la fecha si no es de hoy).</summary>
+    /// <summary>«Datos de las 18:30. Puede que no estén actualizados.» (con la fecha si no es de hoy).</summary>
     public static string BuildStaleNotice(DateTimeOffset retrievedAtUtc, TimeProvider time)
     {
         var zone = time.LocalTimeZone;

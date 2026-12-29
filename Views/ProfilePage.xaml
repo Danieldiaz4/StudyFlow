@@ -15,12 +15,11 @@
         <CollectionView.Header>
             <helpers:ContentColumn>
                 <VerticalStackLayout Padding="{OnIdiom Default='0,16,0,16', Desktop='0,24,0,16'}" Spacing="16">
-                    <!-- Persona: avatar de 72 (decorativo, al lado va el nombre), nombre, nota local y «Editar alias». -->
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
-                        <helpers:AvatarView Grid.RowSpan="2" Size="72" IsSelf="True" Name="{Binding AvatarName}" Seed="{Binding AvatarSeed}"
+                    <!-- Persona: avatar de 72 (decorativo, al lado va el nombre), nombre y «Editar alias». -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <helpers:AvatarView Size="72" IsSelf="True" Name="{Binding AvatarName}" Seed="{Binding AvatarSeed}"
                                             VerticalOptions="Start" AutomationProperties.IsInAccessibleTree="False" />
-                        <Label Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource Title1}" VerticalOptions="End" SemanticProperties.HeadingLevel="Level1" />
-                        <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.Profile_LocalNote}" Style="{StaticResource BodyMuted}" />
+                        <Label Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource Title1}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
                     </Grid>
                     <Button Text="{x:Static res:AppResources.Profile_EditAlias}" Command="{Binding EditAliasCommand}" Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
                     <Label IsVisible="{Binding HasSharingNotice}" Text="{Binding SharingNotice}" Style="{StaticResource Footnote}" />
