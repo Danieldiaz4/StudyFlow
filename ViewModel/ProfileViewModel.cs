@@ -686,8 +686,8 @@ public sealed class AchievementItem(AchievementProgress value, bool featured, Ti
         if (value.Definition.Condition == AchievementCondition.WeeklyGoal)
             return string.Format(CultureInfo.CurrentCulture, AppResources.Profile_WeeklyGoalProgress,
                 Progress.ToString("P0", CultureInfo.CurrentCulture));
-        // Un logro ya ganado se muestra completo aunque después se borren sesiones.
-        var current = IsUnlocked ? Math.Max(value.Current, value.Target) : value.Current;
+        // Un logro ya ganado se muestra justo completo: ni «11 de 1» ni a medias si después se borran sesiones.
+        var current = IsUnlocked ? value.Target : value.Current;
         // El tiempo va en horas y minutos; los minutos se truncan para no dar por alcanzado el umbral antes de tiempo.
         return value.Definition.Condition == AchievementCondition.Seconds
             ? string.Format(CultureInfo.CurrentCulture, AppResources.Profile_ProgressOf,

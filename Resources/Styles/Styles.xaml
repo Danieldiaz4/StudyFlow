@@ -270,6 +270,12 @@
         <Setter Property="Padding" Value="{OnIdiom Default='20,0', Desktop='24,0'}" />
     </Style>
 
+    <!-- Columna de las filas del historial. La página la redefine en sus recursos si la cabecera de su lista usa otros
+         márgenes u otro ancho, para que cabecera y filas compartan los dos bordes (la plantilla la lee con DynamicResource). -->
+    <Style x:Key="HistoryColumn" TargetType="helpers:ContentColumn">
+        <Setter Property="Padding" Value="{OnIdiom Default='20,0', Desktop='24,0'}" />
+    </Style>
+
     <!-- Pantallas con pestañas: arriba 56 en el móvil (§6); en escritorio, 32 arriba y 40 abajo (§7). -->
     <Style x:Key="ScreenColumn" TargetType="helpers:ContentColumn">
         <Setter Property="Padding" Value="{OnIdiom Default='20,56,20,32', Desktop='24,32,24,40'}" />
@@ -565,7 +571,7 @@
          (StudySession.IsLastInHistory) cierra la tarjeta con las esquinas inferiores redondeadas; la cabecera de la lista
          pone la parte de arriba. -->
     <DataTemplate x:Key="SessionHistoryRowTemplate" x:DataType="models:StudySession">
-        <helpers:ContentColumn>
+        <helpers:ContentColumn Style="{DynamicResource HistoryColumn}">
             <Border Style="{StaticResource HistoryRow}">
                 <Border.Triggers>
                     <DataTrigger TargetType="Border" Binding="{Binding IsLastInHistory}" Value="True">

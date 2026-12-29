@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using StudyFlow.Helpers;
+using Page = Microsoft.UI.Xaml.Controls.Page;
 using WinBrush = Microsoft.UI.Xaml.Media.SolidColorBrush;
 using WinThickness = Microsoft.UI.Xaml.Thickness;
 using WinVisibility = Microsoft.UI.Xaml.Visibility;
@@ -22,6 +23,7 @@ namespace StudyFlow.Platforms.Windows.Helpers;
 /// - Cada fila exponía a UI Automation el nombre de la clase de su dato: ahora expone el título de la sección.
 /// - El título de la barra de Shell (Juntos, Tú, Sesión…) quedaba pegado al borde: sigue el margen lateral del contenido.
 /// - El título de la ventana (se ve sin el menú, en el modo enfoque) salía blanco con el tema claro.
+/// - Tras la barra de título se veía el gris de WinUI, solo desde donde acaba el menú: ahora sigue el fondo de la página.
 /// Los recursos van en el <c>NavigationView</c> raíz: en escritorio no hay pestañas superiores nativas (Juntos usa su
 /// propia barra), así que no afectan a otra cosa.
 /// </summary>
@@ -96,6 +98,17 @@ public static class ShellMenuHandlers
         };
         AlignToolbarTitle(menu);
         FollowThemeInWindowTitle(menu);
+        menu.ActualThemeChanged += (sender, _) => PaintBehindTitleBar(sender);
+        PaintBehindTitleBar(menu);
+    }
+
+    // La barra de título de MAUI es transparente y deja ver la página raíz de la ventana. El color es el Bg de las páginas.
+    private static void PaintBehindTitleBar(FrameworkElement menu)
+    {
+        if (menu.XamlRoot?.Content is not { } root || FindDescendant<Page>(root, "RootPage") is not { } page) return;
+        var key = menu.ActualTheme == ElementTheme.Dark ? "BgDark" : "BgLight";
+        if (Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color)
+            page.Background = new WinBrush(color.ToWindowsColor());
     }
 
     // Título de la ventana (AppTitle de MAUI): está enlazado a un pincel que MAUI lee al activar la ventana y que no sigue

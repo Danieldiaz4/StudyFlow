@@ -29,7 +29,14 @@
     <Grid>
         <VerticalStackLayout x:Name="Sections" IsVisible="{Binding ShowTimer}" Spacing="24">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <Label Text="{Binding TopicName}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                <!-- Centrado con el anillo: ocupa las dos columnas y, con «Enfoque» a la vista, deja su ancho libre a cada lado. -->
+                <Label Grid.ColumnSpan="2" Text="{Binding TopicName}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding HasStarted}" Value="True">
+                            <Setter Property="Margin" Value="108,0" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
                 <Button Grid.Column="1" Text="{x:Static res:AppResources.Focus_Enter}" Style="{StaticResource SoftActionButton}"
                         Command="{Binding ToggleFocusCommand}" IsVisible="{Binding HasStarted}"
                         ToolTipProperties.Text="{OnPlatform WinUI='F'}" SemanticProperties.Hint="{x:Static res:AppResources.Focus_EnterHint}" />

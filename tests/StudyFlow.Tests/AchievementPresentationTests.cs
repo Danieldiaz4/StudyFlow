@@ -44,4 +44,11 @@ public sealed class AchievementPresentationTests
         // Un logro ya ganado se muestra completo aunque el progreso actual sea 0.
         Assert.Equal("10 h de 10 h", Item("hours-10", current: 0, unlocked: true).ProgressLabel);
     }
+
+    [Fact]
+    public void ProgressLabel_UnlockedAboveTarget_ShowsTarget()
+    {
+        // Con 11 sesiones, el logro de la primera mostraba «11 de 1».
+        Assert.Equal("1 de 1", Item("first-session", current: 11, unlocked: true).ProgressLabel);
+    }
 }

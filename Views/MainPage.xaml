@@ -338,7 +338,6 @@
                             <VerticalStackLayout Spacing="8">
                                 <Label Text="{x:Static res:AppResources.Reminders_Title}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
                                 <Label Text="{Binding RemindersSummary}" Style="{StaticResource BodyMuted}" SemanticProperties.Description="{Binding RemindersDescription}" />
-                                <Label Text="{x:Static res:AppResources.Reminders_UnsupportedNote}" Style="{StaticResource Footnote}" IsVisible="{Binding ShowRemindersPlatformNote}" />
                                 <Button Text="{x:Static res:AppResources.Main_OpenReminders}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" Margin="0,4,0,0"
                                         Command="{Binding OpenRemindersCommand}" SemanticProperties.Hint="{x:Static res:AppResources.Profile_RemindersHint}" />
                             </VerticalStackLayout>

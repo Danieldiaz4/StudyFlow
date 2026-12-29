@@ -11,6 +11,11 @@
              Title="{x:Static res:AppResources.Shell_Plan}"
              Shell.NavBarIsVisible="False">
     <ContentPage.Resources>
+        <!-- Filas del historial con el mismo ancho máximo que la cabecera del detalle. -->
+        <Style x:Key="HistoryColumn" TargetType="helpers:ContentColumn">
+            <Setter Property="MaxContentWidth" Value="760" />
+            <Setter Property="Padding" Value="24,0" />
+        </Style>
         <!-- Raíz (§9): en Compacto y Medio, solo la lista; en Expandido, la lista de 400 y el detalle (lista y detalle). A 1008 de ventana el menú lateral deja 776 a la página: el detalle se queda con unos 376. -->
         <Style x:Key="PlanLayout" TargetType="Grid">
             <Setter Property="RowDefinitions" Value="Auto,*" />

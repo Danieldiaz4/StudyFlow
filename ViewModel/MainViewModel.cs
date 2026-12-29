@@ -198,9 +198,8 @@ public sealed class MainViewModel : BaseViewModel
     public string WeekTotalLabel => string.Format(CultureInfo.CurrentCulture, AppResources.Main_WeekTotal,
         StudyStatsService.FormatDuration(StudyStatsService.ToMinutes(_weekSeconds)));
     public string WeekBarsDescription { get => _weekBarsDescription; private set => SetProperty(ref _weekBarsDescription, value); }
-    public bool HasReminders => _reminders is not null;
-    /// <summary>En Windows los avisos no llegan: se dice junto al resumen.</summary>
-    public bool ShowRemindersPlatformNote => _reminders is { IsSupported: false };
+    /// <summary>Solo donde los avisos llegan (Android e iOS): en Windows la tarjeta no se muestra.</summary>
+    public bool HasReminders => _reminders is { IsSupported: true };
     public string RemindersSummary { get => _remindersSummary; private set => SetProperty(ref _remindersSummary, value); }
     public string RemindersDescription { get => _remindersDescription; private set => SetProperty(ref _remindersDescription, value); }
 
@@ -535,7 +534,7 @@ public sealed class MainViewModel : BaseViewModel
     /// <summary>El mismo resumen que la fila Recordatorios de Tú (<see cref="ProfileViewModel.DescribeReminders"/>).</summary>
     private async Task LoadRemindersSummaryAsync()
     {
-        if (_reminders is null) return;
+        if (_reminders is not { IsSupported: true }) return;
         try
         {
             var reminders = await _reminders.GetRemindersAsync();
