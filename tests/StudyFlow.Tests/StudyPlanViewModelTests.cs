@@ -38,6 +38,24 @@ public sealed class StudyPlanViewModelTests : IAsyncDisposable
         return _viewModel.Topics.SelectMany(g => g).Single(g => g.Title == title);
     }
 
+    [Fact]
+    public async Task PlanBlockCommand_WindowsAndActiveGoal_AddsBlockOnTheChosenDay()
+    {
+        var goal = await AddGoalAsync("SQL", "Índices");
+        await _viewModel.PlanBlockCommand.ExecuteAsync(goal);
+        Assert.Empty(_dialogs.Choices);
+
+        var plan = new WeekPlanService(_database.Db, _time, isSupported: true);
+        var viewModel = new StudyPlanViewModel(_database.Db, _session, new StudyStatsService(_database.Db, _time), _dialogs, _navigation, _haptics,
+            NullLogger<StudyPlanViewModel>.Instance, new KeyboardShortcutDispatcher(), weekPlan: plan);
+        _dialogs.ChooseResults.Enqueue(StudyBlockPrompt.LongDay(plan.LastDay));
+        _dialogs.ChooseResults.Enqueue("25 min");
+        await viewModel.PlanBlockCommand.ExecuteAsync(goal);
+
+        var block = Assert.Single((await plan.LoadAsync()).Blocks).Block;
+        Assert.Equal((goal.Id, plan.LastDay, 25), (block.GoalId, block.Date, block.Minutes));
+    }
+
     [Theory]
     [InlineData("", "objetivo")]
     [InlineData("tema", " ")]

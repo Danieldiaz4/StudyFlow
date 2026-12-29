@@ -4,12 +4,12 @@ using StudyFlow.Resources.Strings;
 
 namespace StudyFlow.Data;
 
-/// <summary>Inicializa SQLite y centraliza las operaciones de temas, objetivos, sesiones y sus tareas, metas semanales, recordatorios, logros, la cola social y la sala en curso.</summary>
+/// <summary>Inicializa SQLite y centraliza las operaciones de temas, objetivos, sesiones y sus tareas, bloques planificados, metas semanales, recordatorios, logros, la cola social y la sala en curso.</summary>
 public sealed class DBManager(string databasePath)
 {
     public const string FileName = "studyflow.db3";
     /// <summary>Versión del esquema (<c>PRAGMA user_version</c>). Al cambiar tablas, súbela y añade su paso en <see cref="Migrate"/>.</summary>
-    public const int SchemaVersion = 12;
+    public const int SchemaVersion = 13;
 
     // Tablas que identifican una BD de StudyFlow desde v0 (antes del versionado ya existían).
     private static readonly string[] RequiredTables = [nameof(StudyTopic), nameof(StudyGoal), "StudySessions"];
@@ -99,6 +99,8 @@ public sealed class DBManager(string databasePath)
         if (version < 11) connection.CreateTable<SessionTask>();
         // v12: duración de la sesión Libre en curso (las que ya estaban abiertas quedan sin límite).
         if (version < 12) connection.CreateTable<ActiveStudySession>();
+        // v13: bloques planificados de la semana.
+        if (version < 13) connection.CreateTable<StudyBlock>();
         connection.Execute($"PRAGMA user_version = {SchemaVersion}");
     }
 
@@ -179,6 +181,7 @@ public sealed class DBManager(string databasePath)
                 connection.Delete<StudyGoal>(goal.Id);
                 connection.Execute(
                     $"DELETE FROM {SessionTasksTable} WHERE {nameof(SessionTask.GoalId)} = ? AND {nameof(SessionTask.SessionId)} IS NULL", goal.Id);
+                connection.Execute($"DELETE FROM {StudyBlocksTable} WHERE {nameof(StudyBlock.GoalId)} = ?", goal.Id);
                 IncrementAchievementRevision(connection);
             }).ConfigureAwait(false);
         }
@@ -283,6 +286,108 @@ public sealed class DBManager(string databasePath)
     public Task DeleteSessionTaskAsync(string id) =>
         WithAchievementsAsync(() => _database.ExecuteAsync(
             $"DELETE FROM {SessionTasksTable} WHERE {nameof(SessionTask.Id)} = ? AND {nameof(SessionTask.SessionId)} IS NULL", id));
+
+    private const string StudyBlocksTable = "StudyBlocks";
+
+    /// <summary>
+    /// Bloques planificados de <paramref name="firstDay"/> a <paramref name="lastDay"/> (incluidos) y, en la misma consulta,
+    /// los de días anteriores a <paramref name="today"/> sin revisar. Por día y, dentro de él, en el orden en que se crearon.
+    /// </summary>
+    public async Task<List<StudyBlock>> GetStudyBlocksAsync(DateTime firstDay, DateTime lastDay, DateTime today)
+    {
+        await InitializeAsync().ConfigureAwait(false);
+        return await _database.QueryAsync<StudyBlock>(
+            $"SELECT * FROM {StudyBlocksTable} WHERE ({nameof(StudyBlock.Day)} >= ? AND {nameof(StudyBlock.Day)} <= ?) " +
+            $"OR ({nameof(StudyBlock.Day)} < ? AND {nameof(StudyBlock.IsReviewed)} = 0) " +
+            $"ORDER BY {nameof(StudyBlock.Day)}, {nameof(StudyBlock.CreatedAtUtc)}, rowid",
+            StudyBlock.DayKey(firstDay), StudyBlock.DayKey(lastDay), StudyBlock.DayKey(today)).ConfigureAwait(false);
+    }
+
+    public async Task<int> CountStudyBlocksAsync(DateTime day)
+    {
+        await InitializeAsync().ConfigureAwait(false);
+        return await _database.ExecuteScalarAsync<int>(
+            $"SELECT COUNT(*) FROM {StudyBlocksTable} WHERE {nameof(StudyBlock.Day)} = ?", StudyBlock.DayKey(day)).ConfigureAwait(false);
+    }
+
+    // Las escrituras de bloques comparten exclusión con la restauración, como las de tareas.
+    public Task AddStudyBlockAsync(StudyBlock block) => WithAchievementsAsync(() => _database.InsertAsync(block));
+
+    public Task SetStudyBlockMinutesAsync(string id, int minutes) =>
+        WithAchievementsAsync(() => _database.ExecuteAsync(
+            $"UPDATE {StudyBlocksTable} SET {nameof(StudyBlock.Minutes)} = ? WHERE {nameof(StudyBlock.Id)} = ?", minutes, id));
+
+    /// <summary>
+    /// Pasa bloques a otro día en una transacción. Con minutos ya estudiados, el bloque original se queda en su día con esos
+    /// minutos y solo se mueve lo que falta. Se añaden al final del día, tras lo que ya tenía. Los que ya no existen se ignoran.
+    /// </summary>
+    public Task MoveStudyBlocksAsync(IReadOnlyCollection<(string Id, int StudiedMinutes)> blocks, DateTime day, DateTime movedAtUtc) =>
+        WithAchievementsAsync(async () =>
+        {
+            await _database.RunInTransactionAsync(connection =>
+            {
+                foreach (var (id, studied) in blocks)
+                {
+                    if (connection.Find<StudyBlock>(id) is not { } block) continue;
+                    if (studied > 0 && studied < block.Minutes)
+                    {
+                        connection.Insert(new StudyBlock
+                        {
+                            GoalId = block.GoalId, Date = day, Minutes = block.Minutes - studied, CreatedAtUtc = movedAtUtc
+                        });
+                        block.Minutes = studied;
+                    }
+                    else
+                    {
+                        block.Date = day;
+                        block.CreatedAtUtc = movedAtUtc;
+                        block.IsReviewed = false;
+                    }
+                    connection.Update(block);
+                }
+            }).ConfigureAwait(false);
+            return true;
+        });
+
+    public Task DeleteStudyBlocksAsync(IReadOnlyCollection<string> ids) =>
+        WithAchievementsAsync(async () =>
+        {
+            await _database.RunInTransactionAsync(connection =>
+            {
+                foreach (var id in ids) connection.Delete<StudyBlock>(id);
+            }).ConfigureAwait(false);
+            return true;
+        });
+
+    /// <summary>Da por revisados los bloques de días anteriores a <paramref name="today"/>.</summary>
+    public Task MarkPastStudyBlocksReviewedAsync(DateTime today) =>
+        WithAchievementsAsync(() => _database.ExecuteAsync(
+            $"UPDATE {StudyBlocksTable} SET {nameof(StudyBlock.IsReviewed)} = 1 " +
+            $"WHERE {nameof(StudyBlock.Day)} < ? AND {nameof(StudyBlock.IsReviewed)} = 0", StudyBlock.DayKey(today)));
+
+    /// <summary>
+    /// Segundos estudiados por fecha local de inicio y objetivo, ambos días incluidos. Como en
+    /// <see cref="GetDailyStudySecondsAsync"/>, cada sesión cuenta entera para el día en que empezó.
+    /// </summary>
+    public async Task<Dictionary<(DateTime Day, string GoalId), int>> GetStudiedSecondsByDayAndGoalAsync(
+        DateTime firstDay, DateTime lastDay, TimeZoneInfo zone)
+    {
+        await InitializeAsync().ConfigureAwait(false);
+        var fromUtc = DateTime.SpecifyKind(firstDay.Date, DateTimeKind.Utc).AddHours(-14);
+        var toUtc = DateTime.SpecifyKind(lastDay.Date, DateTimeKind.Utc).AddDays(1).AddHours(14);
+        var sessions = await _database.QueryAsync<GoalSessionTime>(
+            $"SELECT {nameof(StudySession.GoalId)}, {nameof(StudySession.StartedAtUtc)}, {nameof(StudySession.DurationSeconds)} " +
+            $"FROM StudySessions WHERE {nameof(StudySession.StartedAtUtc)} >= ? AND {nameof(StudySession.StartedAtUtc)} < ? " +
+            $"AND {nameof(StudySession.DurationSeconds)} > 0", fromUtc.Ticks, toUtc.Ticks).ConfigureAwait(false);
+        var totals = new Dictionary<(DateTime Day, string GoalId), int>();
+        foreach (var session in sessions)
+        {
+            var day = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(session.StartedAtUtc, DateTimeKind.Utc), zone).Date;
+            if (day < firstDay.Date || day > lastDay.Date) continue;
+            totals[(day, session.GoalId)] = totals.GetValueOrDefault((day, session.GoalId)) + session.DurationSeconds;
+        }
+        return totals;
+    }
 
     // Solo cambia «por empezar»: un objetivo completado o archivado conserva su estado.
     private static void MarkGoalInProgress(SQLiteConnection connection, string goalId) =>
@@ -856,7 +961,7 @@ public sealed class DBManager(string databasePath)
                 connection.CreateTables(CreateFlags.None, typeof(StudyTopic), typeof(StudyGoal), typeof(StudySession),
                     typeof(ActiveStudySession), typeof(WeeklyGoal), typeof(WeeklyGoalHistory), typeof(StudyReminder),
                     typeof(AchievementUnlock), typeof(LocalProfile), typeof(FeaturedAchievement), typeof(AchievementEvaluationState),
-                    typeof(SocialOutboxEntry), typeof(ActiveRoomSession), typeof(SessionTask));
+                    typeof(SocialOutboxEntry), typeof(ActiveRoomSession), typeof(SessionTask), typeof(StudyBlock));
                 NormalizeRestoredAchievements(connection);
                 connection.Execute($"DELETE FROM {nameof(ActiveStudySession)}");
                 // La cola social y la sala en curso están ligadas a la cuenta y al momento: restaurar una copia las deja vacías.

@@ -131,6 +131,9 @@ namespace StudyFlow
             builder.Services.AddSingleton<StudyReminderService>();
             builder.Services.AddSingleton<StudyStatsService>();
             builder.Services.AddSingleton<WelcomeService>();
+            // La semana planificada solo se usa en Windows; la tabla es común para que las copias sirvan en todas.
+            builder.Services.AddSingleton(sp => new WeekPlanService(sp.GetRequiredService<DBManager>(),
+                sp.GetRequiredService<TimeProvider>(), isSupported: OperatingSystem.IsWindows()));
             builder.Services.AddSingleton<PomodoroSettingsService>();
             builder.Services.AddSingleton<ThemeService>();
             builder.Services.AddSingleton<SoundSettingsService>();

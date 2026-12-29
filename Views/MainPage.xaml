@@ -82,7 +82,7 @@
         <ScrollView.Behaviors>
             <helpers:FadeInBehavior />
         </ScrollView.Behaviors>
-        <helpers:ContentColumn Style="{StaticResource WideScreenColumn}">
+        <helpers:ContentColumn x:Name="Column" Style="{StaticResource WideScreenColumn}">
             <VerticalStackLayout Spacing="20">
                 <!-- Cabecera: en móvil, avatar de 44 que abre Tú; en escritorio, «Nuevo objetivo  Ctrl+N» (Tú está en el menú). -->
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">

@@ -543,6 +543,10 @@
                                             </Button.Triggers>
                                         </Button>
                                         <HorizontalStackLayout Style="{StaticResource DetailSecondCell}" Spacing="8">
+                                            <!-- Solo en Windows: añade un bloque de este objetivo a la semana de Hoy. -->
+                                            <Button Text="{x:Static helpers:Icons.Schedule}" Style="{StaticResource IconButton}"
+                                                    IsVisible="{Binding CanPlanSelectedGoal}" Command="{Binding PlanBlockCommand}" CommandParameter="{Binding SelectedGoal}"
+                                                    SemanticProperties.Description="{x:Static res:AppResources.WeekPlan_AddToWeek}" ToolTipProperties.Text="{x:Static res:AppResources.WeekPlan_AddToWeek}" />
                                             <Button Text="{x:Static helpers:Icons.Edit}" Style="{StaticResource IconButton}"
                                                     IsVisible="{Binding SelectedGoal.IsNotArchived}" Command="{Binding EditCommand}" CommandParameter="{Binding SelectedGoal}"
                                                     SemanticProperties.Description="{x:Static res:AppResources.Common_Edit}" ToolTipProperties.Text="{x:Static res:AppResources.Common_Edit}" />

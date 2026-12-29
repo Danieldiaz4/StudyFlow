@@ -160,6 +160,35 @@ public sealed class SessionViewModelTests : IAsyncDisposable
         viewModel.Suspend();
     }
 
+    [Fact]
+    public async Task PlannedMinutes_PomodoroRemembered_OpensFreeWithoutSavingAndChosenDurationWins()
+    {
+        _settings.SaveMode(SessionMode.Pomodoro);
+        _settings.SaveFreeMinutes(90);
+        var viewModel = CreateFor(_database.Db, _session);
+        viewModel.ApplyQueryAttributes(new Dictionary<string, object>
+        {
+            [SessionViewModel.GoalParameter] = _goal, [SessionViewModel.MinutesParameter] = 35
+        });
+        await viewModel.InitializeAsync();
+        viewModel.Suspend();
+        await viewModel.InitializeAsync();
+
+        Assert.Equal((SessionMode.Libre, 35, false), (_session.Mode, _session.FreeMinutes, _session.HasStarted));
+        Assert.Equal((SessionMode.Pomodoro, 90), (_settings.Mode, _settings.FreeMinutes));
+
+        _dialogs.ChooseResults.Enqueue("25 min");
+        await viewModel.EditFreeDurationCommand.ExecuteAsync();
+        viewModel.Suspend();
+        await viewModel.InitializeAsync();
+        Assert.Equal((SessionMode.Libre, 25), (_session.Mode, _session.FreeMinutes));
+
+        await viewModel.StartCommand.ExecuteAsync();
+        await viewModel.FinishCommand.ExecuteAsync();
+        Assert.Equal(SessionMode.Pomodoro, _session.Mode);
+        viewModel.Suspend();
+    }
+
     // ===================== Modo Pomodoro =====================
 
     [Fact]

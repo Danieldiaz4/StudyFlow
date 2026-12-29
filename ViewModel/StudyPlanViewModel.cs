@@ -31,6 +31,7 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
     private readonly IHapticService _haptics;
     private readonly ILogger<StudyPlanViewModel> _logger;
     private readonly IKeyboardShortcutService _shortcuts;
+    private readonly WeekPlanService? _weekPlan;
     private bool _loaded;
     // DBManager.DataGeneration de la última carga completa.
     private int _loadedGeneration;
@@ -139,6 +140,8 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
     /// <summary>En móvil y tablet, «Más acciones» en cada tarjeta; en escritorio las acciones están en el detalle.</summary>
     public bool ShowCardMenu => !_isSplitView;
     public StudyGoal? SelectedGoal => _selectedGoal;
+    /// <summary>Se puede añadir el objetivo elegido a la semana de Hoy (solo en Windows y si está activo).</summary>
+    public bool CanPlanSelectedGoal => CanPlan(_selectedGoal);
     public string SelectedTopicName => _selectedGoal is { } goal
         ? Topics.FirstOrDefault(t => t.Topic.Id == goal.TopicId)?.Name ?? string.Empty
         : string.Empty;
@@ -185,6 +188,8 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
     public AsyncRelayCommand<StudyGoal> ArchiveCommand { get; }
     public AsyncRelayCommand<StudyGoal> UnarchiveCommand { get; }
     public AsyncRelayCommand<StudyGoal> StartSessionCommand { get; }
+    /// <summary>Añade un bloque del objetivo a la semana de Hoy: pide el día y los minutos.</summary>
+    public AsyncRelayCommand<StudyGoal> PlanBlockCommand { get; }
     public AsyncRelayCommand EditGlobalWeeklyGoalCommand { get; }
     public AsyncRelayCommand<TopicGroup> EditTopicWeeklyGoalCommand { get; }
 
@@ -193,8 +198,9 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
 
     public StudyPlanViewModel(DBManager db, StudySessionService session, StudyStatsService stats, IDialogService dialogs,
         INavigationService navigation, IHapticService haptics, ILogger<StudyPlanViewModel> logger, IKeyboardShortcutService shortcuts,
-        UserAvatarModel? currentUser = null)
+        UserAvatarModel? currentUser = null, WeekPlanService? weekPlan = null)
     {
+        _weekPlan = weekPlan;
         CurrentUser = currentUser;
         _db = db;
         _session = session;
@@ -218,6 +224,7 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
         ArchiveCommand = new AsyncRelayCommand<StudyGoal>(goal => UpdateStatusAsync(goal, GoalStatus.Archivado), OnUnexpectedErrorAsync);
         UnarchiveCommand = new AsyncRelayCommand<StudyGoal>(goal => UpdateStatusAsync(goal, UnarchivedStatus(goal)), OnUnexpectedErrorAsync);
         StartSessionCommand = new AsyncRelayCommand<StudyGoal>(StartSessionAsync, OnUnexpectedErrorAsync);
+        PlanBlockCommand = new AsyncRelayCommand<StudyGoal>(PlanBlockAsync, OnUnexpectedErrorAsync);
         EditGlobalWeeklyGoalCommand = new AsyncRelayCommand(
             () => EditWeeklyGoalAsync(null, AppResources.StudyPlan_ScopeAllTopics, GlobalWeeklyGoalMinutes, minutes => GlobalWeeklyGoalMinutes = minutes),
             OnUnexpectedErrorAsync);
@@ -538,6 +545,7 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
         SelectedGoalSessions = [];
         OnPropertyChanged(nameof(SelectedGoal));
         OnPropertyChanged(nameof(SelectedTopicName));
+        OnPropertyChanged(nameof(CanPlanSelectedGoal));
         NotifySelectedGoalFigures();
         NotifyDetailPane();
     }
@@ -545,6 +553,7 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
     private void OnSelectedGoalChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(StudyGoal.StudiedMinutes) or nameof(StudyGoal.EstimatedMinutes)) NotifySelectedGoalFigures();
+        else if (e.PropertyName == nameof(StudyGoal.IsActive)) OnPropertyChanged(nameof(CanPlanSelectedGoal));
     }
 
     private async Task LoadSelectedSessionsAsync()
@@ -595,7 +604,9 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
         var complete = AppResources.StudyPlan_Complete;
         var archive = AppResources.StudyPlan_Archive;
         var unarchive = AppResources.StudyPlan_Unarchive;
+        var plan = AppResources.WeekPlan_AddToWeek;
         var options = new List<string>();
+        if (CanPlan(goal)) options.Add(plan);
         if (goal.IsNotArchived) options.Add(edit);
         if (goal.IsActive) options.Add(complete);
         // Archivar saca el objetivo de la lista: va como opción destructiva (en rojo en iOS). Desarchivar, como una más.
@@ -606,6 +617,19 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
         else if (choice == complete) await UpdateStatusAsync(goal, GoalStatus.Completado);
         else if (choice == archive) await UpdateStatusAsync(goal, GoalStatus.Archivado);
         else if (choice == unarchive) await UpdateStatusAsync(goal, UnarchivedStatus(goal));
+        else if (choice == plan) await PlanBlockAsync(goal);
+    }
+
+    private bool CanPlan(StudyGoal? goal) => _weekPlan is { IsSupported: true } && goal is { IsActive: true };
+
+    private async Task PlanBlockAsync(StudyGoal? goal)
+    {
+        if (_weekPlan is not { } plan || !CanPlan(goal)) return;
+        if (await StudyBlockPrompt.AskDayAsync(_dialogs, goal!.Title, plan.Today, plan.LastDay) is not { } day) return;
+        if (await StudyBlockPrompt.AskMinutesAsync(_dialogs, StudyBlockPrompt.LongDay(day)) is not { } minutes) return;
+        if (await StudyBlockPrompt.SaveAsync(_dialogs, plan, goal.Id, day, minutes))
+            await _dialogs.ShowAlertAsync(AppResources.WeekPlan_AddedTitle, string.Format(CultureInfo.CurrentCulture,
+                AppResources.WeekPlan_AddedMessage, goal.Title, StudyStatsService.FormatDuration(minutes), StudyBlockPrompt.LongDay(day)));
     }
 
     // Vuelve a «en progreso» si ya tenía sesiones; si no, a «por empezar».

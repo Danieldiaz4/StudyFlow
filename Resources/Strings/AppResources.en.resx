@@ -3981,6 +3981,9 @@
   <data name="Session_HistoryToggleHint" xml:space="preserve">
     <value>Shows or hides the sessions</value>
   </data>
+  <data name="Room_ShortcutsHint" xml:space="preserve">
+    <value>Space: pause · Esc: back</value>
+  </data>
   <data name="Session_ShortcutsHint" xml:space="preserve">
     <value>Ctrl+P: pause · Ctrl+R: resume · Space: toggle · Esc: back</value>
   </data>
@@ -4267,7 +4270,7 @@
     <value>Hide notes and history to focus on the timer.</value>
   </data>
   <data name="Focus_Shortcuts" xml:space="preserve">
-    <value>Press F or Esc to exit focus</value>
+    <value>Ctrl+P: pause · Ctrl+R: resume · F or Esc: exit focus</value>
   </data>
   <data name="Heatmap_Title" xml:space="preserve">
     <value>Study consistency</value>
@@ -4481,5 +4484,110 @@
   </data>
   <data name="Profile_SoundTestDescription" xml:space="preserve">
     <value>Test the sound</value>
+  </data>
+  <data name="WeekPlan_Overline" xml:space="preserve">
+    <value>Next step</value>
+  </data>
+  <data name="WeekPlan_Task" xml:space="preserve">
+    <value>Task: {0}</value>
+  </data>
+  <data name="WeekPlan_StudyFor" xml:space="preserve">
+    <value>Study {0}</value>
+  </data>
+  <data name="WeekPlan_NoActiveGoals" xml:space="preserve">
+    <value>You have no active goals</value>
+  </data>
+  <data name="WeekPlan_NextWeek" xml:space="preserve">
+    <value>Next week</value>
+  </data>
+  <data name="WeekPlan_PlanToday" xml:space="preserve">
+    <value>Plan today</value>
+  </data>
+  <data name="WeekPlan_PlanMonday" xml:space="preserve">
+    <value>Plan Monday</value>
+  </data>
+  <data name="WeekPlan_Tomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
+  <data name="WeekPlan_Studied" xml:space="preserve">
+    <value>Studied</value>
+  </data>
+  <data name="WeekPlan_StudiedDescription" xml:space="preserve">
+    <value>Studied: {0}</value>
+  </data>
+  <data name="WeekPlan_TodayDescription" xml:space="preserve">
+    <value>{0}, today</value>
+  </data>
+  <data name="WeekPlan_BlockCountOne" xml:space="preserve">
+    <value>1 block</value>
+  </data>
+  <data name="WeekPlan_BlockCountOther" xml:space="preserve">
+    <value>{0} blocks</value>
+  </data>
+  <data name="WeekPlan_AddDescription" xml:space="preserve">
+    <value>Add a block: {0}</value>
+  </data>
+  <data name="WeekPlan_BlockDescription" xml:space="preserve">
+    <value>{0}, {1}. {2}. {3}</value>
+  </data>
+  <data name="WeekPlan_StateDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="WeekPlan_StatePartial" xml:space="preserve">
+    <value>Studied: {0}</value>
+  </data>
+  <data name="WeekPlan_StatePending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="WeekPlan_StateMissed" xml:space="preserve">
+    <value>Not done</value>
+  </data>
+  <data name="WeekPlan_BlockHint" xml:space="preserve">
+    <value>Opens the block options</value>
+  </data>
+  <data name="WeekPlan_ChangeDay" xml:space="preserve">
+    <value>Change day</value>
+  </data>
+  <data name="WeekPlan_ChangeMinutes" xml:space="preserve">
+    <value>Change minutes</value>
+  </data>
+  <data name="WeekPlan_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="WeekPlan_MinutesMessage" xml:space="preserve">
+    <value>Block minutes</value>
+  </data>
+  <data name="WeekPlan_MinutesSubject" xml:space="preserve">
+    <value>The block</value>
+  </data>
+  <data name="WeekPlan_DayFullTitle" xml:space="preserve">
+    <value>Day full</value>
+  </data>
+  <data name="WeekPlan_DayFullMessage" xml:space="preserve">
+    <value>A day can have up to {0} blocks.</value>
+  </data>
+  <data name="WeekPlan_PastOne" xml:space="preserve">
+    <value>1 block was left unfinished</value>
+  </data>
+  <data name="WeekPlan_PastOther" xml:space="preserve">
+    <value>{0} blocks were left unfinished</value>
+  </data>
+  <data name="WeekPlan_PastMove" xml:space="preserve">
+    <value>Move to today</value>
+  </data>
+  <data name="WeekPlan_PastDismiss" xml:space="preserve">
+    <value>Let go</value>
+  </data>
+  <data name="WeekPlan_Error" xml:space="preserve">
+    <value>That did not work. Try again.</value>
+  </data>
+  <data name="WeekPlan_AddToWeek" xml:space="preserve">
+    <value>Add to week</value>
+  </data>
+  <data name="WeekPlan_AddedTitle" xml:space="preserve">
+    <value>Block added</value>
+  </data>
+  <data name="WeekPlan_AddedMessage" xml:space="preserve">
+    <value>{0}, {1}. {2}.</value>
   </data>
 </root>

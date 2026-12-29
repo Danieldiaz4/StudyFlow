@@ -13,6 +13,11 @@ namespace StudyFlow.ViewModel;
 public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
 {
     public const string GoalParameter = "goal";
+    /// <summary>
+    /// Minutos del bloque planificado que se va a estudiar (de 1 a <see cref="StudySessionService.MaxFreeMinutes"/>). Se envía
+    /// con parámetros de un solo uso: al volver a la página no debe pisar lo que la persona haya elegido después.
+    /// </summary>
+    public const string MinutesParameter = "minutes";
     private static readonly int[] FreeMinuteOptions = [25, 50, 90];
     // Valor inicial de «Otra» si no había duración elegida.
     private const int DefaultOtherMinutes = 60;
@@ -36,6 +41,10 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     // Último texto anunciado al lector de pantalla: el banner solo se anuncia al aparecer o al cambiar su contenido.
     private string? _announcedCelebration;
     private StudyGoal? _requestedGoal;
+    // Minutos del bloque abierto desde Hoy y su objetivo: mandan sobre la duración recordada, sin guardarse, hasta que
+    // empieza la sesión. El modo es Libre salvo que la persona elija uno.
+    private (string GoalId, int Minutes)? _planned;
+    private bool _modeChosen;
     private CancellationTokenSource? _clockCts;
     private SynchronizationContext? _uiContext;
     private string _elapsed = "00:00:00";
@@ -358,7 +367,20 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (query.TryGetValue(GoalParameter, out var value) && value is StudyGoal goal) _requestedGoal = goal;
+        if (!query.TryGetValue(GoalParameter, out var value) || value is not StudyGoal goal) return;
+        _requestedGoal = goal;
+        _planned = query.TryGetValue(MinutesParameter, out var minutes) && minutes is >= 1 and <= StudySessionService.MaxFreeMinutes
+            ? (goal.Id, (int)minutes) : null;
+        _modeChosen = false;
+    }
+
+    // La duración y el modo recordados, o los del bloque planificado si sigue siendo su objetivo.
+    private void ApplySettings()
+    {
+        if (_session.HasStarted) return;
+        var planned = _planned is { } block && block.GoalId == (_requestedGoal ?? _session.Goal)?.Id ? block.Minutes : (int?)null;
+        _session.SetFreeMinutes(planned ?? _pomodoroSettings.FreeMinutes);
+        _session.SetMode(planned is null || _modeChosen ? _pomodoroSettings.Mode : SessionMode.Libre, _pomodoroSettings.Plan);
     }
 
     /// <summary>La página avisa del ancho de la ventana: en Expandido el historial se ve siempre, a la derecha.</summary>
@@ -419,11 +441,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
             AnotherSessionCommand.NotifyCanExecuteChanged();
         }
         // Una sesión iniciada conserva su modo; si no, se usa el último elegido.
-        if (!_session.HasStarted)
-        {
-            _session.SetFreeMinutes(_pomodoroSettings.FreeMinutes);
-            _session.SetMode(_pomodoroSettings.Mode, _pomodoroSettings.Plan);
-        }
+        if (_session.HasStarted) _planned = null;
+        ApplySettings();
         if (_requestedGoal is not null && !_restoreFailed)
         {
             if (!_session.CanSelect(_requestedGoal))
@@ -549,6 +568,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     {
         // El comando ya se deshabilita con la sesión iniciada; se comprueba otra vez por si cambió desde otra pantalla.
         if (_session.HasStarted || _session.Mode == mode) return;
+        _modeChosen = true;
         _session.SetMode(mode, _pomodoroSettings.Plan);
         // SetMode lanza StateChanged, que ya refresca la pantalla.
         _pomodoroSettings.SaveMode(mode);
@@ -585,6 +605,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         else return;
         // Con el diálogo abierto pudo empezar la sesión desde otra pantalla.
         if (_session.HasStarted) return;
+        // Lo elegido sustituye a los minutos del bloque; el modo Libre se mantiene al volver a la página.
+        if (_planned is { } block) _planned = (block.GoalId, minutes);
         _pomodoroSettings.SaveFreeMinutes(minutes);
         _session.SetFreeMinutes(minutes);
     }
@@ -610,7 +632,11 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         // El servicio cambia el estado al momento y después guarda: el reloj no espera a la BD.
         var wasStarted = _session.HasStarted;
         var saving = _session.StartAsync();
-        if (!wasStarted && _session.HasStarted) _haptics.Perform(HapticKind.Click);
+        if (!wasStarted && _session.HasStarted)
+        {
+            _planned = null;
+            _haptics.Perform(HapticKind.Click);
+        }
         RefreshState();
         StartClock();
         await SaveProgressAsync(saving);
@@ -679,6 +705,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
             saved = null;
             await _dialogs.ShowAlertAsync(AppResources.StudyPlan_SaveFailedTitle, AppResources.Session_FinishFailed);
         }
+        // Tras un bloque planificado, la próxima sesión vuelve a la duración y el modo recordados.
+        if (saved is not null) ApplySettings();
         RefreshState();
         if (NeedsClock) StartClock();
         if (saved is null) return;

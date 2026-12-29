@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using StudyFlow.Data;
+using StudyFlow.Dialogs;
 using StudyFlow.Helpers;
 using StudyFlow.Models;
 using StudyFlow.Resources.Strings;
@@ -11,13 +12,16 @@ namespace StudyFlow.ViewModel;
 /// <summary>
 /// ViewModel de <c>MainPage</c> (Hoy): saludo, Hero semanal con anillo (meta semanal global o, sin ella, los minutos de
 /// hoy), sesión en curso, objetivos sugeridos, «Amigos ahora» (sala propia en curso) y, para el panel de escritorio, la
-/// semana en minibarras y el resumen de recordatorios. Sin objetivos muestra el estado vacío.
+/// semana en minibarras y el resumen de recordatorios. En Windows, <see cref="WeekPlan"/> sustituye a los objetivos
+/// sugeridos y a las minibarras. Sin objetivos muestra el estado vacío.
 /// </summary>
 public sealed class MainViewModel : BaseViewModel
 {
     private static readonly TimeSpan ClockInterval = TimeSpan.FromSeconds(1);
     /// <summary>Cada cuánto se recalcula la fase de «Amigos ahora» con el reloj, sin red.</summary>
     private static readonly TimeSpan FriendsPhaseInterval = TimeSpan.FromSeconds(15);
+    /// <summary>Cada cuánto se comprueba en Windows si ha cambiado el día con Hoy abierta.</summary>
+    internal static readonly TimeSpan DayCheckInterval = TimeSpan.FromMinutes(1);
     /// <summary>Objetivos de «Para estudiar hoy» (escritorio); en móvil se ve solo el primero («Siguiente objetivo»).</summary>
     internal const int TodayGoalCount = 3;
     /// <summary>Avatares del montón de «Amigos ahora»; a partir del cuarto, una ficha «+N».</summary>
@@ -70,6 +74,10 @@ public sealed class MainViewModel : BaseViewModel
     private bool _animateHeroChanges;
     // Hay una carga correcta anterior con la que comparar los minutos de la semana.
     private bool _dashboardLoaded;
+    private CancellationTokenSource? _dayCts;
+    private DateTime _shownDay;
+    private bool _sessionWasStarted;
+    private bool _reloadPending;
 
     /// <summary>Meta semanal global; las de tema se ven en Progreso.</summary>
     public WeeklyGoalProgress? WeeklyGoal
@@ -203,6 +211,9 @@ public sealed class MainViewModel : BaseViewModel
     public string RemindersSummary { get => _remindersSummary; private set => SetProperty(ref _remindersSummary, value); }
     public string RemindersDescription { get => _remindersDescription; private set => SetProperty(ref _remindersDescription, value); }
 
+    /// <summary>Semana planificada y siguiente paso. Nulo donde no se usa (todo menos Windows): Hoy no la consulta ni la dibuja.</summary>
+    public WeekPlanModel? WeekPlan { get; }
+
     // --- Comandos ---
 
     /// <summary>Abre Plan con el formulario de nuevo objetivo desplegado (también Ctrl+N).</summary>
@@ -233,12 +244,16 @@ public sealed class MainViewModel : BaseViewModel
     /// Servicio de salas perezoso: no se crea en el arranque (ni <c>Conexion</c>) salvo que haya una sala activa. Sin él
     /// no se muestra «Amigos ahora».
     /// </param>
+    /// <param name="weekPlan">Semana planificada; solo se usa si la plataforma la admite (<see cref="WeekPlanService.IsSupported"/>).</param>
     public MainViewModel(StudySessionService session, StudyStatsService stats, DBManager db,
         INavigationService navigation, TimeProvider time, ILogger<MainViewModel> logger, IAchievementService achievements,
         IAccessibilityAnnouncer announcer, CelebrationInbox inbox, IKeyboardShortcutService shortcuts,
         IHapticService haptics, UserAvatarModel? currentUser = null, StudyReminderService? reminders = null, IActiveRoomGate? roomGate = null,
-        Lazy<IRoomsService>? rooms = null, WelcomeService? welcome = null)
+        Lazy<IRoomsService>? rooms = null, WelcomeService? welcome = null,
+        WeekPlanService? weekPlan = null, IDialogService? dialogs = null)
     {
+        if (weekPlan is { IsSupported: true } && dialogs is not null)
+            WeekPlan = new WeekPlanModel(weekPlan, session, dialogs, logger, OpenSessionAsync);
         CurrentUser = currentUser;
         _announcer = announcer;
         _inbox = inbox;
@@ -303,6 +318,7 @@ public sealed class MainViewModel : BaseViewModel
         }
         NotifyCelebration();
         await LoadDashboardAsync();
+        if (WeekPlan is not null) await OfferPastBlocksAsync();
         // También si no se pudo recuperar la sesión: los logros pendientes se evalúan igualmente.
         await LoadCelebrationAsync();
         if (!_isVisible) return;
@@ -313,6 +329,7 @@ public sealed class MainViewModel : BaseViewModel
         SubscribeRooms();
         RefreshFriendsNow();
         if (_session.IsRunning) StartClock();
+        if (WeekPlan is not null) StartDayWatch();
     }
 
     /// <summary>Detiene el reloj en vivo y deja de escuchar la sesión y la sala mientras Hoy no está visible.</summary>
@@ -324,6 +341,7 @@ public sealed class MainViewModel : BaseViewModel
         UnsubscribeRooms();
         StopClock();
         StopFriendsClock();
+        StopDayWatch();
     }
 
     private void OnShortcutInvoked(object? sender, KeyboardShortcutEventArgs e)
@@ -350,6 +368,9 @@ public sealed class MainViewModel : BaseViewModel
         RefreshFriendsNow();
         if (!_session.IsRunning) StopClock();
         else if (_clockCts is null) StartClock();
+        if (WeekPlan is null) return;
+        // Al empezar o terminar una sesión cambian los bloques hechos y la semana; al pausarla, solo la tarjeta.
+        _ = _session.HasStarted == _sessionWasStarted ? WeekPlan.RefreshNextStepAsync() : LoadDashboardAsync();
     }
 
     private void OnRoomsStateChanged(object? sender, EventArgs e) =>
@@ -447,9 +468,16 @@ public sealed class MainViewModel : BaseViewModel
 
     private async Task LoadDashboardAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+        {
+            // Con la semana planificada, un cambio que llega durante la carga la repite al terminar.
+            _reloadPending = WeekPlan is not null;
+            return;
+        }
         IsBusy = true;
         ErrorMessage = null;
+        _shownDay = _time.GetLocalNow().Date;
+        _sessionWasStarted = _session.HasStarted;
         try
         {
             var statsTask = _stats.GetStatsAsync();
@@ -459,7 +487,9 @@ public sealed class MainViewModel : BaseViewModel
             // Solo la tabla de metas: el progreso de la global sale de las estadísticas de la semana.
             var weeklyGoalsTask = _db.GetWeeklyGoalsAsync();
             var remindersTask = LoadRemindersSummaryAsync();
-            await Task.WhenAll(statsTask, goalsTask, topicsTask, studiedTask, weeklyGoalsTask, remindersTask);
+            var planTask = WeekPlan?.LoadAsync();
+            var generation = _db.DataGeneration;
+            await Task.WhenAll(statsTask, goalsTask, topicsTask, studiedTask, weeklyGoalsTask, remindersTask, planTask ?? Task.CompletedTask);
 
             var stats = await statsTask;
             // Solo una sesión nueva (suben los minutos de la semana) celebra el anillo, la cifra y la racha. Se fija antes
@@ -470,7 +500,7 @@ public sealed class MainViewModel : BaseViewModel
             StreakDays = stats.StreakDays;
             WeeklyGoal = StudyStatsService.GetGlobalWeeklyGoal(await weeklyGoalsTask, stats);
             NotifyHero();
-            LoadWeekBars(stats);
+            if (WeekPlan is null) LoadWeekBars(stats);
 
             var goals = await goalsTask;
             var studied = await studiedTask;
@@ -488,6 +518,8 @@ public sealed class MainViewModel : BaseViewModel
             _activeGoalStudiedSeconds = activeGoalId is null ? 0 : studied.GetValueOrDefault(activeGoalId);
             ActiveSessionTopic = _session.Goal is { } active ? topics.GetValueOrDefault(active.TopicId, string.Empty) : string.Empty;
             RefreshActiveSessionClock();
+            if (WeekPlan is not null && planTask is not null)
+                await WeekPlan.ShowAsync(await planTask, goals, topics, TodayGoals, generation);
             _dashboardLoaded = true;
         }
         catch (Exception ex)
@@ -498,6 +530,47 @@ public sealed class MainViewModel : BaseViewModel
         finally
         {
             IsBusy = false;
+        }
+        if (!_reloadPending) return;
+        _reloadPending = false;
+        if (_isVisible) await LoadDashboardAsync();
+    }
+
+    // Con una sesión en marcha se espera: podría ser la de uno de esos bloques, empezada antes de medianoche.
+    private Task OfferPastBlocksAsync() =>
+        WeekPlan is not null && CanPresentCelebration ? WeekPlan.OfferPastAsync() : Task.CompletedTask;
+
+    private void StartDayWatch()
+    {
+        StopDayWatch();
+        _dayCts = new CancellationTokenSource();
+        _ = WatchDayAsync(_dayCts.Token);
+    }
+
+    private void StopDayWatch()
+    {
+        _dayCts?.Cancel();
+        _dayCts?.Dispose();
+        _dayCts = null;
+    }
+
+    // Se compara la fecha cada minuto en vez de esperar a medianoche: también vale tras suspender el equipo o cambiar la hora.
+    private async Task WatchDayAsync(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(DayCheckInterval, _time);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (_time.GetLocalNow().Date == _shownDay) continue;
+                OnPropertyChanged(nameof(TodayLabel));
+                await LoadDashboardAsync();
+                await OfferPastBlocksAsync();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Hoy ya no está visible.
         }
     }
 
@@ -719,6 +792,15 @@ public sealed class MainViewModel : BaseViewModel
             // El reloj se detiene al salir de Hoy.
         }
     }
+
+    // Los minutos del bloque van con parámetros de un solo uso (SessionViewModel.MinutesParameter).
+    private Task OpenSessionAsync(StudyGoal goal, int? minutes) => minutes is { } value
+        ? _navigation.GoToAsync(StudyPlanViewModel.SessionRoute, new ShellNavigationQueryParameters
+        {
+            [SessionViewModel.GoalParameter] = goal,
+            [SessionViewModel.MinutesParameter] = value
+        })
+        : OpenSessionAsync(goal);
 
     private Task OpenSessionAsync(StudyGoal? goal) =>
         goal is null

@@ -174,7 +174,7 @@
                         <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}"
                                            SemanticProperties.Description="{x:Static res:AppResources.Room_Updating}" />
                         <!-- Atajos de teclado (§9), solo en Windows: Espacio pausa o reanuda (organizador). -->
-                        <Label IsVisible="{OnPlatform Default=False, WinUI=True}" Text="{x:Static res:AppResources.Session_ShortcutsHint}"
+                        <Label IsVisible="{OnPlatform Default=False, WinUI=True}" Text="{x:Static res:AppResources.Room_ShortcutsHint}"
                                Style="{StaticResource Footnote}" FontSize="12" />
                     </VerticalStackLayout>
 

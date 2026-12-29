@@ -79,6 +79,11 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Duración en Libre:** `StudySessionService.FreeMinutes` (0 = sin límite; 25, 50, 90 u otra hasta 480; se recuerda en
     `PomodoroSettingsService` y se guarda en `ActiveStudySession`, esquema v12). El reloj hace cuenta atrás y, al cumplirse, la sesión
     sigue: tiempo extra («+02:15») y todo cuenta como estudiado. Con duración no se propone el descanso de los 40 min.
+  - **Hoy en Windows (semana planificada):** `MainViewModel.WeekPlan` (`ViewModel/WeekPlanModel`) solo existe si `WeekPlanService.IsSupported`.
+    Entonces `MainPage` cambia su contenido por `Views/TodayWeekView`; Android e iOS no la crean ni consultan. Los siete días van en
+    `Helpers/WeekDaysLayout` (columnas o lista). Tabla `StudyBlocks` (esquema v13, común y en las copias). Si un bloque está hecho se
+    calcula con las sesiones (`WeekPlanService.Fill`), nunca se guarda. El marcapáginas ámbar es solo del siguiente paso.
+  - **Minutos de un bloque en la sesión:** `SessionViewModel.MinutesParameter`, con parámetros de un solo uso. No cambia la duración ni el modo recordados.
   - **Tareas de la sesión:** `ViewModel/SessionTasksModel` y `Views/SessionTasksView`; tabla `SessionTasks` (esquema v11). Las hechas se ligan a la
     sesión en `DBManager.FinishActiveSessionAsync`; las demás siguen abiertas en el objetivo.
   - **Sombras que cambian con el estado:** usar `NoShadow`, nunca `x:Null`. En Windows, pasar de null a una sombra puede lanzar una
@@ -109,7 +114,7 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
 - ViewModels (uno por página, Transient): `MainViewModel`, `StudyPlanViewModel`, `SessionViewModel`, `ProgressViewModel`,
   `RemindersViewModel`;
   heredan de `ViewModel/BaseViewModel` (`IsBusy`, `HasError`/`ErrorMessage`).
-- Modelos: `StudyTopic`, `StudyGoal`, `StudySession`, `StudyReminder`; `TopicGroup` para la lista agrupada de Plan.
+- Modelos: `StudyTopic`, `StudyGoal`, `StudySession`, `StudyReminder`, `StudyBlock`; `TopicGroup` para la lista agrupada de Plan.
 - `Data/DBManager.cs`: crea las tablas de forma perezosa y segura ante concurrencia
   y centraliza las consultas (`ConfigureAwait(false)`).
 - `Data/Conexion.cs`: llamadas a la API de cuentas (`server/StudyFlow.Api`, ASP.NET Core + Identity + EF Core SQL Server;

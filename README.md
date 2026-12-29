@@ -29,6 +29,7 @@
 **Planificar**
 - Temas y objetivos con duración estimada, prioridad y estado.
 - Meta semanal de minutos, global y por tema.
+- En Windows, semana planificada por días: bloques con objetivo y minutos, y el siguiente paso en Hoy.
 - Hasta 6 recordatorios con hora y días de la semana (avisos nativos en Android e iOS).
 
 **Estudiar**
