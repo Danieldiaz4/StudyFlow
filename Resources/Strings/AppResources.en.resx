@@ -4590,4 +4590,73 @@
   <data name="WeekPlan_AddedMessage" xml:space="preserve">
     <value>{0}, {1}. {2}.</value>
   </data>
+  <data name="BackgroundSound_Title" xml:space="preserve">
+    <value>Background sound</value>
+  </data>
+  <data name="BackgroundSound_Summary" xml:space="preserve">
+    <value>Background sound · {0}</value>
+  </data>
+  <data name="BackgroundSound_None" xml:space="preserve">
+    <value>No background sound</value>
+  </data>
+  <data name="BackgroundSound_Rain" xml:space="preserve">
+    <value>Rain</value>
+  </data>
+  <data name="BackgroundSound_Nature" xml:space="preserve">
+    <value>Nature</value>
+  </data>
+  <data name="BackgroundSound_File" xml:space="preserve">
+    <value>File: {0}</value>
+  </data>
+  <data name="BackgroundSound_ChooseFile" xml:space="preserve">
+    <value>Choose an audio file</value>
+  </data>
+  <data name="BackgroundSound_ChangeDescription" xml:space="preserve">
+    <value>Change the background sound</value>
+  </data>
+  <data name="BackgroundSound_VolumeDescription" xml:space="preserve">
+    <value>Background sound volume</value>
+  </data>
+  <data name="BackgroundSound_FileMissing" xml:space="preserve">
+    <value>{0} can't be found. It may have been moved or deleted. Choose another sound.</value>
+  </data>
+  <data name="BackgroundSound_Unplayable" xml:space="preserve">
+    <value>The background sound ({0}) can't be played. Choose another one.</value>
+  </data>
+  <data name="Focus_SceneClock" xml:space="preserve">
+    <value>Clock</value>
+  </data>
+  <data name="Focus_SceneBlack" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="Focus_SceneCampfire" xml:space="preserve">
+    <value>Campfire</value>
+  </data>
+  <data name="Focus_SceneSelected" xml:space="preserve">
+    <value>{0}, selected</value>
+  </data>
+  <data name="Focus_SceneClockHint" xml:space="preserve">
+    <value>Shows the session time.</value>
+  </data>
+  <data name="Focus_SceneBlackHint" xml:space="preserve">
+    <value>Turns the screen black and lets it switch off.</value>
+  </data>
+  <data name="Focus_SceneCampfireHint" xml:space="preserve">
+    <value>Shows a campfire, without numbers.</value>
+  </data>
+  <data name="Focus_SceneShortcuts" xml:space="preserve">
+    <value>Ctrl+P: pause · Ctrl+R: resume · Esc: exit</value>
+  </data>
+  <data name="Focus_SceneShowControls" xml:space="preserve">
+    <value>Move the mouse or press Tab to see the controls.</value>
+  </data>
+  <data name="Focus_SceneMonitorNote" xml:space="preserve">
+    <value>StudyFlow doesn't turn off the monitor. If you turn it off, the shortcuts still work.</value>
+  </data>
+  <data name="Focus_SceneBlackName" xml:space="preserve">
+    <value>Black screen. Press Tab to go to the controls.</value>
+  </data>
+  <data name="Focus_SceneCampfireName" xml:space="preserve">
+    <value>Campfire. Press Tab to go to the controls.</value>
+  </data>
 </root>

@@ -37,7 +37,8 @@
 - Sonido al cumplirse el tiempo, con cuatro tonos y volumen propio.
 - Descansos: en Pomodoro van en los bloques y, en modo libre sin límite, la app los propone a los 40 minutos seguidos.
 - Tareas por sesión: apunta los temas que quieres ver y márcalos; lo que no termines queda para la próxima.
-- Modo enfoque: solo el reloj, sin distracciones.
+- Modo enfoque: solo el reloj, sin distracciones. En Windows, también pantalla en negro u hoguera.
+- En Windows, sonido de fondo durante la sesión: lluvia, naturaleza o un archivo de audio propio.
 - La sesión en curso se recupera aunque el sistema cierre la app.
 - Notas por sesión, historial por objetivo y resumen al terminar.
 

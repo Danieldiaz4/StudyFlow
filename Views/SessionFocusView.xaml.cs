@@ -11,6 +11,8 @@ public partial class SessionFocusView : ContentView
     // Modo Libre: se reserva siempre el botón «Descansar», para que pausar no cambie la forma, y el mensaje solo cuando sale.
     private const double BreakButtonHeight = 66;
     private const double BreakMessageHeight = 56;
+    // Solo Windows: selector de la vista (Reloj, Negro, Hoguera) y su separación.
+    private const double SceneSelectorHeight = 76;
     // Ancho de la columna del título y los controles cuando van a la derecha del anillo.
     private const double SideColumnWidth = 360;
     // Alto que no es el anillo cuando va a la izquierda: relleno de la vista y un margen para que no toque los bordes.
@@ -58,7 +60,8 @@ public partial class SessionFocusView : ContentView
         else await BreakTint.FadeToAsync(target, MotionPolicy.EntranceMs, Easing.CubicInOut);
     }
 
-    private double ColumnHeight => ColumnChrome + (_session is { IsPomodoro: false } ? BreakButtonHeight : 0);
+    private double ColumnHeight => ColumnChrome + (_session is { IsPomodoro: false } ? BreakButtonHeight : 0)
+        + (_session is { ShowSceneSelector: true } ? SceneSelectorHeight : 0);
 
     protected override void OnSizeAllocated(double width, double height)
     {

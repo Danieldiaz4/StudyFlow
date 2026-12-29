@@ -22,6 +22,8 @@ public partial class SessionTimerView : ContentView
     private const double ModePickerHeight = 98;
     // Libre sin límite: la línea que explica la propuesta de descanso.
     private const double FreeInfoHeight = 24;
+    // Solo Windows: fila del sonido de fondo, bajo los botones.
+    private const double BackgroundSoundHeight = 68;
     // Separación entre bloques; si falta alto, se juntan antes de encoger el anillo.
     private const double SectionSpacing = 24;
     private const double TightSpacing = 12;
@@ -81,7 +83,8 @@ public partial class SessionTimerView : ContentView
     {
         if (_window is not { Width: > 0, Height: > 0 } window || _session is null) return;
         var max = AdaptiveBreakpoints.FromWidth(window.Width) == WindowSizeClass.Expanded ? MaxExpandedRing : MaxRing;
-        var chrome = Chrome + (_session.CanChangeMode ? ModePickerHeight : 0) + (_session.ShowFreeModeInfo ? FreeInfoHeight : 0);
+        var chrome = Chrome + (_session.CanChangeMode ? ModePickerHeight : 0) + (_session.ShowFreeModeInfo ? FreeInfoHeight : 0)
+            + (_session.BackgroundSound.IsSupported ? BackgroundSoundHeight : 0);
         var isTight = window.Height - chrome < max;
         if (isTight) chrome -= (SectionSpacing - TightSpacing) * (_session.CanChangeMode ? 3 : 2);
         var diameter = Math.Clamp(window.Height - chrome, MinRing, max);

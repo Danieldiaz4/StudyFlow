@@ -40,9 +40,17 @@ public sealed class SessionSoundService(StudySessionService session, SoundSettin
     }
 
     /// <summary>Reproduce el tono elegido («Probar» en Ajustes). Nunca lanza.</summary>
-    public async Task PlayAsync()
+    public Task PlayAsync() => SoundSettingsService.FileName(settings.Sound) is { } file ? PlayFileAsync(file) : Task.CompletedTask;
+
+    /// <summary>
+    /// Confirma una pausa o una reanudación hecha sin ver la pantalla. Usa el volumen de los avisos y, si están en «Sin
+    /// sonido», no suena. Nunca lanza.
+    /// </summary>
+    public Task PlayConfirmationAsync(bool isPaused) => settings.Sound == AlertSound.None ? Task.CompletedTask
+        : PlayFileAsync(isPaused ? SoundSettingsService.PauseFile : SoundSettingsService.ResumeFile);
+
+    private async Task PlayFileAsync(string file)
     {
-        if (SoundSettingsService.FileName(settings.Sound) is not { } file) return;
         try
         {
             await player.PlayAsync(file, settings.Volume / 100d).ConfigureAwait(false);

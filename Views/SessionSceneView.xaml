@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Vistas Negro y Hoguera del enfoque (solo Windows). Los controles salen al mover el ratón, tocar o usar el teclado y se van a
+     los pocos segundos. Ocultos siguen en el árbol de accesibilidad: solo cambian la opacidad y si reciben el ratón. Colores
+     siempre oscuros, sea cual sea el tema. Hereda el SessionViewModel de la página. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.SessionSceneView"
+             x:DataType="vm:SessionViewModel"
+             BackgroundColor="Black">
+    <helpers:FocusSurface x:Name="Surface">
+        <Grid x:Name="Scene">
+            <VerticalStackLayout x:Name="Controls" VerticalOptions="End" HorizontalOptions="Center" WidthRequest="440" Padding="0,0,0,40" Spacing="16">
+                <!-- Solo al entrar. -->
+                <VerticalStackLayout x:Name="Hints" Spacing="4">
+                    <Label Text="{x:Static res:AppResources.Focus_SceneShortcuts}" Style="{StaticResource LabelText}" TextColor="{StaticResource TextDark}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{x:Static res:AppResources.Focus_SceneShowControls}" Style="{StaticResource Footnote}" TextColor="{StaticResource MutedDark}"
+                           HorizontalTextAlignment="Center" />
+                    <Label x:Name="MonitorNote" Text="{x:Static res:AppResources.Focus_SceneMonitorNote}" Style="{StaticResource Footnote}"
+                           TextColor="{StaticResource MutedDark}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}"
+                       TextColor="{StaticResource PriorityHighTextDark}" HorizontalTextAlignment="Center" />
+                <Label IsVisible="{Binding BackgroundSound.HasProblem}" Text="{Binding BackgroundSound.Problem}" Style="{StaticResource ErrorText}"
+                       TextColor="{StaticResource PriorityHighTextDark}" HorizontalTextAlignment="Center" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Button Text="{Binding PauseButtonText}" Command="{Binding PauseCommand}" Style="{StaticResource ActionButton}"
+                            BackgroundColor="{StaticResource AccentDark}" TextColor="{StaticResource OnAccentDark}" />
+                    <Button Grid.Column="1" Text="{x:Static res:AppResources.Session_Finish}" Command="{Binding FinishCommand}" Style="{StaticResource ActionButton}"
+                            BackgroundColor="{StaticResource BrandSoftDark}" TextColor="{StaticResource OnBrandSoftDark}" />
+                </Grid>
+                <views:FocusSceneSelector IsOnDark="True" />
+                <HorizontalStackLayout HorizontalOptions="Center">
+                    <Button IsVisible="{Binding CanTakeBreak}" Text="{Binding TakeBreakText}" Command="{Binding TakeBreakCommand}" Style="{StaticResource LinkButton}"
+                            TextColor="{StaticResource BrandDark}" SemanticProperties.Hint="{x:Static res:AppResources.Session_TakeBreakHint}" />
+                    <Button Text="{x:Static res:AppResources.Focus_Exit}" Command="{Binding ToggleFocusCommand}" Style="{StaticResource LinkButton}"
+                            TextColor="{StaticResource BrandDark}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
+    </helpers:FocusSurface>
+</ContentView>

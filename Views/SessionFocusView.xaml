@@ -51,6 +51,9 @@
                                 Style="{StaticResource ActionButton}" />
                     </Grid>
                     <views:SessionBreakView IsVisible="{Binding ShowBreakGuide}" />
+                    <Label IsVisible="{Binding BackgroundSound.HasProblem}" Text="{Binding BackgroundSound.Problem}"
+                           Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
+                    <views:FocusSceneSelector IsVisible="{Binding ShowSceneSelector}" />
                     <VerticalStackLayout Spacing="2">
                         <Button Text="{x:Static res:AppResources.Focus_Exit}" Command="{Binding ToggleFocusCommand}"
                                 HorizontalOptions="Center" Style="{StaticResource LinkButton}" />

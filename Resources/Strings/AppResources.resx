@@ -4590,4 +4590,73 @@
   <data name="WeekPlan_AddedMessage" xml:space="preserve">
     <value>{0}, {1}. {2}.</value>
   </data>
+  <data name="BackgroundSound_Title" xml:space="preserve">
+    <value>Sonido de fondo</value>
+  </data>
+  <data name="BackgroundSound_Summary" xml:space="preserve">
+    <value>Sonido de fondo · {0}</value>
+  </data>
+  <data name="BackgroundSound_None" xml:space="preserve">
+    <value>Sin sonido de fondo</value>
+  </data>
+  <data name="BackgroundSound_Rain" xml:space="preserve">
+    <value>Lluvia</value>
+  </data>
+  <data name="BackgroundSound_Nature" xml:space="preserve">
+    <value>Naturaleza</value>
+  </data>
+  <data name="BackgroundSound_File" xml:space="preserve">
+    <value>Archivo: {0}</value>
+  </data>
+  <data name="BackgroundSound_ChooseFile" xml:space="preserve">
+    <value>Elegir un archivo de audio</value>
+  </data>
+  <data name="BackgroundSound_ChangeDescription" xml:space="preserve">
+    <value>Cambiar el sonido de fondo</value>
+  </data>
+  <data name="BackgroundSound_VolumeDescription" xml:space="preserve">
+    <value>Volumen del sonido de fondo</value>
+  </data>
+  <data name="BackgroundSound_FileMissing" xml:space="preserve">
+    <value>No se encuentra {0}. Puede que se haya movido o borrado. Elige otro sonido.</value>
+  </data>
+  <data name="BackgroundSound_Unplayable" xml:space="preserve">
+    <value>No se puede reproducir el sonido de fondo ({0}). Elige otro.</value>
+  </data>
+  <data name="Focus_SceneClock" xml:space="preserve">
+    <value>Reloj</value>
+  </data>
+  <data name="Focus_SceneBlack" xml:space="preserve">
+    <value>Negro</value>
+  </data>
+  <data name="Focus_SceneCampfire" xml:space="preserve">
+    <value>Hoguera</value>
+  </data>
+  <data name="Focus_SceneSelected" xml:space="preserve">
+    <value>{0}, elegido</value>
+  </data>
+  <data name="Focus_SceneClockHint" xml:space="preserve">
+    <value>Muestra el tiempo de la sesión.</value>
+  </data>
+  <data name="Focus_SceneBlackHint" xml:space="preserve">
+    <value>Pone la pantalla en negro y permite que se apague.</value>
+  </data>
+  <data name="Focus_SceneCampfireHint" xml:space="preserve">
+    <value>Muestra una hoguera, sin números.</value>
+  </data>
+  <data name="Focus_SceneShortcuts" xml:space="preserve">
+    <value>Ctrl+P: pausar · Ctrl+R: reanudar · Esc: salir</value>
+  </data>
+  <data name="Focus_SceneShowControls" xml:space="preserve">
+    <value>Mueve el ratón o pulsa Tab para ver los controles.</value>
+  </data>
+  <data name="Focus_SceneMonitorNote" xml:space="preserve">
+    <value>StudyFlow no apaga el monitor. Si lo apagas tú, los atajos siguen funcionando.</value>
+  </data>
+  <data name="Focus_SceneBlackName" xml:space="preserve">
+    <value>Pantalla en negro. Pulsa Tab para ir a los controles.</value>
+  </data>
+  <data name="Focus_SceneCampfireName" xml:space="preserve">
+    <value>Hoguera. Pulsa Tab para ir a los controles.</value>
+  </data>
 </root>

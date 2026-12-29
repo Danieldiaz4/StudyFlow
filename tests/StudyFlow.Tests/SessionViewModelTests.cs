@@ -93,6 +93,71 @@ public sealed class SessionViewModelTests : IAsyncDisposable
         Assert.False(_shortcuts.Dispatch(KeyboardShortcut.ToggleFocus));
     }
 
+    private readonly FakeAlertSoundPlatform _player = new();
+
+    private SessionViewModel CreateWithScenes(bool isSupported = true)
+    {
+        var achievements = new AchievementService(_database.Db, _time, new AchievementEvaluator());
+        var sounds = new SessionSoundService(_session, new SoundSettingsService(_preferences), _player, new AppForeground(_time), _time,
+            NullLogger<SessionSoundService>.Instance);
+        var viewModel = new SessionViewModel(_database.Db, _session, _settings, _alerts, _dialogs, _haptics, _time, NullLogger<SessionViewModel>.Instance,
+            achievements, _navigation, _announcer, new CelebrationInbox(achievements), _shortcuts, new StudyStatsService(_database.Db, _time),
+            sounds, new FocusSettingsService(_preferences), new FakeFocusScreenPlatform { IsSupported = isSupported });
+        viewModel.ApplyQueryAttributes(new Dictionary<string, object> { [SessionViewModel.GoalParameter] = _goal });
+        return viewModel;
+    }
+
+    [Fact]
+    public async Task FocusScene_Black_IsRememberedAndReleasesTheScreenOnEveryExit()
+    {
+        var viewModel = CreateWithScenes();
+        await viewModel.InitializeAsync();
+        await viewModel.StartCommand.ExecuteAsync();
+        viewModel.ToggleFocusCommand.Execute(null);
+        viewModel.SelectSceneCommand.Execute(FocusScene.Black);
+        // La pantalla se puede apagar; el equipo no se suspende.
+        Assert.Equal((true, false, true), (viewModel.IsBlackScreen, viewModel.KeepScreenOn, viewModel.KeepSystemAwake));
+
+        Assert.True(_shortcuts.Dispatch(KeyboardShortcut.Pause));
+        Assert.Equal((true, false), (viewModel.IsBlackScreen, viewModel.KeepSystemAwake));
+        Assert.True(_shortcuts.Dispatch(KeyboardShortcut.Resume));
+        Assert.Equal([SoundSettingsService.PauseFile, SoundSettingsService.ResumeFile], _player.Played.Select(tone => tone.FileName));
+
+        // El descanso enseña su cuenta atrás en el reloj y al reanudar vuelve el negro.
+        await viewModel.TakeBreakCommand.ExecuteAsync();
+        Assert.Equal((FocusScene.Clock, false), (viewModel.Scene, viewModel.IsBlackScreen));
+        await viewModel.PauseCommand.ExecuteAsync();
+        Assert.True(viewModel.IsBlackScreen);
+
+        Assert.True(_shortcuts.Dispatch(KeyboardShortcut.GoBack));
+        Assert.Equal((false, false), (viewModel.IsBlackScreen, viewModel.KeepSystemAwake));
+        viewModel.ToggleFocusCommand.Execute(null);
+        Assert.True(viewModel.IsBlackScreen);
+        viewModel.Suspend();
+        Assert.Equal((false, false), (viewModel.IsBlackScreen, viewModel.KeepSystemAwake));
+
+        var reopened = CreateWithScenes();
+        await reopened.InitializeAsync();
+        reopened.ToggleFocusCommand.Execute(null);
+        Assert.True(reopened.IsBlackScreen);
+        await reopened.FinishCommand.ExecuteAsync();
+        Assert.Equal((false, false), (reopened.IsBlackScreen, reopened.KeepSystemAwake));
+        reopened.Suspend();
+    }
+
+    [Fact]
+    public async Task FocusScene_UnsupportedPlatform_AlwaysShowsTheClock()
+    {
+        new FocusSettingsService(_preferences).Scene = FocusScene.Black;
+        var viewModel = CreateWithScenes(isSupported: false);
+        await viewModel.InitializeAsync();
+        await viewModel.StartCommand.ExecuteAsync();
+        viewModel.ToggleFocusCommand.Execute(null);
+
+        Assert.Equal((false, FocusScene.Clock, true), (viewModel.ShowSceneSelector, viewModel.Scene, viewModel.KeepScreenOn));
+        viewModel.Suspend();
+    }
+
     [Fact]
     public async Task FocusMode_PomodoroBreak_ChangesTintAndExitsOnFinish()
     {
@@ -638,11 +703,15 @@ public sealed class SessionViewModelTests : IAsyncDisposable
         await viewModel.FinishCommand.ExecuteAsync();
 
         // Otra pantalla de Sesión (otra pestaña) elige otro objetivo: el resumen no debe mezclar los dos.
-        _session.SelectGoal(new StudyGoal { Title = "SQL" });
+        var other = new StudyGoal { Title = "SQL" };
+        await _database.Db.AddSessionTaskAsync(new SessionTask { GoalId = other.Id, Title = "JOIN" });
+        _session.SelectGoal(other);
         viewModel.Suspend();
 
         Assert.False(viewModel.IsSummaryVisible);
         Assert.False(viewModel.AnotherSessionCommand.CanExecute(null));
+        // El cambio carga el historial y las tareas sin que nadie lo espere: si la base de datos se cierra antes, SQLite tumba el proceso.
+        await WaitUntilAsync(() => !viewModel.IsBusy && viewModel.Tasks.Items.Count > 0);
     }
 
     // ===================== Banner de logros =====================

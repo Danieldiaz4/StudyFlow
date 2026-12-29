@@ -149,6 +149,18 @@ namespace StudyFlow
 #else
             builder.Services.AddSingleton<IAlertSoundPlatformService, NoAlertSoundPlatformService>();
 #endif
+            // Sonido de fondo y vistas Negro y Hoguera del enfoque: solo Windows; en el resto no se ofrecen.
+            // Singleton a propósito: un solo fondo aunque haya varias pantallas de sesión abiertas.
+            builder.Services.AddSingleton<BackgroundSoundService>();
+            builder.Services.AddSingleton<FocusSettingsService>();
+#if WINDOWS
+            builder.Services.AddSingleton<IBackgroundSoundPlatformService, StudyFlow.Platforms.Windows.Helpers.BackgroundSoundPlatformService>();
+            builder.Services.AddSingleton<IFocusScreenPlatformService, StudyFlow.Platforms.Windows.Helpers.FocusScreenPlatformService>();
+            builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<FocusSurface, StudyFlow.Platforms.Windows.Helpers.FocusSurfaceHandler>());
+#else
+            builder.Services.AddSingleton<IBackgroundSoundPlatformService, NoBackgroundSoundPlatformService>();
+            builder.Services.AddSingleton<IFocusScreenPlatformService, NoFocusScreenPlatformService>();
+#endif
             // Singleton a propósito: conserva la sesión en curso aunque se salga de SessionPage.
             builder.Services.AddSingleton<StudySessionService>();
 #if WINDOWS

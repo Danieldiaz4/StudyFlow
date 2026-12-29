@@ -303,6 +303,36 @@ public sealed class FakeAlertSoundPlatform : IAlertSoundPlatformService
     }
 }
 
+/// <summary>Fondo de la sesión: <see cref="Current"/> es lo que suena ahora (null, nada).</summary>
+public sealed class FakeBackgroundSoundPlatform : IBackgroundSoundPlatformService
+{
+    public bool IsSupported => true;
+    public BackgroundSoundSource? Current { get; private set; }
+    public double Volume { get; private set; }
+    public int Starts { get; private set; }
+    public Exception? Error { get; set; }
+    public event EventHandler? Failed { add { } remove { } }
+
+    public Task PlayAsync(BackgroundSoundSource source, double volume)
+    {
+        Starts++;
+        if (Error is not null) return Task.FromException(Error);
+        (Current, Volume) = (source, volume);
+        return Task.CompletedTask;
+    }
+
+    public void SetVolume(double volume, TimeSpan fade) => Volume = volume;
+    public void Stop() => Current = null;
+}
+
+public sealed class FakeFocusScreenPlatform : IFocusScreenPlatformService
+{
+    public bool IsSupported { get; set; } = true;
+    public void EnterFullScreen(Window window) { }
+    public void ExitFullScreen() { }
+    public void KeepSystemAwake(bool keepAwake) { }
+}
+
 /// <summary>Base de datos SQLite temporal que se borra al terminar cada prueba.</summary>
 public sealed class TestDatabase : IAsyncDisposable
 {

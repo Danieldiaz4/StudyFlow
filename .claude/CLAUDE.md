@@ -91,6 +91,13 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Ventana baja:** `SessionTimerView` calcula el diámetro del anillo con el alto de la ventana. Mínimo de la ventana: 480×480 (`AdaptiveBreakpoints`).
   - **Modo enfoque:** `SessionPage` muestra `Views/SessionFocusView` (mismo `SessionViewModel`, creada bajo demanda),
     en columna o lado a lado según la altura. En el descanso Pomodoro la página pone su fondo (`UpdateBreakTint`).
+  - **Vistas del enfoque (solo Windows):** `SessionViewModel.Scene` (Reloj, Negro, Hoguera; se recuerda en `FocusSettingsService`).
+    Negro y Hoguera usan `Views/SessionSceneView` sobre `Helpers/FocusSurface` (actividad, puntero oculto y foco). `SessionPage` pide y suelta
+    la pantalla completa y la petición de energía a `IFocusScreenPlatformService`. En un descanso de Libre se ve el reloj. En Android e
+    iOS, `IsSupported` es falso y no se enseña el selector.
+  - **Sonido de fondo (solo Windows):** `ViewModel/BackgroundSoundModel` y `Views/SessionBackgroundSoundView` → `Services/BackgroundSoundService`
+    (Singleton; suena solo con una pantalla de sesión abierta y en marcha, baja antes de cada aviso) → `IBackgroundSoundPlatformService`.
+    Lluvia y Naturaleza las genera `AmbientSoundGenerator` mientras suenan, sin grabaciones. Ajustes en `SoundSettingsService`.
 - Componentes adaptativos y visuales en `Helpers/`:
   - **Layout:** `AdaptiveBreakpoints` (compacto < 600, medio 600–1007, expandido ≥ 1008), `AdaptiveColumns`, `SplitLayout`,
     `ContentColumn` y `AdaptiveStates`.
@@ -147,7 +154,7 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   temporizadores no cuentan el tiempo suspendido; con más de 12 s de retraso no suena. Reproduce con `Helpers/IAlertSoundPlatformService`
   (nativo en `Platforms/<OS>/Helpers/`). En Windows suena también minimizada; en móvil, solo en primer plano (`AppForeground`): en
   segundo plano avisa la notificación, que en primer plano Android publica en silencio. Tono y volumen en `SoundSettingsService`
-  (Tú → Ajustes). Los `Resources/Raw/alert_*.wav` se generan con `node tools/sounds/generate.mjs`.
+  (Tú → Ajustes). Los `Resources/Raw/alert_*.wav` y `session_*.wav` (confirman pausar y reanudar, solo en Negro) se generan con `node tools/sounds/generate.mjs`.
 - Textos de la UI en `Resources/Strings/AppResources.resx` (español, neutro) y `AppResources.en.resx` (inglés). En XAML se
   usan con `x:Static` y en C# con `AppResources.X`. La clase se genera al compilar y los tests fijan la cultura `es-ES`.
 - Esquema SQLite versionado con `PRAGMA user_version` (`DBManager.SchemaVersion`, migraciones en `Migrate`).

@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using Microsoft.Extensions.Logging;
+using StudyFlow.Helpers;
+using StudyFlow.Services;
 using StudyFlow.ViewModel;
 
 namespace StudyFlow.Views;
@@ -8,14 +10,20 @@ public partial class SessionPage : ContentPage
 {
     private readonly SessionViewModel _viewModel;
     private readonly ILogger<SessionPage> _logger;
+    private readonly IFocusScreenPlatformService _screen;
+    private FocusScene? _shownScene;
+    // Solo suelta lo que ella pidió: en Windows puede quedar otra página de sesión en una pestaña oculta.
+    private bool _ownsFullScreen;
+    private bool _ownsSystemAwake;
     private Window? _window;
     private bool _inBackground;
     private bool? _previousKeepScreenOn;
     private bool _ownsBackground;
 
-    public SessionPage(SessionViewModel viewModel, ILogger<SessionPage> logger)
+    public SessionPage(SessionViewModel viewModel, IFocusScreenPlatformService screen, ILogger<SessionPage> logger)
     {
         InitializeComponent();
+        _screen = screen;
         _logger = logger;
         BindingContext = _viewModel = viewModel;
     }
@@ -38,6 +46,7 @@ public partial class SessionPage : ContentPage
 
     protected override void OnDisappearing()
     {
+        // Sale del enfoque, y con él de la pantalla completa, mientras la página aún escucha los cambios.
         _viewModel.Suspend();
         _viewModel.PropertyChanged -= OnSessionChanged;
         if (Application.Current is { } app) app.RequestedThemeChanged -= OnThemeChanged;
@@ -65,12 +74,56 @@ public partial class SessionPage : ContentPage
             if (_viewModel.IsFocusMode) Shell.SetFlyoutBehavior(this, FlyoutBehavior.Disabled);
             else ClearValue(Shell.FlyoutBehaviorProperty);
 #endif
-            FocusHost.Content = _viewModel.IsFocusMode ? new SessionFocusView() : null;
         }
+        if (e.PropertyName is nameof(SessionViewModel.IsFocusMode) or nameof(SessionViewModel.Scene))
+            UpdateFocusContent();
+        if (e.PropertyName == nameof(SessionViewModel.IsBlackScreen))
+            UpdateFullScreen();
+        if (e.PropertyName == nameof(SessionViewModel.KeepSystemAwake))
+            UpdateSystemAwake();
         if (e.PropertyName is nameof(SessionViewModel.IsFocusMode) or nameof(SessionViewModel.IsBreak))
             UpdateBreakTint();
         if (e.PropertyName == nameof(SessionViewModel.KeepScreenOn))
             UpdateDisplay();
+    }
+
+    private void UpdateFocusContent()
+    {
+        var scene = _viewModel.IsFocusMode ? _viewModel.Scene : (FocusScene?)null;
+        if (scene == _shownScene) return;
+        _shownScene = scene;
+        FocusHost.Content = scene switch
+        {
+            null => null,
+            FocusScene.Clock => new SessionFocusView(),
+            { } other => new SessionSceneView(other)
+        };
+    }
+
+    private void UpdateFullScreen()
+    {
+        if (_viewModel.IsBlackScreen == _ownsFullScreen) return;
+        if (_ownsFullScreen)
+        {
+            _ownsFullScreen = false;
+            _screen.ExitFullScreen();
+            ClearValue(Shell.BackButtonBehaviorProperty);
+        }
+        else if (Window is { } window)
+        {
+            _ownsFullScreen = true;
+            _screen.EnterFullScreen(window);
+            // MAUI deja la flecha «Atrás» de la barra de título encima del negro.
+            Shell.SetBackButtonBehavior(this, new BackButtonBehavior { IsVisible = false });
+        }
+    }
+
+    // Sin mirar si la ventana está minimizada, al contrario que la pantalla encendida: el tiempo y el sonido siguen.
+    private void UpdateSystemAwake()
+    {
+        if (_viewModel.KeepSystemAwake == _ownsSystemAwake) return;
+        _ownsSystemAwake = _viewModel.KeepSystemAwake;
+        _screen.KeepSystemAwake(_ownsSystemAwake);
     }
 
     // Descanso en el enfoque: la zona de las barras del sistema (de borde a borde, Android 15+) muestra el fondo de la

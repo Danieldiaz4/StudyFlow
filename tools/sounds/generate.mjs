@@ -1,7 +1,8 @@
-// Genera los tonos de aviso de StudyFlow (Resources/Raw/alert_*.wav): PCM de 16 bits, mono, sin dependencias.
+// Genera los tonos de aviso de StudyFlow (Resources/Raw/alert_*.wav) y los que confirman una pausa o una reanudación
+// (session_*.wav): PCM de 16 bits, mono, sin dependencias.
 //   node tools/sounds/generate.mjs           genera y comprueba
 //   node tools/sounds/generate.mjs --check   solo comprueba los archivos existentes
-// La comprobación falla si un tono no dura entre 1 y 3 s, satura, o no empieza y acaba en silencio.
+// La comprobación falla si un aviso no dura entre 1 y 3 s o una confirmación entre 0,2 y 0,6 s, si satura, o no empieza y acaba en silencio.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,7 @@ const BELL = [[1, 1, 0.55], [2, 0.5, 0.4], [2.76, 0.3, 0.22], [5.4, 0.12, 0.08]]
 const BOWL = [[1, 1, 0.9], [1.006, 0.8, 0.9], [2.71, 0.45, 0.5], [5.15, 0.12, 0.2]];
 const MARIMBA = [[1, 1, 0.22], [3.93, 0.25, 0.06], [9.2, 0.05, 0.02]];
 const HARP = [[1, 1, 0.5], [2, 0.45, 0.3], [3, 0.25, 0.2], [4, 0.12, 0.12]];
+const TAP = [[1, 1, 0.09], [2, 0.3, 0.05]];
 
 const tones = {
   alert_bell: { seconds: 2.4, notes: [note(0, 880, 0.006, BELL), note(0.55, 659.25, 0.006, BELL)] },
@@ -29,9 +31,12 @@ const tones = {
     seconds: 2.2,
     notes: [783.99, 587.33, 493.88, 392].map((frequency, i) => note(i * 0.2, frequency, 0.008, HARP, 0.8 + i * 0.07)),
   },
+  // Dos notas: bajan al pausar y suben al reanudar.
+  session_pause: { seconds: 0.45, fade: 0.1, notes: [note(0, 587.33, 0.008, TAP), note(0.12, 392, 0.008, TAP)] },
+  session_resume: { seconds: 0.45, fade: 0.1, notes: [note(0, 392, 0.008, TAP), note(0.12, 587.33, 0.008, TAP)] },
 };
 
-function render({ seconds, notes }) {
+function render({ seconds, notes, fade: fadeSeconds = 0.25 }) {
   const samples = new Float64Array(Math.round(seconds * RATE));
   for (const { at, frequency, attack, partials, gain } of notes) {
     for (let i = Math.round(at * RATE); i < samples.length; i++) {
@@ -45,7 +50,7 @@ function render({ seconds, notes }) {
     }
   }
   // Caída final hasta cero, para que no se corte con un chasquido.
-  const fade = Math.round(0.25 * RATE);
+  const fade = Math.round(fadeSeconds * RATE);
   for (let i = 0; i < fade; i++) samples[samples.length - 1 - i] *= (1 - Math.cos((Math.PI * i) / fade)) / 2;
   const peak = samples.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
   return samples.map(value => (value * PEAK) / peak);
@@ -83,7 +88,8 @@ function check(name) {
   // Primeras y últimas muestras (0,2 ms y 5 ms): prácticamente en silencio.
   const start = peakOf(samples.slice(0, 5));
   const end = peakOf(samples.slice(-Math.round(0.005 * rate)));
-  if (seconds < 1 || seconds > 3) problems.push('duración');
+  const [min, max] = name.startsWith('session_') ? [0.2, 0.6] : [1, 3];
+  if (seconds < min || seconds > max) problems.push('duración');
   if (peak > 0.9 || peak < 0.5) problems.push('pico');
   if (samples[0] !== 0 || start > 0.02) problems.push('no empieza en silencio');
   if (samples.at(-1) !== 0 || end > 0.002) problems.push('no acaba en silencio');

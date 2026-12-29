@@ -37,6 +37,9 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     private readonly IKeyboardShortcutService _shortcuts;
     private readonly INavigationService _navigation;
     private readonly StudyStatsService _stats;
+    private readonly SessionSoundService? _sounds;
+    private readonly FocusSettingsService? _focusSettings;
+    private FocusScene _scene;
     private CelebrationBatch? _celebration;
     // Último texto anunciado al lector de pantalla: el banner solo se anuncia al aparecer o al cambiar su contenido.
     private string? _announcedCelebration;
@@ -162,12 +165,26 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         {
             if (!SetProperty(ref _isFocusMode, value)) return;
             OnPropertyChanged(nameof(ShowSessionDetails));
-            OnPropertyChanged(nameof(KeepScreenOn));
+            NotifyScreen();
         }
     }
 
     public bool ShowSessionDetails => !IsFocusMode;
-    public bool KeepScreenOn => IsFocusMode && IsRunning;
+    /// <summary>Reloj y Hoguera mantienen la pantalla encendida.</summary>
+    public bool KeepScreenOn => IsFocusMode && IsRunning && !IsBlackScreen;
+    /// <summary>En Negro la pantalla se puede apagar; solo se evita que el equipo se suspenda.</summary>
+    public bool KeepSystemAwake => IsBlackScreen && IsRunning;
+    /// <summary>Las vistas Negro y Hoguera solo existen en Windows; en el resto, el enfoque es el reloj.</summary>
+    public bool ShowSceneSelector { get; }
+    /// <summary>
+    /// Vista del enfoque: la última elegida. Durante un descanso de Libre se ve el reloj, con la cuenta atrás, y al reanudar
+    /// vuelve la elegida.
+    /// </summary>
+    public FocusScene Scene { get => _scene; private set { if (SetProperty(ref _scene, value)) NotifyScreen(); } }
+    public bool IsBlackScreen => IsFocusMode && Scene == FocusScene.Black;
+    public RelayCommand<FocusScene> SelectSceneCommand { get; }
+    /// <summary>Sonido de fondo: qué suena y su volumen.</summary>
+    public BackgroundSoundModel BackgroundSound { get; }
     public bool IsBreak { get => _isBreak; private set => SetProperty(ref _isBreak, value); }
     public RelayCommand ToggleFocusCommand { get; }
     /// <summary>No se puede iniciar porque la persona está en una sala de estudio.</summary>
@@ -327,8 +344,15 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     public SessionViewModel(DBManager db, StudySessionService session, PomodoroSettingsService pomodoroSettings,
         IPomodoroAlertPlatformService alerts, IDialogService dialogs, IHapticService haptics, TimeProvider time,
         ILogger<SessionViewModel> logger, IAchievementService achievements, INavigationService navigation,
-        IAccessibilityAnnouncer announcer, CelebrationInbox inbox, IKeyboardShortcutService shortcuts, StudyStatsService stats)
+        IAccessibilityAnnouncer announcer, CelebrationInbox inbox, IKeyboardShortcutService shortcuts, StudyStatsService stats,
+        SessionSoundService? sounds = null, FocusSettingsService? focusSettings = null, IFocusScreenPlatformService? focusScreen = null,
+        BackgroundSoundService? backgroundSound = null, IFilePicker? filePicker = null)
     {
+        _sounds = sounds;
+        _focusSettings = focusSettings;
+        ShowSceneSelector = focusSettings is not null && focusScreen?.IsSupported == true;
+        BackgroundSound = new BackgroundSoundModel(backgroundSound, dialogs, filePicker, OnUnexpectedErrorAsync);
+        SelectSceneCommand = new RelayCommand<FocusScene>(SelectScene);
         _navigation = navigation;
         _stats = stats;
         _announcer = announcer;
@@ -415,6 +439,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     {
         _isVisible = true;
         _uiContext = SynchronizationContext.Current;
+        BackgroundSound.Enter();
         // Espacio, Ctrl+P y Ctrl+R actúan mientras la página está visible.
         _shortcuts.ShortcutInvoked -= OnShortcutInvoked;
         _shortcuts.ShortcutInvoked += OnShortcutInvoked;
@@ -471,10 +496,28 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     {
         _isVisible = false;
         IsFocusMode = false;
+        BackgroundSound.Leave();
         ToggleFocusCommand.NotifyCanExecuteChanged();
         _shortcuts.ShortcutInvoked -= OnShortcutInvoked;
         _session.StateChanged -= OnSessionStateChanged;
         StopClock();
+    }
+
+    private void SelectScene(FocusScene scene)
+    {
+        if (!ShowSceneSelector) return;
+        _focusSettings!.Scene = scene;
+        UpdateScene();
+    }
+
+    private void UpdateScene() =>
+        Scene = ShowSceneSelector && _session.BreakRemaining is null ? _focusSettings!.Scene : FocusScene.Clock;
+
+    private void NotifyScreen()
+    {
+        OnPropertyChanged(nameof(IsBlackScreen));
+        OnPropertyChanged(nameof(KeepScreenOn));
+        OnPropertyChanged(nameof(KeepSystemAwake));
     }
 
     private void OnShortcutInvoked(object? sender, KeyboardShortcutEventArgs e)
@@ -648,6 +691,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         var saving = _session.TogglePauseAsync();
         if (_session.IsRunning != wasRunning) _haptics.Perform(HapticKind.Click);
         RefreshState();
+        // Sin ver la pantalla, un tono confirma la pulsación.
+        if (IsBlackScreen && _session.IsRunning != wasRunning) _ = _sounds?.PlayConfirmationAsync(isPaused: wasRunning);
         if (NeedsClock) StartClock(); else StopClock();
         await SaveProgressAsync(saving);
     }
@@ -902,8 +947,9 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     private void RefreshState()
     {
         if (!HasStarted) IsFocusMode = false;
+        UpdateScene();
         ToggleFocusCommand.NotifyCanExecuteChanged();
-        OnPropertyChanged(nameof(KeepScreenOn));
+        NotifyScreen();
         // Una sesión empezada o otro objetivo elegido (aquí o en otra pantalla) cierran el resumen.
         if (_session.HasStarted || _session.Goal?.Id != _summaryGoalId) HideSummary();
         NotifyCelebration();
