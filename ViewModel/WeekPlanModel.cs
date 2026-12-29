@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using StudyFlow.Data;
 using StudyFlow.Dialogs;
 using StudyFlow.Helpers;
 using StudyFlow.Models;
@@ -9,8 +10,9 @@ using StudyFlow.Services;
 
 namespace StudyFlow.ViewModel;
 
-/// <summary>Un bloque de la semana.</summary>
-public sealed record WeekPlanBlock(BlockProgress Progress, StudyGoal Goal, string Topic, bool IsPast, bool IsToday)
+/// <summary>Un bloque planificado.</summary>
+/// <param name="ColorIndex">Color de su tema (1 a 6).</param>
+public sealed record WeekPlanBlock(BlockProgress Progress, StudyGoal Goal, string Topic, bool IsPast, bool IsToday, int ColorIndex)
 {
     public bool CanStudy => IsToday && !IsDone;
     public string Title => Goal.Title;
@@ -39,11 +41,12 @@ public sealed record WeekPlanBlock(BlockProgress Progress, StudyGoal Goal, strin
     }
 }
 
-/// <summary>Un día de la semana con sus bloques y lo estudiado.</summary>
+/// <summary>Un día de la semana o del mes con sus bloques y lo estudiado.</summary>
 public sealed class WeekPlanDay(DateTime date, DateTime today, int studiedSeconds, bool canAdd, IReadOnlyList<WeekPlanBlock> blocks)
 {
     public DateTime Date { get; } = date;
     public IReadOnlyList<WeekPlanBlock> Blocks { get; } = blocks;
+    public int StudiedSeconds { get; } = studiedSeconds;
     public bool IsToday { get; } = date == today;
     public bool IsPast { get; } = date < today;
     public bool CanAdd { get; } = canAdd;
@@ -53,9 +56,22 @@ public sealed class WeekPlanDay(DateTime date, DateTime today, int studiedSecond
     public string Number => Date.Day.ToString(CultureInfo.CurrentCulture);
     /// <summary>Los días que no han llegado no tienen nada estudiado que mostrar.</summary>
     public bool ShowStudied => IsToday || IsPast;
-    public string StudiedLabel => StudyStatsService.FormatDuration(StudyStatsService.ToMinutes(studiedSeconds));
+    public string StudiedLabel => StudyStatsService.FormatDuration(StudyStatsService.ToMinutes(StudiedSeconds));
     /// <summary>«Estudiado: 35 min», para la lista de días.</summary>
     public string StudiedLine => string.Format(CultureInfo.CurrentCulture, AppResources.WeekPlan_StudiedDescription, StudiedLabel);
+    public bool HasStudied => StudyStatsService.ToMinutes(StudiedSeconds) > 0;
+    /// <summary>«Hoy · Martes, 29 de diciembre».</summary>
+    public string LongName => IsToday ? AppResources.Shell_Today + AppResources.Common_Separator + StudyBlockPrompt.LongDay(Date)
+        : StudyBlockPrompt.LongDay(Date);
+    /// <summary>Qué decir de un día sin bloques; vacío si hay algo que enseñar.</summary>
+    public string EmptyText => Blocks.Count > 0 ? string.Empty
+        : CanAdd ? AppResources.Calendar_DayFreeHint
+        : !IsPast ? AppResources.Calendar_DayFree
+        : HasStudied ? string.Empty : AppResources.Calendar_DayNothing;
+    public bool HasEmptyText => EmptyText.Length > 0;
+    /// <summary>«Diagonalización, 50 min», un bloque por línea. Nulo si no hay ninguno.</summary>
+    public string? BlocksSummary => Blocks.Count == 0 ? null
+        : string.Join(Environment.NewLine, Blocks.Select(b => $"{b.Title}, {b.DurationLabel}"));
     /// <summary>«Martes, 29 de diciembre, hoy. 2 bloques. Estudiado: 35 minutos».</summary>
     public string Description
     {
@@ -68,7 +84,7 @@ public sealed class WeekPlanDay(DateTime date, DateTime today, int studiedSecond
                 : string.Format(culture, AppResources.WeekPlan_BlockCountOther, Blocks.Count));
             return ShowStudied
                 ? text + ". " + string.Format(culture, AppResources.WeekPlan_StudiedDescription,
-                    StudyStatsService.FormatSpokenDuration(StudyStatsService.ToMinutes(studiedSeconds)))
+                    StudyStatsService.FormatSpokenDuration(StudyStatsService.ToMinutes(StudiedSeconds)))
                 : text;
         }
     }
@@ -101,8 +117,8 @@ public sealed record NextStep(StudyGoal Goal, string Topic, int? Minutes, bool I
 }
 
 /// <summary>
-/// Semana planificada de Hoy en Windows (parte de <see cref="MainViewModel"/>): el siguiente paso, los bloques de esta semana
-/// y la siguiente, y los que quedaron sin hacer. Si un bloque está hecho sale siempre de las sesiones, nunca se marca.
+/// Lo planificado en Hoy en Windows (parte de <see cref="MainViewModel"/>): el siguiente paso, el calendario del mes o los
+/// bloques de esta semana y la siguiente, y los que quedaron sin hacer. Si un bloque está hecho sale siempre de las sesiones, nunca se marca.
 /// </summary>
 public sealed class WeekPlanModel : ObservableObject
 {
@@ -114,9 +130,11 @@ public sealed class WeekPlanModel : ObservableObject
     private readonly IDialogService _dialogs;
     private readonly ILogger _logger;
     private readonly Func<StudyGoal, int?, Task> _study;
+    private readonly WeekPlanSettingsService? _settings;
     private WeekPlan? _plan;
     private IReadOnlyList<StudyGoal> _goals = [];
     private IReadOnlyDictionary<string, string> _topics = new Dictionary<string, string>();
+    private Dictionary<string, int> _topicColors = [];
     private IReadOnlyList<TodayGoalItem> _suggestions = [];
     private IReadOnlyList<BlockProgress> _pastUndone = [];
     private DateTime _pastOfferedOn;
@@ -128,10 +146,14 @@ public sealed class WeekPlanModel : ObservableObject
     private IReadOnlyList<NextStep> _more = [];
     private string? _message;
 
+    /// <param name="settings">Recuerda si se ve el mes o la semana.</param>
     /// <param name="study">Abre la sesión de un objetivo, con los minutos del bloque si viene de uno.</param>
     public WeekPlanModel(WeekPlanService service, StudySessionService session, IDialogService dialogs, ILogger logger,
-        Func<StudyGoal, int?, Task> study)
+        Func<StudyGoal, int?, Task> study, WeekPlanSettingsService? settings = null)
     {
+        _settings = settings;
+        ShowsMonth = settings is not { ShowsWeek: true };
+        Month = new MonthPlanModel(service, CreateDay, OnErrorAsync);
         _service = service;
         _session = session;
         _dialogs = dialogs;
@@ -142,6 +164,8 @@ public sealed class WeekPlanModel : ObservableObject
         AddCommand = new AsyncRelayCommand<WeekPlanDay>(day => day is { CanAdd: true } ? AddAsync(day.Date) : Task.CompletedTask, OnErrorAsync);
         AddFirstCommand = new AsyncRelayCommand(() => AddAsync(FirstPlannableDay), OnErrorAsync);
         BlockActionsCommand = new AsyncRelayCommand<WeekPlanBlock>(ShowActionsAsync, OnErrorAsync);
+        ShowMonthCommand = new RelayCommand(() => ShowView(month: true));
+        ShowWeekCommand = new RelayCommand(() => ShowView(month: false));
         ToggleWeekCommand = new RelayCommand(ToggleWeek);
         MovePastCommand = new AsyncRelayCommand(() => ResolvePastAsync(blocks => _service.MoveAsync(blocks, _service.Today)), OnErrorAsync);
         RemovePastCommand = new AsyncRelayCommand(() => ResolvePastAsync(_service.RemoveAsync), OnErrorAsync);
@@ -178,6 +202,15 @@ public sealed class WeekPlanModel : ObservableObject
     /// <summary>Filas que se ven fuera de la semana, para que sus columnas les dejen sitio en la ventana.</summary>
     public int ReservedRows => More.Count + (HasMore ? 1 : 0) + (ShowAddFirst ? 1 : 0) + (HasPast ? 2 : 0);
 
+    // --- Mes o semana ---
+
+    /// <summary>Se ve el calendario del mes; si no, la semana.</summary>
+    public bool ShowsMonth { get; private set; }
+    public bool ShowsWeek => !ShowsMonth;
+    public string MonthViewDescription => ViewDescription(AppResources.Calendar_Month, ShowsMonth);
+    public string WeekViewDescription => ViewDescription(AppResources.Calendar_Week, ShowsWeek);
+    public MonthPlanModel Month { get; }
+
     // --- Semana ---
 
     /// <summary>La semana ya se ha leído y hay algún objetivo, aunque no esté activo.</summary>
@@ -191,7 +224,7 @@ public sealed class WeekPlanModel : ObservableObject
     /// <summary>Columna de hoy (0 = lunes), o -1 si se ve la semana que viene.</summary>
     public int TodayIndex => _showsNextWeek || _plan is null ? -1 : (_plan.Today - _plan.Monday).Days;
     /// <summary>La semana que se ve no tiene bloques y hay con qué planificarla.</summary>
-    public bool ShowAddFirst => _plan is not null && HasActiveGoals && Days.All(d => d.Blocks.Count == 0);
+    public bool ShowAddFirst => ShowsWeek && _plan is not null && HasActiveGoals && Days.All(d => d.Blocks.Count == 0);
     public string AddFirstText => _showsNextWeek ? AppResources.WeekPlan_PlanMonday : AppResources.WeekPlan_PlanToday;
     /// <summary>Fallo al guardar o leer un cambio de la semana.</summary>
     public string? Message { get => _message; private set { if (SetProperty(ref _message, value)) OnPropertyChanged(nameof(HasMessage)); } }
@@ -211,13 +244,15 @@ public sealed class WeekPlanModel : ObservableObject
     public AsyncRelayCommand<WeekPlanDay> AddCommand { get; }
     public AsyncRelayCommand AddFirstCommand { get; }
     public AsyncRelayCommand<WeekPlanBlock> BlockActionsCommand { get; }
+    public RelayCommand ShowMonthCommand { get; }
+    public RelayCommand ShowWeekCommand { get; }
     public RelayCommand ToggleWeekCommand { get; }
     public AsyncRelayCommand MovePastCommand { get; }
     public AsyncRelayCommand RemovePastCommand { get; }
     public RelayCommand DismissPastCommand { get; }
 
     private bool HasActiveGoals => _goals.Any(g => g.IsActive);
-    private DateTime ShownMonday => (_plan?.Monday ?? _service.LastDay.AddDays(-13)).AddDays(_showsNextWeek ? 7 : 0);
+    private DateTime ShownMonday => (_plan?.Monday ?? DBManager.WeekStartOf(_service.Today)).AddDays(_showsNextWeek ? 7 : 0);
     private DateTime FirstPlannableDay => _showsNextWeek ? ShownMonday : _service.Today;
 
     /// <summary>Lee los bloques y lo estudiado. Se llama a la vez que el resto de consultas de Hoy.</summary>
@@ -230,6 +265,7 @@ public sealed class WeekPlanModel : ObservableObject
     {
         _version++;
         (_goals, _topics, _suggestions) = (goals, topics, suggestions);
+        _topicColors = AssignColors(topics.Keys);
         if (_pastOfferedOn != plan.Today || _pastGeneration != generation) SetPast([]);
         else SetPast(_pastUndone);
         _pastGeneration = generation;
@@ -291,7 +327,7 @@ public sealed class WeekPlanModel : ObservableObject
         }
     }
 
-    private Task ApplyAsync(WeekPlan plan)
+    private async Task ApplyAsync(WeekPlan plan)
     {
         // Si la semana que viene ya es la actual (cambió el lunes con la app abierta), se sigue viendo la misma.
         if (_showsNextWeek && _plan is { } previous && previous.Monday != plan.Monday) _showsNextWeek = false;
@@ -300,19 +336,35 @@ public sealed class WeekPlanModel : ObservableObject
         ShowWeek();
         OnPropertyChanged(nameof(HasGoals));
         OnPropertyChanged(nameof(ShowNoActiveGoals));
-        return RefreshNextStepAsync();
+        await RefreshNextStepAsync();
+        if (ShowsMonth) await Month.LoadAsync();
     }
+
+    private void ShowView(bool month)
+    {
+        if (ShowsMonth == month) return;
+        ShowsMonth = month;
+        if (_settings is not null) _settings.ShowsWeek = !month;
+        OnPropertyChanged(nameof(ShowsMonth));
+        OnPropertyChanged(nameof(ShowsWeek));
+        OnPropertyChanged(nameof(MonthViewDescription));
+        OnPropertyChanged(nameof(WeekViewDescription));
+        OnPropertyChanged(nameof(ShowAddFirst));
+        OnPropertyChanged(nameof(ReservedRows));
+        // El mes solo se lee mientras se ve.
+        if (month && _plan is not null) _ = Month.RefreshAsync();
+    }
+
+    private static string ViewDescription(string name, bool isSelected) =>
+        isSelected ? string.Format(CultureInfo.CurrentCulture, AppResources.Calendar_Selected, name) : name;
 
     private void ShowWeek()
     {
         if (_plan is not { } plan) return;
-        var blocks = plan.Blocks.Where(IsVisible).ToLookup(b => b.Block.Date);
-        var canAdd = HasActiveGoals;
+        var blocks = plan.Blocks.ToLookup(b => b.Block.Date);
         for (var i = 0; i < 7; i++)
         {
-            var date = ShownMonday.AddDays(i);
-            var day = new WeekPlanDay(date, plan.Today, plan.StudiedByDay.GetValueOrDefault(date), canAdd && date >= plan.Today,
-                blocks[date].Select(b => ToBlock(b, plan.Today)).ToList());
+            var day = CreateDay(ShownMonday.AddDays(i), plan.Today, blocks, plan.StudiedByDay);
             if (Days.Count <= i) Days.Add(day);
             else if (!Days[i].LooksLike(day)) Days[i] = day;
         }
@@ -326,16 +378,37 @@ public sealed class WeekPlanModel : ObservableObject
         OnPropertyChanged(nameof(ReservedRows));
     }
 
+    private WeekPlanDay CreateDay(DateTime date, DateTime today, ILookup<DateTime, BlockProgress> blocks, IReadOnlyDictionary<DateTime, int> studied) =>
+        new(date, today, studied.GetValueOrDefault(date), HasActiveGoals && date >= today && date <= _service.LastDay,
+            blocks[date].Where(IsVisible).Select(b => ToBlock(b, today)).ToList());
+
     // Lo que falta de un objetivo completado o archivado ya no está pendiente: solo se ven sus bloques hechos.
     private bool IsVisible(BlockProgress block) => FindGoal(block.Block.GoalId) is { } goal && (goal.IsActive || block.IsDone);
 
     private WeekPlanBlock ToBlock(BlockProgress progress, DateTime today)
     {
         var goal = FindGoal(progress.Block.GoalId)!;
-        return new WeekPlanBlock(progress, goal, TopicOf(goal), progress.Block.Date < today, progress.Block.Date == today);
+        return new WeekPlanBlock(progress, goal, TopicOf(goal), progress.Block.Date < today, progress.Block.Date == today,
+            _topicColors.GetValueOrDefault(goal.TopicId, 1));
     }
 
     private StudyGoal? FindGoal(string id) => _goals.FirstOrDefault(g => g.Id == id);
+    /// <summary>
+    /// Un color por tema, el de su Id. Si ya lo tiene otro, el siguiente libre: con seis temas o menos no se repite ninguno.
+    /// </summary>
+    internal static Dictionary<string, int> AssignColors(IEnumerable<string> topicIds)
+    {
+        const int count = 6;
+        var colors = new Dictionary<string, int>();
+        foreach (var id in topicIds.Order(StringComparer.Ordinal))
+        {
+            var color = AvatarView.GetColorIndex(id);
+            for (var i = 0; i < count && colors.Count < count && colors.ContainsValue(color); i++) color = color % count + 1;
+            colors[id] = color;
+        }
+        return colors;
+    }
+
     private string TopicOf(StudyGoal goal) => _topics.GetValueOrDefault(goal.TopicId, string.Empty);
 
     private void ToggleWeek()

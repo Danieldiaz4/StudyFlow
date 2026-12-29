@@ -79,9 +79,12 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Duración en Libre:** `StudySessionService.FreeMinutes` (0 = sin límite; 25, 50, 90 u otra hasta 480; se recuerda en
     `PomodoroSettingsService` y se guarda en `ActiveStudySession`, esquema v12). El reloj hace cuenta atrás y, al cumplirse, la sesión
     sigue: tiempo extra («+02:15») y todo cuenta como estudiado. Con duración no se propone el descanso de los 40 min.
-  - **Hoy en Windows (semana planificada):** `MainViewModel.WeekPlan` (`ViewModel/WeekPlanModel`) solo existe si `WeekPlanService.IsSupported`.
-    Entonces `MainPage` cambia su contenido por `Views/TodayWeekView`; Android e iOS no la crean ni consultan. Los siete días van en
-    `Helpers/WeekDaysLayout` (columnas o lista). Tabla `StudyBlocks` (esquema v13, común y en las copias). Si un bloque está hecho se
+  - **Hoy en Windows (calendario y semana):** `MainViewModel.WeekPlan` (`ViewModel/WeekPlanModel`) solo existe si `WeekPlanService.IsSupported`.
+    Entonces `MainPage` cambia su contenido por `Views/TodayWeekView`; Android e iOS no la crean ni consultan. Dentro, el selector Mes | Semana
+    (`WeekPlanSettingsService`; por defecto, Mes) crea cada vista al elegirla. Semana: `Views/TodayWeekDaysView` con `Helpers/WeekDaysLayout`
+    (columnas o lista). Mes: `Views/TodayMonthView` y `ViewModel/MonthPlanModel`; `Views/MonthCalendarView` es un solo dibujo
+    (`MonthCalendarDrawable`) con un botón transparente por día. Las reglas y los cambios siguen en `WeekPlanModel`. Se planifica hasta
+    `WeekPlanService.LastDay` (fin del mes que viene). Tabla `StudyBlocks` (esquema v13, común y en las copias). Si un bloque está hecho se
     calcula con las sesiones (`WeekPlanService.Fill`), nunca se guarda. El marcapáginas ámbar es solo del siguiente paso.
   - **Minutos de un bloque en la sesión:** `SessionViewModel.MinutesParameter`, con parámetros de un solo uso. No cambia la duración ni el modo recordados.
   - **Tareas de la sesión:** `ViewModel/SessionTasksModel` y `Views/SessionTasksView`; tabla `SessionTasks` (esquema v11). Las hechas se ligan a la

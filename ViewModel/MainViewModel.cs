@@ -244,16 +244,17 @@ public sealed class MainViewModel : BaseViewModel
     /// Servicio de salas perezoso: no se crea en el arranque (ni <c>Conexion</c>) salvo que haya una sala activa. Sin él
     /// no se muestra «Amigos ahora».
     /// </param>
+    /// <param name="weekPlanSettings">Si se ve el mes o la semana; sin él, el mes.</param>
     /// <param name="weekPlan">Semana planificada; solo se usa si la plataforma la admite (<see cref="WeekPlanService.IsSupported"/>).</param>
     public MainViewModel(StudySessionService session, StudyStatsService stats, DBManager db,
         INavigationService navigation, TimeProvider time, ILogger<MainViewModel> logger, IAchievementService achievements,
         IAccessibilityAnnouncer announcer, CelebrationInbox inbox, IKeyboardShortcutService shortcuts,
         IHapticService haptics, UserAvatarModel? currentUser = null, StudyReminderService? reminders = null, IActiveRoomGate? roomGate = null,
         Lazy<IRoomsService>? rooms = null, WelcomeService? welcome = null,
-        WeekPlanService? weekPlan = null, IDialogService? dialogs = null)
+        WeekPlanService? weekPlan = null, IDialogService? dialogs = null, WeekPlanSettingsService? weekPlanSettings = null)
     {
         if (weekPlan is { IsSupported: true } && dialogs is not null)
-            WeekPlan = new WeekPlanModel(weekPlan, session, dialogs, logger, OpenSessionAsync);
+            WeekPlan = new WeekPlanModel(weekPlan, session, dialogs, logger, OpenSessionAsync, weekPlanSettings);
         CurrentUser = currentUser;
         _announcer = announcer;
         _inbox = inbox;

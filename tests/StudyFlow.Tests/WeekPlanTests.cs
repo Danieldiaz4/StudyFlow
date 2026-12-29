@@ -8,7 +8,7 @@ using StudyFlow.ViewModel;
 
 namespace StudyFlow.Tests;
 
-/// <summary>Semana planificada de Hoy (Windows): bloques, siguiente paso, días pasados y esquema v13.</summary>
+/// <summary>Lo planificado en Hoy (Windows): bloques, siguiente paso, días pasados, calendario del mes y esquema v13.</summary>
 public sealed class WeekPlanTests : IAsyncDisposable
 {
     // Domingo: el lunes siguiente ya es otra semana.
@@ -29,12 +29,12 @@ public sealed class WeekPlanTests : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _database.DisposeAsync();
 
-    private MainViewModel CreateToday(bool isSupported = true)
+    private MainViewModel CreateToday(bool isSupported = true, WeekPlanSettingsService? settings = null)
     {
         var achievements = new AchievementService(_database.Db, _time, new AchievementEvaluator());
         return new(_session, new StudyStatsService(_database.Db, _time), _database.Db, _navigation, _time, NullLogger<MainViewModel>.Instance,
             achievements, new FakeAccessibilityAnnouncer(), new CelebrationInbox(achievements), new KeyboardShortcutDispatcher(), new FakeHapticService(),
-            weekPlan: new WeekPlanService(_database.Db, _time, isSupported), dialogs: _dialogs);
+            weekPlan: new WeekPlanService(_database.Db, _time, isSupported), dialogs: _dialogs, weekPlanSettings: settings);
     }
 
     private async Task<StudyGoal> AddGoalAsync(string title, GoalPriority priority = GoalPriority.Media)
@@ -161,6 +161,58 @@ public sealed class WeekPlanTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Month_ShowsWholeWeeksWithBlocksAndStudyAndPlansUntilTheEndOfNextMonth()
+    {
+        // Domingo 3 de enero: el mes empieza en viernes y su primera semana es de diciembre.
+        var goal = await AddGoalAsync("Matrices");
+        await PlanAsync(goal, new DateTime(2026, 12, 30), 25);
+        await PlanAsync(goal, Sunday.AddDays(20), 50);
+        await StudyAsync(goal, new DateTime(2026, 12, 30), 30);
+        var today = CreateToday();
+        await today.InitializeAsync();
+        today.Suspend();
+        var month = today.WeekPlan!.Month;
+
+        Assert.Equal((35, new DateTime(2026, 12, 28), Sunday, "Enero de 2027"), (month.Days.Count, month.Days[0].Date, month.SelectedDate, month.Title));
+        Assert.Equal((true, 30 * 60, false), (month.Days[2].Blocks[0].IsDone, month.Days[2].StudiedSeconds, month.Days[2].CanAdd));
+
+        // Añadir desde el detalle usa las mismas reglas y refresca el mes sin perder el día elegido.
+        month.SelectCommand.Execute(Sunday.AddDays(20));
+        _dialogs.ChooseResults.Enqueue("25 min");
+        await today.WeekPlan.AddCommand.ExecuteAsync(month.SelectedDay);
+        Assert.Equal((Sunday.AddDays(20), 2), (month.SelectedDate, month.SelectedDay!.Blocks.Count));
+
+        // Febrero es el último: su último día se puede planificar y el siguiente no.
+        await month.GoToAsync(new DateTime(2027, 2, 1));
+        Assert.False(month.CanGoNext);
+        Assert.Equal(new DateTime(2027, 2, 28), month.Days.Last(d => d.CanAdd).Date);
+        Assert.Equal((new DateTime(2027, 2, 1), true), (month.SelectedDate, month.ShowGoToToday));
+    }
+
+    [Fact]
+    public async Task MonthOrWeek_Chosen_IsRememberedAndFollowsTodayIntoANewMonth()
+    {
+        await AddGoalAsync("Matrices");
+        var settings = new WeekPlanSettingsService(new FakePreferences());
+        var today = CreateToday(settings: settings);
+        await today.InitializeAsync();
+        today.Suspend();
+        Assert.True(today.WeekPlan!.ShowsMonth);
+        today.WeekPlan.ShowWeekCommand.Execute(null);
+
+        var reopened = CreateToday(settings: settings);
+        await reopened.InitializeAsync();
+        reopened.Suspend();
+        Assert.True(reopened.WeekPlan!.ShowsWeek);
+        // Sin verse, el mes no se lee.
+        Assert.Empty(reopened.WeekPlan.Month.Days);
+
+        _time.Advance(TimeSpan.FromDays(30));
+        await today.WeekPlan.Month.LoadAsync();
+        Assert.Equal((new DateTime(2027, 2, 1), new DateTime(2027, 2, 2)), (today.WeekPlan.Month.Month, today.WeekPlan.Month.SelectedDate));
+    }
+
+    [Fact]
     public async Task MigrationFromV12_AndRestoringItsBackup_KeepDataAndAcceptBlocks()
     {
         var goal = await AddGoalAsync("Matrices");
@@ -191,4 +243,16 @@ public sealed class WeekPlanTests : IAsyncDisposable
     [InlineData(934, 1.5, false)]   // Texto del sistema ampliado: lista.
     public void FitsColumns_WidthAndTextScale_UsesColumnsOnlyWhenReadable(double width, double scale, bool expected) =>
         Assert.Equal(expected, WeekDaysLayout.FitsColumns(width, scale));
+
+    [Fact]
+    public void AssignColors_UpToSixTopics_NeverRepeatsAColor()
+    {
+        // Sin repartir, seis Id al azar casi siempre repiten alguno.
+        for (var run = 0; run < 20; run++)
+        {
+            var ids = Enumerable.Range(0, 6).Select(i => $"tema-{run}-{i}").ToList();
+            Assert.Equal([1, 2, 3, 4, 5, 6], WeekPlanModel.AssignColors(ids).Values.Order());
+        }
+        Assert.All(WeekPlanModel.AssignColors(Enumerable.Range(0, 9).Select(i => $"tema-{i}")).Values, color => Assert.InRange(color, 1, 6));
+    }
 }

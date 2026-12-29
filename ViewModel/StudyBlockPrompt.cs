@@ -1,4 +1,5 @@
 using System.Globalization;
+using StudyFlow.Data;
 using StudyFlow.Dialogs;
 using StudyFlow.Models;
 using StudyFlow.Resources.Strings;
@@ -6,7 +7,7 @@ using StudyFlow.Services;
 
 namespace StudyFlow.ViewModel;
 
-/// <summary>Diálogos para planificar un bloque, comunes a la semana de Hoy y a Plan: qué objetivo, qué día y cuántos minutos.</summary>
+/// <summary>Diálogos para planificar un bloque, comunes a Hoy y a Plan: qué objetivo, qué día y cuántos minutos.</summary>
 public static class StudyBlockPrompt
 {
     private static readonly int[] MinuteOptions = [25, 50, 90];
@@ -29,15 +30,33 @@ public static class StudyBlockPrompt
         return choice is null ? null : options.GetValueOrDefault(choice);
     }
 
-    /// <summary>Pide un día de <paramref name="today"/> a <paramref name="last"/>, sin <paramref name="except"/>.</summary>
+    /// <summary>
+    /// Pide un día de <paramref name="today"/> a <paramref name="last"/>, sin <paramref name="except"/>. La lista llega hasta el
+    /// domingo de la semana que viene; «Más adelante» pregunta primero la semana, para que ninguna lista sea larga.
+    /// </summary>
     public static async Task<DateTime?> AskDayAsync(IDialogService dialogs, string title, DateTime today, DateTime last, DateTime? except = null)
     {
-        var options = Enumerable.Range(0, (last - today).Days + 1)
-            .Select(offset => today.AddDays(offset))
-            .Where(day => day != except)
-            .ToDictionary(day => DayOption(day, today));
-        var choice = await dialogs.ChooseAsync(title, AppResources.Common_Cancel, null, [.. options.Keys]);
-        return choice is not null && options.TryGetValue(choice, out var chosen) ? chosen : null;
+        var near = DBManager.WeekStartOf(today).AddDays(13);
+        var later = near < last ? AppResources.WeekPlan_Later : null;
+        var (day, choice) = await AskAsync(today, near < last ? near : last, later);
+        if (day is not null || choice is null || choice != later) return day;
+
+        var weeks = new Dictionary<string, DateTime>();
+        for (var monday = near.AddDays(1); monday <= last; monday = monday.AddDays(7)) weeks.Add(WeekOption(monday, last), monday);
+        var week = await dialogs.ChooseAsync(title, AppResources.Common_Cancel, null, [.. weeks.Keys]);
+        if (week is null || !weeks.TryGetValue(week, out var start)) return null;
+        return (await AskAsync(start, start.AddDays(6) < last ? start.AddDays(6) : last, null)).Day;
+
+        async Task<(DateTime? Day, string? Choice)> AskAsync(DateTime from, DateTime to, string? extra)
+        {
+            var options = Enumerable.Range(0, (to - from).Days + 1)
+                .Select(offset => from.AddDays(offset))
+                .Where(option => option != except)
+                .ToDictionary(option => DayOption(option, today));
+            var picked = await dialogs.ChooseAsync(title, AppResources.Common_Cancel, null,
+                extra is null ? [.. options.Keys] : [.. options.Keys, extra]);
+            return (picked is not null && options.TryGetValue(picked, out var chosen) ? chosen : null, picked);
+        }
     }
 
     /// <summary>Pide los minutos (25, 50, 90 u otros). Nulo si se cancela o no valen, tras avisar.</summary>
@@ -76,6 +95,13 @@ public static class StudyBlockPrompt
 
     internal static string Capitalize(string text) =>
         text.Length == 0 ? text : char.ToUpper(text[0], CultureInfo.CurrentCulture) + text[1..];
+
+    // «Semana del 11 al 17 de enero»; la última puede quedarse en un solo día.
+    private static string WeekOption(DateTime monday, DateTime last)
+    {
+        var sunday = monday.AddDays(6) < last ? monday.AddDays(6) : last;
+        return monday == sunday ? LongDay(monday) : ProgressViewModel.FormatWeekRange(monday, sunday);
+    }
 
     // «Hoy · Martes, 29 de diciembre».
     private static string DayOption(DateTime day, DateTime today) => (day - today).Days switch

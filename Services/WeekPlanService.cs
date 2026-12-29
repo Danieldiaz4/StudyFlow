@@ -24,8 +24,15 @@ public sealed record WeekPlan(DateTime Today, IReadOnlyList<BlockProgress> Block
     public DateTime Monday => DBManager.WeekStartOf(Today);
 }
 
+/// <summary>Lo planificado y lo estudiado en las semanas completas de un mes.</summary>
+/// <param name="Month">Día 1 del mes.</param>
+/// <param name="FirstDay">Lunes de la primera semana, que puede ser del mes anterior.</param>
+/// <param name="LastDay">Domingo de la última semana.</param>
+public sealed record MonthPlan(DateTime Today, DateTime Month, DateTime FirstDay, DateTime LastDay,
+    IReadOnlyList<BlockProgress> Blocks, IReadOnlyDictionary<DateTime, int> StudiedByDay);
+
 /// <summary>
-/// Bloques de estudio planificados por día. La tabla es común, pero la semana solo se usa donde
+/// Bloques de estudio planificados por día. La tabla es común, pero la planificación solo se usa donde
 /// <paramref name="isSupported"/> lo dice (Windows).
 /// </summary>
 public sealed class WeekPlanService(DBManager db, TimeProvider time, bool isSupported)
@@ -34,8 +41,10 @@ public sealed class WeekPlanService(DBManager db, TimeProvider time, bool isSupp
 
     public DateTime Today => time.GetLocalNow().Date;
 
-    /// <summary>Último día que se puede planificar: el domingo de la semana que viene.</summary>
-    public DateTime LastDay => DBManager.WeekStartOf(Today).AddDays(13);
+    /// <summary>Último día que se puede planificar: el último del mes que viene. Incluye siempre la semana que viene.</summary>
+    public DateTime LastDay => MonthOf(Today).AddMonths(2).AddDays(-1);
+
+    internal static DateTime MonthOf(DateTime day) => day.Date.AddDays(1 - day.Day);
 
     /// <summary>
     /// Dos consultas en paralelo. Solo hace falta otra si quedan bloques sin revisar de semanas anteriores.
@@ -63,6 +72,22 @@ public sealed class WeekPlanService(DBManager db, TimeProvider time, bool isSupp
             progress.Any(IsUnreviewed));
 
         bool IsUnreviewed(BlockProgress p) => p.Block.Date < today && !p.Block.IsReviewed;
+    }
+
+    /// <summary>Lee las semanas que tocan el mes con dos consultas por rango, en paralelo.</summary>
+    /// <param name="month">Cualquier día del mes.</param>
+    public async Task<MonthPlan> LoadMonthAsync(DateTime month)
+    {
+        month = MonthOf(month);
+        var first = DBManager.WeekStartOf(month);
+        var last = DBManager.WeekStartOf(month.AddMonths(1).AddDays(-1)).AddDays(6);
+        // Sin día de hoy: los pasados sin revisar de fuera del rango no hacen falta aquí.
+        var blocksTask = db.GetStudyBlocksAsync(first, last, DateTime.MinValue);
+        var studiedTask = db.GetStudiedSecondsByDayAndGoalAsync(first, last, time.LocalTimeZone);
+        await Task.WhenAll(blocksTask, studiedTask).ConfigureAwait(false);
+        var studied = await studiedTask.ConfigureAwait(false);
+        return new MonthPlan(Today, month, first, last, Fill(await blocksTask.ConfigureAwait(false), studied),
+            studied.GroupBy(s => s.Key.Day).ToDictionary(g => g.Key, g => g.Sum(s => s.Value)));
     }
 
     /// <summary>

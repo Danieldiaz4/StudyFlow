@@ -4582,7 +4582,7 @@
     <value>No se ha podido completar. Inténtalo de nuevo.</value>
   </data>
   <data name="WeekPlan_AddToWeek" xml:space="preserve">
-    <value>Añadir a la semana</value>
+    <value>Añadir al calendario</value>
   </data>
   <data name="WeekPlan_AddedTitle" xml:space="preserve">
     <value>Bloque añadido</value>
@@ -4658,5 +4658,50 @@
   </data>
   <data name="Focus_SceneCampfireName" xml:space="preserve">
     <value>Hoguera. Pulsa Tab para ir a los controles.</value>
+  </data>
+  <data name="Calendar_Month" xml:space="preserve">
+    <value>Mes</value>
+  </data>
+  <data name="Calendar_Week" xml:space="preserve">
+    <value>Semana</value>
+  </data>
+  <data name="Calendar_MonthFormat" xml:space="preserve">
+    <value>MMMM 'de' yyyy</value>
+  </data>
+  <data name="Calendar_PreviousMonth" xml:space="preserve">
+    <value>Mes anterior</value>
+  </data>
+  <data name="Calendar_NextMonth" xml:space="preserve">
+    <value>Mes siguiente</value>
+  </data>
+  <data name="Calendar_GoToToday" xml:space="preserve">
+    <value>Ir a hoy</value>
+  </data>
+  <data name="Calendar_Selected" xml:space="preserve">
+    <value>{0}. Elegido</value>
+  </data>
+  <data name="Calendar_DayHint" xml:space="preserve">
+    <value>Muestra los bloques del día</value>
+  </data>
+  <data name="Calendar_AddBlock" xml:space="preserve">
+    <value>Añadir un bloque</value>
+  </data>
+  <data name="Calendar_DayFree" xml:space="preserve">
+    <value>Este día está libre.</value>
+  </data>
+  <data name="Calendar_DayFreeHint" xml:space="preserve">
+    <value>Este día está libre. Puedes planificar un rato de estudio.</value>
+  </data>
+  <data name="Calendar_DayNothing" xml:space="preserve">
+    <value>Sin estudio este día.</value>
+  </data>
+  <data name="Calendar_CellHours" xml:space="preserve">
+    <value>{0} h {1:00}</value>
+  </data>
+  <data name="Calendar_MoreBlocks" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="WeekPlan_Later" xml:space="preserve">
+    <value>Más adelante</value>
   </data>
 </root>

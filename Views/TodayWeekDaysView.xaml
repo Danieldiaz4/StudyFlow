@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Semana de Hoy en Windows (la opción «Semana» de TodayWeekView): siete columnas o una lista.
+     Contenido acotado (7 días, hasta 12 bloques añadidos por día): BindableLayout dentro del ScrollView de la página. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.TodayWeekDaysView"
+             x:DataType="vm:MainViewModel">
+    <ContentView.Resources>
+        <!-- Día: hoy, sobre BrandSoft; los demás, sin fondo propio. -->
+        <Style x:Key="DaySurface" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsToday, x:DataType=vm:WeekPlanDay}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DayName" TargetType="Label" BasedOn="{StaticResource SmallLabel}">
+            <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding IsToday, x:DataType=vm:WeekPlanDay}" Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- El número lleva la descripción del día entero para lectores de pantalla. -->
+        <Style x:Key="DayNumber" TargetType="Label" BasedOn="{StaticResource Title2}">
+            <Setter Property="SemanticProperties.HeadingLevel" Value="Level3" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding IsPast, x:DataType=vm:WeekPlanDay}" Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Label" Binding="{Binding IsToday, x:DataType=vm:WeekPlanDay}" Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="AddBlockButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Text" Value="{x:Static helpers:Icons.Add}" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+            <Setter Property="VerticalOptions" Value="Start" />
+        </Style>
+
+        <!-- Bloque: el de hoy, en blanco sobre su columna. -->
+        <Style x:Key="BlockSurface" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+            <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+            <Setter Property="MinimumHeightRequest" Value="44" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsToday, x:DataType=vm:WeekPlanBlock}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="BlockTemplate" x:DataType="vm:WeekPlanBlock">
+            <views:PlanBlockView Style="{StaticResource BlockSurface}" />
+        </DataTemplate>
+
+        <!-- Día en columna: bloques arriba y lo estudiado al pie, a la misma altura en los siete. -->
+        <DataTemplate x:Key="DayColumn" x:DataType="vm:WeekPlanDay">
+            <Border Style="{StaticResource DaySurface}">
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="6" Padding="4,10">
+                    <Label Text="{Binding Name}" Style="{StaticResource DayName}" Margin="4,0" />
+                    <Label Grid.Row="1" Text="{Binding Number}" Style="{StaticResource DayNumber}" Margin="4,-6,4,0"
+                           SemanticProperties.Description="{Binding Description}" />
+                    <VerticalStackLayout Grid.Row="2" Spacing="6" BindableLayout.ItemsSource="{Binding Blocks}"
+                                         BindableLayout.ItemTemplate="{StaticResource BlockTemplate}" />
+                    <Button Grid.Row="3" Style="{StaticResource AddBlockButton}" WidthRequest="-1" IsVisible="{Binding CanAdd}" CommandParameter="{Binding .}"
+                            Command="{Binding WeekPlan.AddCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
+                            SemanticProperties.Description="{Binding AddDescription}" />
+                    <Grid Grid.Row="4" RowDefinitions="Auto,Auto,Auto" RowSpacing="2" Margin="4,0" IsVisible="{Binding ShowStudied}">
+                        <BoxView Style="{StaticResource Divider}" Margin="0,0,0,4" />
+                        <Label Grid.Row="1" Text="{x:Static res:AppResources.WeekPlan_Studied}" Style="{StaticResource Footnote}" FontSize="12"
+                               AutomationProperties.IsInAccessibleTree="False" />
+                        <Label Grid.Row="2" Text="{Binding StudiedLabel}" Style="{StaticResource LabelText}" AutomationProperties.IsInAccessibleTree="False" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Día en fila, cuando no caben siete columnas. -->
+        <DataTemplate x:Key="DayRow" x:DataType="vm:WeekPlanDay">
+            <Border Style="{StaticResource DaySurface}">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6" Padding="10,8">
+                    <VerticalStackLayout Grid.RowSpan="2" MinimumWidthRequest="44">
+                        <Label Text="{Binding Name}" Style="{StaticResource DayName}" />
+                        <Label Text="{Binding Number}" Style="{StaticResource DayNumber}" SemanticProperties.Description="{Binding Description}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="6" BindableLayout.ItemsSource="{Binding Blocks}"
+                                         BindableLayout.ItemTemplate="{StaticResource BlockTemplate}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding StudiedLine}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+                           IsVisible="{Binding ShowStudied}" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Grid.RowSpan="2" Grid.Column="2" Style="{StaticResource AddBlockButton}" IsVisible="{Binding CanAdd}" CommandParameter="{Binding .}"
+                            Command="{Binding WeekPlan.AddCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
+                            SemanticProperties.Description="{Binding AddDescription}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <helpers:WeekDaysLayout x:Name="DaysLayout" FeaturedIndex="{Binding WeekPlan.TodayIndex}" ReservedRows="{Binding WeekPlan.ReservedRows}"
+                            BindableLayout.ItemsSource="{Binding WeekPlan.Days}" BindableLayout.ItemTemplate="{StaticResource DayColumn}" />
+</ContentView>

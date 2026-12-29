@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bloque planificado (semana y detalle del día en el calendario): lomo de libro a la izquierda, título y minutos. El botón
+     transparente de encima recibe foco, clic y lector. El fondo lo pone quien lo usa con Style. -->
+<Border xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+        xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+        xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+        xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+        x:Class="StudyFlow.Views.PlanBlockView"
+        x:DataType="vm:WeekPlanBlock">
+    <Border.Resources>
+        <Style x:Key="BlockSpine" TargetType="BoxView">
+            <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="BoxView" Binding="{Binding IsMissed, x:DataType=vm:WeekPlanBlock}" Value="True">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource StatusArchivedLineLight}, Dark={StaticResource StatusArchivedLineDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BlockTitle" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MaxLines" Value="2" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+            <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding IsMissed, x:DataType=vm:WeekPlanBlock}" Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Border.Resources>
+    <Grid ColumnDefinitions="4,*">
+        <BoxView x:Name="Spine" Style="{StaticResource BlockSpine}" />
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="2" Padding="6,6,4,6" VerticalOptions="Center">
+            <Label Grid.ColumnSpan="2" Text="{Binding Title}" Style="{StaticResource BlockTitle}" />
+            <Label Grid.Row="1" Text="{x:Static helpers:Icons.Check}" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,4,0"
+                   IsVisible="{Binding IsDone}"
+                   TextColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+            <Label Grid.Row="1" Grid.Column="1" Text="{Binding DurationLabel}" Style="{StaticResource Footnote}" FontSize="12"
+                   AutomationProperties.IsInAccessibleTree="False" />
+            <helpers:ProgressBarView Grid.Row="2" Grid.ColumnSpan="2" Progress="{Binding Fraction}" HeightRequest="4" Margin="0,2,0,0"
+                                     IsVisible="{Binding IsPartial}" />
+        </Grid>
+        <Button Grid.ColumnSpan="2" Style="{StaticResource RowOverlayButton}" CornerRadius="8" CommandParameter="{Binding .}"
+                Command="{Binding WeekPlan.BlockActionsCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
+                SemanticProperties.Description="{Binding Description}" SemanticProperties.Hint="{x:Static res:AppResources.WeekPlan_BlockHint}"
+                ToolTipProperties.Text="{Binding Title}" />
+    </Grid>
+</Border>

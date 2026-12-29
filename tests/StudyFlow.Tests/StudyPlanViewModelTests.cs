@@ -48,12 +48,17 @@ public sealed class StudyPlanViewModelTests : IAsyncDisposable
         var plan = new WeekPlanService(_database.Db, _time, isSupported: true);
         var viewModel = new StudyPlanViewModel(_database.Db, _session, new StudyStatsService(_database.Db, _time), _dialogs, _navigation, _haptics,
             NullLogger<StudyPlanViewModel>.Instance, new KeyboardShortcutDispatcher(), weekPlan: plan);
+        // La lista corta acaba el domingo de la semana que viene; lo demás se elige por semanas.
+        _dialogs.ChooseResults.Enqueue("Más adelante");
+        _dialogs.ChooseResults.Enqueue(DBManager.WeekStartOf(plan.LastDay) is var monday && monday == plan.LastDay
+            ? StudyBlockPrompt.LongDay(monday) : ProgressViewModel.FormatWeekRange(monday, plan.LastDay));
         _dialogs.ChooseResults.Enqueue(StudyBlockPrompt.LongDay(plan.LastDay));
         _dialogs.ChooseResults.Enqueue("25 min");
         await viewModel.PlanBlockCommand.ExecuteAsync(goal);
 
-        var block = Assert.Single((await plan.LoadAsync()).Blocks).Block;
+        var block = Assert.Single((await plan.LoadMonthAsync(plan.LastDay)).Blocks).Block;
         Assert.Equal((goal.Id, plan.LastDay, 25), (block.GoalId, block.Date, block.Minutes));
+        Assert.All(_dialogs.Choices, choice => Assert.InRange(choice.Options.Length, 1, 15));
     }
 
     [Theory]

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Calendario del mes de Hoy en Windows (la opción «Mes» de TodayWeekView) y el detalle del día elegido.
+     Contenido acotado (hasta 12 bloques añadidos por día): BindableLayout dentro del ScrollView de la página. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.TodayMonthView"
+             x:DataType="vm:MainViewModel">
+    <ContentView.Resources>
+        <!-- Cada día es un botón transparente sobre el dibujo. El gris vale para los dos temas. -->
+        <Style x:Key="DayButton" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#1F808080" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Pressed">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#33808080" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Disabled" />
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <Style x:Key="BlockSurface" TargetType="Border" BasedOn="{StaticResource BaseBorder}">
+            <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+            <Setter Property="MinimumHeightRequest" Value="44" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}" />
+        </Style>
+        <!-- El lomo lleva el color de su tema, como en el calendario; sin terminar en un día pasado, gris. -->
+        <Style x:Key="TopicSpine" TargetType="BoxView">
+            <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar1TextLight}, Dark={StaticResource Avatar1TextDark}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:WeekPlanBlock}" Value="2">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar2TextLight}, Dark={StaticResource Avatar2TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:WeekPlanBlock}" Value="3">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar3TextLight}, Dark={StaticResource Avatar3TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:WeekPlanBlock}" Value="4">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar4TextLight}, Dark={StaticResource Avatar4TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:WeekPlanBlock}" Value="5">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar5TextLight}, Dark={StaticResource Avatar5TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding ColorIndex, x:DataType=vm:WeekPlanBlock}" Value="6">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Avatar6TextLight}, Dark={StaticResource Avatar6TextDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="BoxView" Binding="{Binding IsMissed, x:DataType=vm:WeekPlanBlock}" Value="True">
+                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource StatusArchivedLineLight}, Dark={StaticResource StatusArchivedLineDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ContentView.Resources>
+
+    <Grid x:Name="Root" ColumnDefinitions="*,268" RowDefinitions="Auto,Auto" ColumnSpacing="24">
+        <views:MonthCalendarView x:Name="Calendar" Days="{Binding WeekPlan.Month.Days}" Month="{Binding WeekPlan.Month.Month}"
+                                 SelectedDate="{Binding WeekPlan.Month.SelectedDate}" SelectCommand="{Binding WeekPlan.Month.SelectCommand}"
+                                 ReservedRows="{Binding WeekPlan.ReservedRows}" DayStyle="{StaticResource DayButton}"
+                                 IsDark="{AppThemeBinding Light=False, Dark=True}" />
+
+        <VerticalStackLayout x:Name="Detail" Grid.Column="1" Spacing="8">
+            <Label Text="{Binding WeekPlan.Month.SelectedDay.LongName}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level3" />
+            <Label Text="{Binding WeekPlan.Month.SelectedDay.StudiedLine}" Style="{StaticResource Footnote}" IsVisible="{Binding WeekPlan.Month.SelectedDay.HasStudied}" />
+            <Label Text="{Binding WeekPlan.Month.SelectedDay.EmptyText}" Style="{StaticResource BodyMuted}" IsVisible="{Binding WeekPlan.Month.SelectedDay.HasEmptyText}" />
+            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding WeekPlan.Month.SelectedDay.Blocks}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WeekPlanBlock">
+                        <views:PlanBlockView Style="{StaticResource BlockSurface}" SpineStyle="{StaticResource TopicSpine}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Button Text="{x:Static res:AppResources.Calendar_AddBlock}" Style="{StaticResource SoftActionButton}" HorizontalOptions="Start" Margin="0,4,0,0"
+                    IsVisible="{Binding WeekPlan.Month.SelectedDay.CanAdd}" Command="{Binding WeekPlan.AddCommand}"
+                    CommandParameter="{Binding WeekPlan.Month.SelectedDay}" SemanticProperties.Description="{Binding WeekPlan.Month.SelectedDay.AddDescription}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>
