@@ -133,6 +133,19 @@ namespace StudyFlow
             builder.Services.AddSingleton<WelcomeService>();
             builder.Services.AddSingleton<PomodoroSettingsService>();
             builder.Services.AddSingleton<ThemeService>();
+            builder.Services.AddSingleton<SoundSettingsService>();
+            builder.Services.AddSingleton<AppForeground>();
+            // Singleton a propósito: los avisos de la sesión suenan con cualquier pantalla abierta. Lo arranca App.
+            builder.Services.AddSingleton<SessionSoundService>();
+#if ANDROID
+            builder.Services.AddSingleton<IAlertSoundPlatformService, StudyFlow.Platforms.Android.Helpers.AlertSoundPlatformService>();
+#elif IOS
+            builder.Services.AddSingleton<IAlertSoundPlatformService, StudyFlow.Platforms.iOS.Helpers.AlertSoundPlatformService>();
+#elif WINDOWS
+            builder.Services.AddSingleton<IAlertSoundPlatformService, StudyFlow.Platforms.Windows.Helpers.AlertSoundPlatformService>();
+#else
+            builder.Services.AddSingleton<IAlertSoundPlatformService, NoAlertSoundPlatformService>();
+#endif
             // Singleton a propósito: conserva la sesión en curso aunque se salga de SessionPage.
             builder.Services.AddSingleton<StudySessionService>();
 #if WINDOWS

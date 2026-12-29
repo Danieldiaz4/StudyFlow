@@ -129,6 +129,29 @@
                                         SemanticProperties.Hint="{x:Static res:AppResources.Profile_RemindersHint}" />
                             </Grid>
                             <BoxView Style="{StaticResource Divider}" />
+                            <!-- Sonido de los avisos de la sesión: tono y, si hay uno elegido, volumen y «Probar». -->
+                            <Grid Style="{StaticResource SettingsRow}">
+                                <Label Text="{x:Static res:AppResources.Profile_SoundTitle}" Style="{StaticResource SettingsRowTitle}" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{Binding SoundName}" Style="{StaticResource SettingsRowValue}" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="2" Style="{StaticResource SettingsRowChevron}" />
+                                <Button Style="{StaticResource SettingsRowButton}" Command="{Binding ChooseSoundCommand}"
+                                        SemanticProperties.Description="{Binding SoundDescription}"
+                                        SemanticProperties.Hint="{x:Static res:AppResources.Profile_SoundHint}" />
+                            </Grid>
+                            <Grid IsVisible="{Binding HasSound}" Padding="16,0,8,8" ColumnDefinitions="Auto,*,48,Auto" ColumnSpacing="8">
+                                <Label Text="{x:Static res:AppResources.Profile_VolumeTitle}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Slider Grid.Column="1" Maximum="100" Value="{Binding Volume}" VerticalOptions="Center"
+                                        MinimumTrackColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}"
+                                        MaximumTrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
+                                        ThumbColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Profile_VolumeTitle}" />
+                                <Label Grid.Column="2" Text="{Binding VolumeLabel}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+                                       HorizontalTextAlignment="End" AutomationProperties.IsInAccessibleTree="False" />
+                                <Button Grid.Column="3" Text="{x:Static res:AppResources.Profile_SoundTest}" Command="{Binding TestSoundCommand}" Style="{StaticResource LinkButton}"
+                                        SemanticProperties.Description="{x:Static res:AppResources.Profile_SoundTestDescription}" />
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" />
                             <!-- Aspecto: se elige aquí mismo, sin abrir otra pantalla. -->
                             <VerticalStackLayout Padding="16,12" Spacing="8">
                                 <Label Text="{x:Static res:AppResources.Profile_ThemeTitle}" Style="{StaticResource SettingsRowTitle}" />

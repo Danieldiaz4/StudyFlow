@@ -4,6 +4,7 @@ using AndroidX.Core.App;
 using Microsoft.Maui.ApplicationModel;
 using StudyFlow.Helpers;
 using StudyFlow.Resources.Strings;
+using StudyFlow.Services;
 
 namespace StudyFlow.Platforms.Android.Helpers;
 
@@ -119,6 +120,8 @@ public sealed class PomodoroAlertReceiver : BroadcastReceiver
         builder.SetPriority(NotificationCompat.PriorityHigh);
         builder.SetCategory(NotificationCompat.CategoryAlarm);
         builder.SetAutoCancel(true);
+        // En primer plano suena el tono de la app (SessionSoundService): la notificación sale en silencio.
+        if (IPlatformApplication.Current?.Services.GetService<AppForeground>() is { IsForeground: true }) builder.SetSilent(true);
         if (context.PackageManager?.GetLaunchIntentForPackage(context.PackageName ?? string.Empty) is { } launch)
         {
             var flags = PendingIntentFlags.UpdateCurrent;

@@ -11,7 +11,7 @@ namespace StudyFlow.ViewModel;
 
 /// <summary>
 /// ViewModel de <c>ProfilePage</c> (<b>Tú</b>, docs/design-system.md §5 y §11): avatar, alias local, vitrina y logros y,
-/// debajo, las filas de Ajustes (Cuenta, Privacidad con sesión, Recordatorios, Aspecto y Tus datos).
+/// debajo, las filas de Ajustes (Cuenta, Privacidad con sesión, Recordatorios, Sonido, Aspecto y Tus datos).
 /// </summary>
 public sealed class ProfileViewModel : BaseViewModel
 {
@@ -34,6 +34,8 @@ public sealed class ProfileViewModel : BaseViewModel
     private readonly ISharingService? _sharing;
     private readonly StudyReminderService? _reminders;
     private readonly ThemeService? _theme;
+    private readonly SoundSettingsService? _soundSettings;
+    private readonly SessionSoundService? _sounds;
     private string _alias = string.Empty;
     private string _accountSummary = NoAccountSummary;
     private string _remindersSummary = AppResources.Profile_RemindersNone;
@@ -77,6 +79,28 @@ public sealed class ProfileViewModel : BaseViewModel
     public RelayCommand UseSystemThemeCommand { get; }
     public RelayCommand UseLightThemeCommand { get; }
     public RelayCommand UseDarkThemeCommand { get; }
+
+    // Tono y volumen de los avisos de la sesión: se guardan al momento.
+    public AsyncRelayCommand ChooseSoundCommand { get; }
+    public AsyncRelayCommand TestSoundCommand { get; }
+    public string SoundName => SoundLabel(CurrentSound);
+    public string SoundDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_SoundDescription, SoundName);
+    public bool HasSound => CurrentSound != AlertSound.None;
+    /// <summary>De 0 a 100. Se guarda de 5 en 5 para no escribir en cada paso al arrastrar.</summary>
+    public double Volume
+    {
+        get => _soundSettings?.Volume ?? SoundSettingsService.DefaultVolume;
+        set
+        {
+            var rounded = (int)Math.Round(value / 5) * 5;
+            if (_soundSettings is null || rounded == _soundSettings.Volume) return;
+            _soundSettings.Volume = rounded;
+            // Sin notificar Volume: movería el control mientras se arrastra o con las flechas del teclado.
+            OnPropertyChanged(nameof(VolumeLabel));
+        }
+    }
+    public string VolumeLabel => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_VolumeValue, (int)Volume);
+    private AlertSound CurrentSound => _soundSettings?.Sound ?? AlertSound.None;
 
     public bool IsSystemTheme => !IsLightTheme && !IsDarkTheme;
     public bool IsLightTheme => _theme?.Theme == AppTheme.Light;
@@ -144,10 +168,12 @@ public sealed class ProfileViewModel : BaseViewModel
     /// <param name="reminders">Resumen de la fila «Recordatorios». Sin él (null) la fila muestra «Sin recordatorios».</param>
     /// <param name="currentUser">La persona de este dispositivo, para el color del avatar.</param>
     /// <param name="theme">Aspecto elegido. Sin él (null) se muestra «Sistema» y elegir no hace nada.</param>
+    /// <param name="soundSettings">Tono y volumen elegidos. Sin él (null) se muestra «Sin sonido».</param>
+    /// <param name="sounds">Reproduce el tono con «Probar».</param>
     public ProfileViewModel(IAchievementService service, IDialogService dialogs, IAccountService accounts,
         INavigationService navigation, ILogger<ProfileViewModel> logger, TimeProvider? time = null,
         ISharingService? sharing = null, StudyReminderService? reminders = null, UserAvatarModel? currentUser = null,
-        ThemeService? theme = null)
+        ThemeService? theme = null, SoundSettingsService? soundSettings = null, SessionSoundService? sounds = null)
     {
         _service = service;
         _dialogs = dialogs;
@@ -158,6 +184,10 @@ public sealed class ProfileViewModel : BaseViewModel
         _reminders = reminders;
         CurrentUser = currentUser;
         _theme = theme;
+        _soundSettings = soundSettings;
+        _sounds = sounds;
+        ChooseSoundCommand = new(ChooseSoundAsync, OnErrorAsync);
+        TestSoundCommand = new(() => _sounds?.PlayAsync() ?? Task.CompletedTask, OnErrorAsync, () => HasSound);
         _time = time ?? TimeProvider.System;
         OpenAccountCommand = new(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
         OpenPrivacyCommand = new(() => _navigation.GoToAsync(PrivacyViewModel.Route), OnNavigationErrorAsync, () => IsSignedIn);
@@ -206,6 +236,28 @@ public sealed class ProfileViewModel : BaseViewModel
         if (_sharing is not null) _sharing.SharingStateChanged -= OnSharingStateChanged;
         _sharingCts?.Cancel();
     }
+
+    private async Task ChooseSoundAsync()
+    {
+        if (_soundSettings is null) return;
+        var sounds = Enum.GetValues<AlertSound>();
+        var choice = await _dialogs.ChooseAsync(AppResources.Profile_SoundTitle, AppResources.Common_Cancel, null, [.. sounds.Select(SoundLabel)]);
+        if (choice is null) return;
+        _soundSettings.Sound = sounds.First(sound => SoundLabel(sound) == choice);
+        OnPropertyChanged(nameof(SoundName));
+        OnPropertyChanged(nameof(SoundDescription));
+        OnPropertyChanged(nameof(HasSound));
+        TestSoundCommand.NotifyCanExecuteChanged();
+    }
+
+    private static string SoundLabel(AlertSound sound) => sound switch
+    {
+        AlertSound.Bell => AppResources.Profile_SoundBell,
+        AlertSound.Bowl => AppResources.Profile_SoundBowl,
+        AlertSound.Marimba => AppResources.Profile_SoundMarimba,
+        AlertSound.Harp => AppResources.Profile_SoundHarp,
+        _ => AppResources.Profile_SoundNone
+    };
 
     private void SelectTheme(AppTheme theme)
     {

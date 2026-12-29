@@ -9,7 +9,7 @@ public sealed class DBManager(string databasePath)
 {
     public const string FileName = "studyflow.db3";
     /// <summary>Versión del esquema (<c>PRAGMA user_version</c>). Al cambiar tablas, súbela y añade su paso en <see cref="Migrate"/>.</summary>
-    public const int SchemaVersion = 11;
+    public const int SchemaVersion = 12;
 
     // Tablas que identifican una BD de StudyFlow desde v0 (antes del versionado ya existían).
     private static readonly string[] RequiredTables = [nameof(StudyTopic), nameof(StudyGoal), "StudySessions"];
@@ -97,6 +97,8 @@ public sealed class DBManager(string databasePath)
         if (version < 10) connection.CreateTable<ActiveRoomSession>();
         // v11: tareas de las sesiones de estudio.
         if (version < 11) connection.CreateTable<SessionTask>();
+        // v12: duración de la sesión Libre en curso (las que ya estaban abiertas quedan sin límite).
+        if (version < 12) connection.CreateTable<ActiveStudySession>();
         connection.Execute($"PRAGMA user_version = {SchemaVersion}");
     }
 

@@ -72,6 +72,29 @@ public sealed class DBManagerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task MigrationFromV11_OpenSessionAndBackup_StayWithoutLimit()
+    {
+        var goal = new StudyGoal { Title = "LINQ" };
+        await _database.Db.SaveGoalAsync(goal);
+        await _database.Db.SaveActiveSessionAsync(new ActiveStudySession { GoalId = goal.Id, AccumulatedTicks = 42 });
+        _database.ExecuteRaw("ALTER TABLE ActiveStudySession DROP COLUMN FreeMinutes");
+        _database.ExecuteRaw("PRAGMA user_version = 11");
+        var backup = _database.FilePath + ".v11";
+        File.Copy(_database.FilePath, backup);
+
+        var reopened = new DBManager(_database.FilePath);
+        var active = await reopened.GetActiveSessionAsync();
+        Assert.Equal((42L, 0), (active!.AccumulatedTicks, active.FreeMinutes));
+        Assert.Equal(DBManager.SchemaVersion, await reopened.GetSchemaVersionAsync());
+
+        await reopened.RestoreFromAsync(backup);
+        Assert.Null(await reopened.GetActiveSessionAsync());
+        Assert.NotNull(await reopened.GetGoalAsync(goal.Id));
+        await reopened.SaveActiveSessionAsync(new ActiveStudySession { GoalId = goal.Id, FreeMinutes = 50 });
+        Assert.Equal(50, (await reopened.GetActiveSessionAsync())!.FreeMinutes);
+    }
+
+    [Fact]
     public async Task InitializeAsync_NewDatabase_SetsCurrentSchemaVersion()
     {
         Assert.Equal(DBManager.SchemaVersion, await _database.Db.GetSchemaVersionAsync());

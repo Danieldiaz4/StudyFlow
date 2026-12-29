@@ -9,11 +9,12 @@ namespace StudyFlow
         private readonly ISharingSignals _sharing;
         private readonly StudyFlow.ViewModel.AppShellViewModel _shellViewModel;
         private readonly ThemeService _theme;
+        private readonly AppForeground _foreground;
         private bool _remindersRescheduled;
 
         public App(StudySessionService session, StudyReminderService reminders, ISharingSignals sharing,
             StudyFlow.ViewModel.AppShellViewModel shellViewModel, StudyFlow.Helpers.IReducedMotionService reducedMotion,
-            ThemeService theme)
+            ThemeService theme, SessionSoundService sounds, AppForeground foreground)
         {
             // Antes de InitializeComponent: los behaviors creados por el XAML consultan Motion.IsReduced.
             StudyFlow.Helpers.Motion.Initialize(reducedMotion);
@@ -22,6 +23,9 @@ namespace StudyFlow
             _reminders = reminders;
             _sharing = sharing;
             _theme = theme;
+            _foreground = foreground;
+            // Solo se suscribe a la sesión: el audio se carga con el primer tono.
+            sounds.Start();
             InitializeComponent();
             // Antes de crear la ventana, para no mostrar un instante el tema del sistema. Sin -=: los dos viven toda la ejecución.
             UserAppTheme = _theme.Theme;
@@ -37,6 +41,7 @@ namespace StudyFlow
                 MinimumHeight = StudyFlow.Helpers.AdaptiveBreakpoints.MinWindowHeight,
             };
             // Reenvío del ciclo de vida: los avisos del Pomodoro se renuevan al salir y se revisan al volver.
+            window.Activated += OnWindowActivated;
             window.Stopped += OnWindowStopped;
             window.Resumed += OnWindowResumed;
             window.Destroying += OnWindowDestroying;
@@ -52,13 +57,23 @@ namespace StudyFlow
             return window;
         }
 
+        private void OnWindowActivated(object? sender, EventArgs e)
+        {
+            if (sender is not null) _foreground.Enter(sender);
+        }
+
         // Los métodos del servicio no lanzan excepciones.
-        private async void OnWindowStopped(object? sender, EventArgs e) => await _session.OnAppStoppedAsync();
+        private async void OnWindowStopped(object? sender, EventArgs e)
+        {
+            if (sender is not null) _foreground.Leave(sender);
+            await _session.OnAppStoppedAsync();
+        }
 
         // Al volver (p. ej. desde Ajustes) se revisa el permiso de alarmas exactas del Pomodoro y de los recordatorios,
         // y se reintenta la cola social (vuelve al momento).
         private async void OnWindowResumed(object? sender, EventArgs e)
         {
+            if (sender is not null) _foreground.Enter(sender);
             _sharing.RequestFlush();
             await _session.RefreshAlertsIfStaleAsync();
             await _reminders.RefreshIfOnTimeChangedAsync();
@@ -67,6 +82,7 @@ namespace StudyFlow
         private void OnWindowDestroying(object? sender, EventArgs e)
         {
             if (sender is not Window window) return;
+            window.Activated -= OnWindowActivated;
             window.Stopped -= OnWindowStopped;
             window.Resumed -= OnWindowResumed;
             window.Destroying -= OnWindowDestroying;

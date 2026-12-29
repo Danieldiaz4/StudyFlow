@@ -270,6 +270,33 @@ public sealed class StudySessionServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task FreeDuration_PausedAndAppClosed_KeepsCountdownAndCountsExtraTime()
+    {
+        await _database.Db.SaveGoalAsync(_goal);
+        _service.SelectGoal(_goal);
+        _service.SetFreeMinutes(50);
+        await _service.StartAsync();
+        Assert.Equal(Start.AddMinutes(50), Assert.Single(_alerts.Pending).At);
+        _time.Advance(TimeSpan.FromMinutes(20));
+        await _service.TogglePauseAsync();
+        Assert.Empty(_alerts.Pending);
+        Assert.Null(_service.NextAlertAt);
+        _time.Advance(TimeSpan.FromMinutes(10));
+        await _service.TogglePauseAsync();
+
+        var restarted = await RestartAppAsync();
+
+        // La pausa de 10 min retrasa el final.
+        Assert.Equal(TimeSpan.FromMinutes(50), restarted.FreeDuration);
+        Assert.Equal(Start.AddMinutes(60), restarted.NextAlertAt);
+        Assert.Equal(Start.AddMinutes(60), Assert.Single(_alerts.Pending).At);
+        _time.Advance(TimeSpan.FromMinutes(45));
+        Assert.True(restarted.IsRunning);
+        Assert.False(restarted.ShouldSuggestBreak);
+        Assert.Equal(65 * 60, (await restarted.FinishAsync()).DurationSeconds);
+    }
+
+    [Fact]
     public async Task Studied_PomodoroDuringSecondBlock_ExcludesBreak()
     {
         await StartPomodoroAsync();

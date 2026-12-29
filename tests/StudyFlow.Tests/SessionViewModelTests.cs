@@ -134,6 +134,32 @@ public sealed class SessionViewModelTests : IAsyncDisposable
         viewModel.Suspend();
     }
 
+    [Fact]
+    public async Task FreeDuration_Chosen_CountsDownAndThenShowsExtraTime()
+    {
+        var viewModel = Create(_goal);
+        await viewModel.InitializeAsync();
+        Assert.True(viewModel.ShowFreeModeInfo);
+        _dialogs.ChooseResults.Enqueue("Otra");
+        _dialogs.PromptResults.Enqueue("45");
+        await viewModel.EditFreeDurationCommand.ExecuteAsync();
+        Assert.Equal(("45:00", "Duración: 45 min", 45), (viewModel.Elapsed, viewModel.FreeDurationSummary, _settings.FreeMinutes));
+        Assert.False(viewModel.ShowFreeModeInfo);
+
+        await viewModel.StartCommand.ExecuteAsync();
+        _time.Advance(TimeSpan.FromMinutes(41));
+        await WaitUntilAsync(() => viewModel.Elapsed == "04:00");
+        Assert.False(viewModel.HasBreakMessage);
+        _time.Advance(new TimeSpan(0, 6, 15));
+        await WaitUntilAsync(() => viewModel.Elapsed == "+02:15");
+
+        Assert.Equal(("Tiempo cumplido", "Tiempo extra"), (viewModel.StatusLabel, viewModel.StopwatchDescription));
+        Assert.True(viewModel.IsRunning);
+        Assert.True(viewModel.CanTakeBreak);
+        Assert.Single(_announcer.Messages);
+        viewModel.Suspend();
+    }
+
     // ===================== Modo Pomodoro =====================
 
     [Fact]
@@ -449,6 +475,31 @@ public sealed class SessionViewModelTests : IAsyncDisposable
 
         Assert.False(_shortcuts.Dispatch(KeyboardShortcut.TogglePause));
         Assert.True(viewModel.IsPaused);
+    }
+
+    [Fact]
+    public async Task PauseAndResumeShortcuts_Repeated_NeverToggle()
+    {
+        await _database.Db.SaveGoalAsync(_goal);
+        var viewModel = Create(_goal);
+        await viewModel.InitializeAsync();
+        Assert.True(_shortcuts.Dispatch(KeyboardShortcut.Resume));
+        Assert.False(viewModel.HasStarted);
+        await viewModel.StartCommand.ExecuteAsync();
+        viewModel.ToggleFocusCommand.Execute(null);
+
+        // Seguidos, sin esperar a que se guarde la pausa.
+        foreach (var (shortcut, running) in new[]
+                 {
+                     (KeyboardShortcut.Resume, true), (KeyboardShortcut.Pause, false), (KeyboardShortcut.Pause, false),
+                     (KeyboardShortcut.Resume, true), (KeyboardShortcut.Resume, true)
+                 })
+        {
+            Assert.True(_shortcuts.Dispatch(shortcut));
+            Assert.Equal(running, viewModel.IsRunning);
+        }
+        await viewModel.FinishCommand.ExecuteAsync();
+        viewModel.Suspend();
     }
 
     [Fact]

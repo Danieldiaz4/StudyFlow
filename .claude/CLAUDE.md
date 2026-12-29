@@ -76,6 +76,9 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Fin de sesión:** `SessionPage` pasa a un resumen (`Views/SessionSummaryView`, mismo `SessionViewModel`). El «antes»
     se deduce con `StudyStatsService.GetSessionSummary`, restando la sesión recién guardada.
   - **Descansos en Libre:** `StudySessionService.StartBreakAsync`/`BreakRemaining` (en memoria) y `Views/SessionBreakView`; se proponen a los 40 min seguidos.
+  - **Duración en Libre:** `StudySessionService.FreeMinutes` (0 = sin límite; 25, 50, 90 u otra hasta 480; se recuerda en
+    `PomodoroSettingsService` y se guarda en `ActiveStudySession`, esquema v12). El reloj hace cuenta atrás y, al cumplirse, la sesión
+    sigue: tiempo extra («+02:15») y todo cuenta como estudiado. Con duración no se propone el descanso de los 40 min.
   - **Tareas de la sesión:** `ViewModel/SessionTasksModel` y `Views/SessionTasksView`; tabla `SessionTasks` (esquema v11). Las hechas se ligan a la
     sesión en `DBManager.FinishActiveSessionAsync`; las demás siguen abiertas en el objetivo.
   - **Sombras que cambian con el estado:** usar `NoShadow`, nunca `x:Null`. En Windows, pasar de null a una sombra puede lanzar una
@@ -91,7 +94,8 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Mapa de actividad (Progreso):** `StudyHeatmapView`, un solo `GraphicsView` con 53 semanas (26 por debajo de 500 de ancho).
     Modelo puro en `Services/StudyHeatmap` (umbrales de 15, 30 y 60 min); datos de `StudyStatsService.GetProgressStatsAsync`.
   - **Movimiento:** `IReducedMotionService`, `Motion` y `MotionPolicy`. Con «reducir movimiento» activo no se anima nada.
-  - **Atajos de teclado en Windows:** `IKeyboardShortcutService` (Espacio, Ctrl+N, Esc y F para el modo enfoque).
+  - **Atajos de teclado en Windows:** `IKeyboardShortcutService` (Espacio, Ctrl+N, Esc, F para el modo enfoque, y
+    Ctrl+P y Ctrl+R en Sesión: solo pausar y solo reanudar, nunca alternan, también al escribir la nota).
   - **Menú lateral de Windows:** `Platforms/Windows/Helpers/ShellMenuHandlers`. También hace que el título de la ventana
     (`AppTitle`) siga el tema, que por sí solo no lo hace.
   - **Regla (Android 15+, edge-to-edge):** las barras del sistema muestran el `BackgroundColor` de la **página**; bajo Shell,
@@ -133,6 +137,12 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - Contrato en `docs/StudyFlow-Social-Etapa-5-Contrato.md`.
 - `Services/StudySessionService.cs`: cronómetro y nota de la sesión en curso (usa `TimeProvider`), guardados en SQLite (`ActiveStudySession`) para recuperarlos si el sistema cierra la app.
   `AnnounceFinishedSessionAsync` es el punto común de avisos al terminar una sesión (logros, compartir y retos), también desde las salas.
+- Sonido de los avisos: `Services/SessionSoundService.cs` (Singleton, lo arranca `App`) espera con `TimeProvider` hasta
+  `StudySessionService.NextAlertAt` (fin de la duración, cambio de bloque o fin del descanso) en tramos de 10 s, porque los
+  temporizadores no cuentan el tiempo suspendido; con más de 12 s de retraso no suena. Reproduce con `Helpers/IAlertSoundPlatformService`
+  (nativo en `Platforms/<OS>/Helpers/`). En Windows suena también minimizada; en móvil, solo en primer plano (`AppForeground`): en
+  segundo plano avisa la notificación, que en primer plano Android publica en silencio. Tono y volumen en `SoundSettingsService`
+  (Tú → Ajustes). Los `Resources/Raw/alert_*.wav` se generan con `node tools/sounds/generate.mjs`.
 - Textos de la UI en `Resources/Strings/AppResources.resx` (español, neutro) y `AppResources.en.resx` (inglés). En XAML se
   usan con `x:Static` y en C# con `AppResources.X`. La clase se genera al compilar y los tests fijan la cultura `es-ES`.
 - Esquema SQLite versionado con `PRAGMA user_version` (`DBManager.SchemaVersion`, migraciones en `Migrate`).

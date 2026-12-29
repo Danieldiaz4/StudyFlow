@@ -289,6 +289,20 @@ public sealed class FakePomodoroAlertPlatform : IPomodoroAlertPlatformService
     }
 }
 
+/// <summary>Sustituye al audio nativo: guarda los tonos reproducidos.</summary>
+public sealed class FakeAlertSoundPlatform : IAlertSoundPlatformService
+{
+    public bool PlaysInBackground { get; set; } = true;
+    public List<(string FileName, double Volume)> Played { get; } = [];
+    public Exception? Error { get; set; }
+
+    public Task PlayAsync(string fileName, double volume)
+    {
+        Played.Add((fileName, volume));
+        return Error is null ? Task.CompletedTask : Task.FromException(Error);
+    }
+}
+
 /// <summary>Base de datos SQLite temporal que se borra al terminar cada prueba.</summary>
 public sealed class TestDatabase : IAsyncDisposable
 {

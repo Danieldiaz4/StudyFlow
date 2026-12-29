@@ -55,7 +55,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Modo (solo antes de empezar): selector segmentado Libre/Pomodoro y, en Pomodoro, los bloques con «Cambiar». -->
+            <!-- Modo (solo antes de empezar): selector segmentado Libre/Pomodoro y la duración o los bloques con «Cambiar». -->
             <VerticalStackLayout IsVisible="{Binding CanChangeMode}" Spacing="4">
                 <Border Style="{StaticResource Field}" Padding="4" HeightRequest="-1" MinimumWidthRequest="280" HorizontalOptions="Center">
                     <!-- Sin Description en el contenedor: en iOS ocultaría los botones a VoiceOver. -->
@@ -89,8 +89,15 @@
                     <Button Text="{x:Static res:AppResources.Session_Change}" Style="{StaticResource TextButton}" Padding="12,0" Command="{Binding EditPomodoroPlanCommand}"
                             SemanticProperties.Description="{x:Static res:AppResources.Session_ChangeBlocksDescription}" />
                 </FlexLayout>
+                <!-- Libre: duración con «Cambiar», igual que los bloques. -->
+                <FlexLayout IsVisible="{Binding ShowFreeDuration}" Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                    <Label Text="{Binding FreeDurationSummary}" Style="{StaticResource Footnote}" VerticalTextAlignment="Center"
+                           SemanticProperties.Description="{Binding FreeDurationDescription}" />
+                    <Button Text="{x:Static res:AppResources.Session_Change}" Style="{StaticResource TextButton}" Padding="12,0" Command="{Binding EditFreeDurationCommand}"
+                            SemanticProperties.Description="{x:Static res:AppResources.Session_ChangeDurationDescription}" />
+                </FlexLayout>
                 <Label IsVisible="{Binding ShowFreeModeInfo}" Text="{Binding FreeModeInfo}" Style="{StaticResource Footnote}"
-                       HorizontalTextAlignment="Center" Margin="0,8,0,0" />
+                       HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
 
             <!-- Anillo: minutos estudiados del objetivo / estimados; dentro, el cronómetro de la sesión actual. -->
@@ -223,7 +230,7 @@
 
             <views:SessionBreakView IsVisible="{Binding ShowBreakGuide}" />
 
-            <!-- Avisos del Pomodoro y del fin de un descanso (solo Android e iOS). -->
+            <!-- Avisos de los bloques, de la duración y del fin de un descanso (solo Android e iOS). -->
             <Label IsVisible="{Binding ShowAlertsUnavailable}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center"
                    Text="{x:Static res:AppResources.Session_AlertsUnavailable}" />
             <VerticalStackLayout IsVisible="{Binding ShowOnTimeHint}">

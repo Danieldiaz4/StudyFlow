@@ -2,12 +2,13 @@ using StudyFlow.Models;
 
 namespace StudyFlow.Services;
 
-/// <summary>Último modo elegido (Libre/Pomodoro) y duración de los bloques, guardados en <see cref="IPreferences"/>.</summary>
+/// <summary>Último modo elegido (Libre/Pomodoro), duración en Libre y de los bloques, guardados en <see cref="IPreferences"/>.</summary>
 public sealed class PomodoroSettingsService(IPreferences preferences)
 {
     public const string ModeKey = "session_mode";
     public const string StudyMinutesKey = "pomodoro_study_minutes";
     public const string BreakMinutesKey = "pomodoro_break_minutes";
+    public const string FreeMinutesKey = "session_free_minutes";
 
     public SessionMode Mode =>
         preferences.Get(ModeKey, (int)SessionMode.Libre) == (int)SessionMode.Pomodoro ? SessionMode.Pomodoro : SessionMode.Libre;
@@ -22,6 +23,12 @@ public sealed class PomodoroSettingsService(IPreferences preferences)
             return PomodoroPlan.IsValid(study, rest) ? new PomodoroPlan(study, rest) : PomodoroPlan.Default;
         }
     }
+
+    /// <summary>Última duración elegida en modo Libre, en minutos; 0 (por defecto o si no es válida) = sin límite.</summary>
+    public int FreeMinutes =>
+        preferences.Get(FreeMinutesKey, 0) is >= 1 and <= StudySessionService.MaxFreeMinutes and var minutes ? minutes : 0;
+
+    public void SaveFreeMinutes(int minutes) => preferences.Set(FreeMinutesKey, minutes);
 
     public void SaveMode(SessionMode mode) => preferences.Set(ModeKey, (int)mode);
 

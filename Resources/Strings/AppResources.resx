@@ -1879,7 +1879,7 @@
     <value>Vuelve a escribir el correo</value>
   </data>
   <data name="PomodoroAlert_ChannelName" xml:space="preserve">
-    <value>Bloques Pomodoro</value>
+    <value>Avisos de la sesión</value>
   </data>
   <data name="PomodoroAlert_DefaultMessage" xml:space="preserve">
     <value>Cambio de bloque.</value>
@@ -3982,7 +3982,7 @@
     <value>Muestra u oculta las sesiones</value>
   </data>
   <data name="Session_ShortcutsHint" xml:space="preserve">
-    <value>Espacio: pausar · Esc: volver</value>
+    <value>Ctrl+P: pausar · Ctrl+R: reanudar · Espacio: alternar · Esc: volver</value>
   </data>
   <data name="Session_HistoryRowDescription" xml:space="preserve">
     <value>Historial: {0}</value>
@@ -4406,5 +4406,80 @@
   </data>
   <data name="Session_HistoryTasks" xml:space="preserve">
     <value>Hecho: {0}</value>
+  </data>
+  <data name="Session_NoLimit" xml:space="preserve">
+    <value>Sin límite</value>
+  </data>
+  <data name="Session_OtherDuration" xml:space="preserve">
+    <value>Otra</value>
+  </data>
+  <data name="Session_DurationTitle" xml:space="preserve">
+    <value>Duración</value>
+  </data>
+  <data name="Session_FreeDuration" xml:space="preserve">
+    <value>Duración: {0}</value>
+  </data>
+  <data name="Session_FreeDurationNone" xml:space="preserve">
+    <value>Duración: sin límite</value>
+  </data>
+  <data name="Session_FreeDurationMessage" xml:space="preserve">
+    <value>Minutos de la sesión</value>
+  </data>
+  <data name="Session_FreeDurationSubject" xml:space="preserve">
+    <value>La sesión</value>
+  </data>
+  <data name="Session_ChangeDurationDescription" xml:space="preserve">
+    <value>Cambiar la duración</value>
+  </data>
+  <data name="Session_StopwatchRemaining" xml:space="preserve">
+    <value>Tiempo restante de la sesión</value>
+  </data>
+  <data name="Session_StopwatchExtra" xml:space="preserve">
+    <value>Tiempo extra</value>
+  </data>
+  <data name="Session_TimeUp" xml:space="preserve">
+    <value>Tiempo cumplido</value>
+  </data>
+  <data name="Session_TimeUpAnnouncement" xml:space="preserve">
+    <value>Tiempo cumplido. La sesión sigue contando.</value>
+  </data>
+  <data name="StudySession_AlertTimeUpMessage" xml:space="preserve">
+    <value>{0} de estudio. La sesión sigue contando.</value>
+  </data>
+  <data name="Profile_SoundTitle" xml:space="preserve">
+    <value>Sonido de los avisos</value>
+  </data>
+  <data name="Profile_SoundDescription" xml:space="preserve">
+    <value>Sonido de los avisos: {0}</value>
+  </data>
+  <data name="Profile_SoundHint" xml:space="preserve">
+    <value>Elige el tono</value>
+  </data>
+  <data name="Profile_SoundNone" xml:space="preserve">
+    <value>Sin sonido</value>
+  </data>
+  <data name="Profile_SoundBell" xml:space="preserve">
+    <value>Campana</value>
+  </data>
+  <data name="Profile_SoundBowl" xml:space="preserve">
+    <value>Cuenco</value>
+  </data>
+  <data name="Profile_SoundMarimba" xml:space="preserve">
+    <value>Marimba</value>
+  </data>
+  <data name="Profile_SoundHarp" xml:space="preserve">
+    <value>Arpa</value>
+  </data>
+  <data name="Profile_VolumeTitle" xml:space="preserve">
+    <value>Volumen</value>
+  </data>
+  <data name="Profile_VolumeValue" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Profile_SoundTest" xml:space="preserve">
+    <value>Probar</value>
+  </data>
+  <data name="Profile_SoundTestDescription" xml:space="preserve">
+    <value>Probar el sonido</value>
   </data>
 </root>

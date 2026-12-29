@@ -13,7 +13,8 @@ using InvokedHandler = global::Windows.Foundation.TypedEventHandler<Microsoft.UI
 namespace StudyFlow.Platforms.Windows.Helpers;
 
 /// <summary>
-/// Atajos de teclado de Windows con <c>KeyboardAccelerator</c> de WinUI en la raíz de cada ventana: Espacio, F, Ctrl+N y Esc.
+/// Atajos de teclado de Windows con <c>KeyboardAccelerator</c> de WinUI en la raíz de cada ventana: Espacio, F, Ctrl+P,
+/// Ctrl+R, Ctrl+N y Esc.
 /// No actúa con un diálogo, menú o desplegable abierto (Esc es suyo), y Espacio no se toma si el foco está en un control
 /// que lo usa (texto, botones, listas…). Mantener pulsada la tecla no repite el atajo. Todo ocurre en el hilo de la UI.
 /// </summary>
@@ -143,6 +144,8 @@ public sealed class KeyboardShortcutService(ILogger<KeyboardShortcutService> log
             Add(content, VirtualKey.Space, VirtualKeyModifiers.None, KeyboardShortcut.TogglePause);
             Add(content, VirtualKey.F, VirtualKeyModifiers.None, KeyboardShortcut.ToggleFocus);
             Add(content, VirtualKey.N, VirtualKeyModifiers.Control, KeyboardShortcut.NewGoal);
+            Add(content, VirtualKey.P, VirtualKeyModifiers.Control, KeyboardShortcut.Pause);
+            Add(content, VirtualKey.R, VirtualKeyModifiers.Control, KeyboardShortcut.Resume);
             Add(content, VirtualKey.Escape, VirtualKeyModifiers.None, KeyboardShortcut.GoBack);
             // handledEventsToo: el KeyUp llega aunque lo consuma un control.
             content.AddHandler(Xaml.UIElement.KeyUpEvent, _keyUpHandler, true);

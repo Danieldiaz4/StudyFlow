@@ -24,4 +24,6 @@ public sealed class ActiveStudySession
     public SessionMode Mode { get; set; }
     public int PomodoroStudyMinutes { get; set; }
     public int PomodoroBreakMinutes { get; set; }
+    /// <summary>Duración elegida en modo Libre, en minutos; 0 = sin límite.</summary>
+    public int FreeMinutes { get; set; }
 }

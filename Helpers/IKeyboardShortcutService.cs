@@ -10,7 +10,11 @@ public enum KeyboardShortcut
     /// <summary>Esc: vuelve atrás.</summary>
     GoBack,
     /// <summary>F: alterna el modo enfoque en Sesión.</summary>
-    ToggleFocus
+    ToggleFocus,
+    /// <summary>Ctrl+P: pausa la sesión; en pausa no hace nada.</summary>
+    Pause,
+    /// <summary>Ctrl+R: reanuda la sesión; en marcha no hace nada.</summary>
+    Resume
 }
 
 public sealed class KeyboardShortcutEventArgs(KeyboardShortcut shortcut) : EventArgs

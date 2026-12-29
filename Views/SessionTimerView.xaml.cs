@@ -20,6 +20,8 @@ public partial class SessionTimerView : ContentView
     private static readonly double Chrome = DeviceInfo.Idiom == DeviceIdiom.Desktop ? 296 : 336;
     // Antes de empezar se añade el selector de modo.
     private const double ModePickerHeight = 98;
+    // Libre sin límite: la línea que explica la propuesta de descanso.
+    private const double FreeInfoHeight = 24;
     // Separación entre bloques; si falta alto, se juntan antes de encoger el anillo.
     private const double SectionSpacing = 24;
     private const double TightSpacing = 12;
@@ -72,14 +74,14 @@ public partial class SessionTimerView : ContentView
 
     private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(SessionViewModel.CanChangeMode) or nameof(SessionViewModel.IsLongElapsed)) ResizeRing();
+        if (e.PropertyName is nameof(SessionViewModel.CanChangeMode) or nameof(SessionViewModel.ShowFreeModeInfo) or nameof(SessionViewModel.IsLongElapsed)) ResizeRing();
     }
 
     private void ResizeRing()
     {
         if (_window is not { Width: > 0, Height: > 0 } window || _session is null) return;
         var max = AdaptiveBreakpoints.FromWidth(window.Width) == WindowSizeClass.Expanded ? MaxExpandedRing : MaxRing;
-        var chrome = Chrome + (_session.CanChangeMode ? ModePickerHeight : 0);
+        var chrome = Chrome + (_session.CanChangeMode ? ModePickerHeight : 0) + (_session.ShowFreeModeInfo ? FreeInfoHeight : 0);
         var isTight = window.Height - chrome < max;
         if (isTight) chrome -= (SectionSpacing - TightSpacing) * (_session.CanChangeMode ? 3 : 2);
         var diameter = Math.Clamp(window.Height - chrome, MinRing, max);

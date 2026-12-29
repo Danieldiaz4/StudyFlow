@@ -10,7 +10,8 @@ namespace StudyFlow.Services;
 /// <summary>
 /// Conserva la sesión de estudio en curso (objetivo, cronómetro, modo y nota) aunque el usuario salga de la
 /// pantalla de sesión. Cada cambio se guarda en SQLite para recuperarla si el sistema cierra la app.
-/// En modo Pomodoro, las fases se deducen del cronómetro y los cambios de fase se avisan con notificaciones locales.
+/// En modo Pomodoro, las fases se deducen del cronómetro y los cambios de fase se avisan con notificaciones locales. En modo
+/// Libre se puede fijar una duración: al cumplirse solo avisa y el tiempo sigue contando.
 /// Con una sala de estudio activa (<paramref name="rooms"/>) no se puede iniciar una sesión local.
 /// </summary>
 public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodoroAlertPlatformService alerts,
@@ -20,6 +21,9 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     internal static readonly TimeSpan NoteSaveDelay = TimeSpan.FromSeconds(1);
     /// <summary>En modo Libre, tiempo seguido de estudio tras el que se propone descansar.</summary>
     public static readonly TimeSpan BreakSuggestionAfter = TimeSpan.FromMinutes(40);
+
+    /// <summary>Duración máxima que se puede elegir en modo Libre.</summary>
+    public const int MaxFreeMinutes = 480;
 
     // Serializa las escrituras: cada una toma el estado actual, así la última siempre refleja el más reciente.
     private readonly SemaphoreSlim _persistLock = new(1, 1);
@@ -72,14 +76,39 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     /// <summary>Tiempo seguido desde que se empezó o reanudó; cero en pausa.</summary>
     public TimeSpan Uninterrupted => _runningSince is { } since ? Since(since) : TimeSpan.Zero;
 
-    /// <summary>Modo Libre con mucho tiempo seguido: conviene descansar. En Pomodoro los descansos ya van en los bloques.</summary>
-    public bool ShouldSuggestBreak => Mode == SessionMode.Libre && Uninterrupted >= BreakSuggestionAfter;
+    /// <summary>
+    /// Modo Libre sin límite con mucho tiempo seguido: conviene descansar. En Pomodoro los descansos ya van en los bloques y,
+    /// con una duración elegida, el aviso es el del final.
+    /// </summary>
+    public bool ShouldSuggestBreak => Mode == SessionMode.Libre && FreeDuration is null && Uninterrupted >= BreakSuggestionAfter;
 
     /// <summary>Descanso en modo Libre: lo que queda (cero si ya terminó), o <c>null</c> si no se está descansando.</summary>
     public TimeSpan? BreakRemaining => _breakEndsAt is not { } end ? null
         : end > time.GetUtcNow() ? end - time.GetUtcNow() : TimeSpan.Zero;
 
     public SessionMode Mode { get; private set; }
+
+    /// <summary>Duración elegida en modo Libre, en minutos (también se conserva en Pomodoro); 0 = sin límite.</summary>
+    public int FreeMinutes { get; private set; }
+
+    /// <summary>Duración de la sesión en modo Libre; <c>null</c> sin límite o en Pomodoro.</summary>
+    public TimeSpan? FreeDuration => Mode == SessionMode.Libre && FreeMinutes > 0 ? TimeSpan.FromMinutes(FreeMinutes) : null;
+
+    /// <summary>
+    /// Hora del próximo cambio que se avisa con la sesión como está: duración de Libre cumplida, cambio de bloque del
+    /// Pomodoro o fin del descanso de Libre. <c>null</c> si no hay ninguno por delante.
+    /// </summary>
+    public DateTimeOffset? NextAlertAt
+    {
+        get
+        {
+            if (IsBreakPending) return _breakEndsAt;
+            if (IsFinishing || _runningSince is not { } since) return null;
+            var elapsed = Elapsed;
+            if (Mode == SessionMode.Pomodoro) return since + (elapsed + Pomodoro.GetPosition(elapsed).Remaining - _accumulated);
+            return FreeDuration > elapsed ? since + (FreeDuration - _accumulated) : null;
+        }
+    }
 
     /// <summary>Bloques de la sesión Pomodoro (también se conservan en modo Libre para volver a elegirlo).</summary>
     public PomodoroPlan Pomodoro { get; private set; } = PomodoroPlan.Default;
@@ -104,6 +133,18 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         if (Mode == mode && Pomodoro == pomodoro) return;
         Mode = mode;
         Pomodoro = pomodoro;
+        OnStateChanged();
+    }
+
+    /// <summary>Elige la duración de la próxima sesión Libre (0 = sin límite). No se puede cambiar con una sesión iniciada.</summary>
+    public void SetFreeMinutes(int minutes)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(minutes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(minutes, MaxFreeMinutes);
+        if (HasStarted)
+            throw new InvalidOperationException("No se puede cambiar la duración de una sesión iniciada.");
+        if (FreeMinutes == minutes) return;
+        FreeMinutes = minutes;
         OnStateChanged();
     }
 
@@ -339,6 +380,8 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
             Pomodoro = PomodoroPlan.IsValid(active.PomodoroStudyMinutes, active.PomodoroBreakMinutes)
                 ? new PomodoroPlan(active.PomodoroStudyMinutes, active.PomodoroBreakMinutes)
                 : PomodoroPlan.Default;
+        else
+            FreeMinutes = active.FreeMinutes is >= 1 and <= MaxFreeMinutes ? active.FreeMinutes : 0;
         Goal = goal;
         _startedAtUtc = DateTime.SpecifyKind(active.StartedAtUtc, DateTimeKind.Utc);
         _accumulated = TimeSpan.FromTicks(active.AccumulatedTicks);
@@ -366,7 +409,8 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
                 Notes = _note,
                 Mode = Mode,
                 PomodoroStudyMinutes = Pomodoro.StudyMinutes,
-                PomodoroBreakMinutes = Pomodoro.BreakMinutes
+                PomodoroBreakMinutes = Pomodoro.BreakMinutes,
+                FreeMinutes = FreeMinutes
             });
         }
         finally
@@ -380,7 +424,7 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     /// sin la app abierta. No pide permisos.
     /// </summary>
     public Task OnAppStoppedAsync() =>
-        IsPomodoroRunning ? RefreshAlertsAsync(requestPermission: false) : Task.CompletedTask;
+        HasPendingAlerts ? RefreshAlertsAsync(requestPermission: false) : Task.CompletedTask;
 
     /// <summary>
     /// Al abrir la pantalla de sesión o volver a primer plano: reprograma los avisos si se programaron sin alarmas
@@ -391,7 +435,7 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     {
         if (!alerts.IsSupported) return;
         var onTime = alerts.CanAlertOnTime;
-        if ((IsPomodoroRunning || IsBreakPending) && (AlertsUnavailable || _scheduledOnTime != onTime))
+        if (HasPendingAlerts && (AlertsUnavailable || _scheduledOnTime != onTime))
             await RefreshAlertsAsync(requestPermission: false);
         if (_lastSeenOnTime == onTime) return;
         _lastSeenOnTime = onTime;
@@ -402,13 +446,17 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
 
     private bool IsPomodoroRunning => Mode == SessionMode.Pomodoro && IsRunning && !IsFinishing;
 
+    private bool IsFreeCountdownRunning => IsRunning && !IsFinishing && FreeDuration > Elapsed;
+
+    private bool HasPendingAlerts => IsPomodoroRunning || IsFreeCountdownRunning || IsBreakPending;
+
     /// <summary>Avisos de unas <see cref="AlertHorizon"/> horas, entre 2 y el máximo que admite la plataforma.</summary>
     internal int ScheduledAlertCount =>
         Math.Clamp((int)Math.Ceiling(AlertHorizon / (Pomodoro.Study + Pomodoro.Break)) * 2, 2, alerts.MaxAlerts);
 
     /// <summary>
-    /// Programa los próximos cambios de fase si hay una sesión Pomodoro en marcha, o el fin del descanso de una sesión
-    /// Libre; si no, quita los avisos.
+    /// Programa los próximos cambios de fase si hay una sesión Pomodoro en marcha, o el fin de la duración o del descanso de
+    /// una sesión Libre; si no, quita los avisos.
     /// Nunca lanza: sin avisos, la sesión sigue igual.
     /// </summary>
     private async Task RefreshAlertsAsync(bool requestPermission = true)
@@ -417,11 +465,11 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         await _alertsLock.WaitAsync();
         try
         {
-            if (IsPomodoroRunning || IsBreakPending)
+            if (HasPendingAlerts)
             {
                 _alertsScheduled = true;
                 _scheduledOnTime = alerts.CanAlertOnTime;
-                await alerts.ScheduleAsync(IsPomodoroRunning ? BuildAlerts() : BuildBreakAlert(), requestPermission);
+                await alerts.ScheduleAsync(IsPomodoroRunning ? BuildAlerts() : IsBreakPending ? BuildBreakAlert() : BuildFreeAlert(), requestPermission);
             }
             else if (_alertsScheduled)
             {
@@ -432,7 +480,7 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "No se pudieron programar los avisos del Pomodoro.");
+            logger.LogWarning(ex, "No se pudieron programar los avisos de la sesión.");
             SetAlertsUnavailable(true);
         }
         finally
@@ -443,6 +491,11 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
 
     private List<PomodoroAlert> BuildBreakAlert() => _breakEndsAt is { } end
         ? [new PomodoroAlert(end, AppResources.StudySession_AlertBreakEndTitle, AppResources.StudySession_AlertFreeBreakEndMessage)]
+        : [];
+
+    private List<PomodoroAlert> BuildFreeAlert() => NextAlertAt is { } end
+        ? [new PomodoroAlert(end, AppResources.Session_TimeUp, string.Format(CultureInfo.CurrentCulture,
+            AppResources.StudySession_AlertTimeUpMessage, StudyStatsService.FormatDuration(FreeMinutes)))]
         : [];
 
     private List<PomodoroAlert> BuildAlerts()

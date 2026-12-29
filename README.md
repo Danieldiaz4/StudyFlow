@@ -32,8 +32,9 @@
 - Hasta 6 recordatorios con hora y días de la semana (avisos nativos en Android e iOS).
 
 **Estudiar**
-- Cronómetro libre o Pomodoro con bloques configurables.
-- Descansos: en Pomodoro van en los bloques y, en modo libre, la app los propone a los 40 minutos seguidos.
+- Cronómetro libre, con o sin duración, o Pomodoro con bloques configurables.
+- Sonido al cumplirse el tiempo, con cuatro tonos y volumen propio.
+- Descansos: en Pomodoro van en los bloques y, en modo libre sin límite, la app los propone a los 40 minutos seguidos.
 - Tareas por sesión: apunta los temas que quieres ver y márcalos; lo que no termines queda para la próxima.
 - Modo enfoque: solo el reloj, sin distracciones.
 - La sesión en curso se recupera aunque el sistema cierre la app.
@@ -180,7 +181,7 @@ Views (XAML) ──> ViewModel ──┬──> DBManager ───────�
 - **Local primero.** SQLite es la fuente de datos; la app no espera a la red para estudiar.
 - **Una página, un ViewModel**, con inyección de dependencias por constructor y sin lógica en el code-behind.
 - **Un solo punto de acceso** a cada recurso: `DBManager` para SQLite y `Conexion` para la API.
-- **Código nativo aislado** en `Platforms/<OS>/Helpers`: alarmas, notificaciones, atajos y menú lateral.
+- **Código nativo aislado** en `Platforms/<OS>/Helpers`: alarmas, notificaciones, sonido, atajos y menú lateral.
 
 ```text
 Views/ · ViewModel/ · Models/     interfaz y estado
