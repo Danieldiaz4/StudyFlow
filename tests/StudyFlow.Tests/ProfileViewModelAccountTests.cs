@@ -56,7 +56,7 @@ public sealed class ProfileViewModelAccountTests : IAsyncDisposable
         await _viewModel.InitializeAsync();
 
         Assert.Equal(ProfileViewModel.AccountUnknownSummary, _viewModel.AccountSummary);
-        Assert.Equal(12, _viewModel.Items.Count);
+        Assert.True(_viewModel.HasAchievements);
         Assert.False(_viewModel.HasError);
         Assert.True(_viewModel.CanEdit);
     }

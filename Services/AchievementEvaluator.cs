@@ -25,13 +25,16 @@ public sealed class AchievementEvaluator
         var weekDays = dates.GroupBy(DBManager.WeekStartOf).Select(g => g.Count()).DefaultIfEmpty().Max();
         var histories = snapshot.Goals.GroupBy(g => g.GoalId).ToDictionary(g => g.Key, g => g.OrderBy(h => h.WeekStart, StringComparer.Ordinal).ToArray());
         var topics = snapshot.TopicIds.ToHashSet(StringComparer.Ordinal);
+        // La mejor semana (para la primera meta) y las semanas distintas con alguna meta vigente cumplida.
         double goalRatio = 0;
+        var goalWeeks = 0;
         foreach (var week in sessions.GroupBy(s => DBManager.WeekStartOf(s.Date)))
         {
             var key = WeeklyGoalHistory.WeekKey(week.Key);
             var byTopic = week.Where(s => s.Session.TopicId is not null).GroupBy(s => s.Session.TopicId!)
                 .ToDictionary(g => g.Key, g => g.Sum(s => (long)s.Session.DurationSeconds));
             var total = week.Sum(s => (long)s.Session.DurationSeconds);
+            var met = false;
             foreach (var history in histories)
             {
                 if (history.Key != WeeklyGoal.GlobalId && !topics.Contains(history.Key)) continue;
@@ -39,7 +42,9 @@ public sealed class AchievementEvaluator
                 if (goal is null || goal.Minutes <= 0) continue;
                 var actual = history.Key == WeeklyGoal.GlobalId ? total : byTopic.GetValueOrDefault(history.Key);
                 goalRatio = Math.Max(goalRatio, Math.Min(1, actual / (goal.Minutes * 60d)));
+                met |= actual >= goal.Minutes * 60L;
             }
+            if (met) goalWeeks++;
         }
         return AchievementCatalog.All.Select(d => new AchievementProgress(d, d.Condition switch
         {
@@ -48,6 +53,7 @@ public sealed class AchievementEvaluator
             AchievementCondition.WeekDays => weekDays,
             AchievementCondition.Streak => longest,
             AchievementCondition.WeeklyGoal => goalRatio,
+            AchievementCondition.GoalWeeks => goalWeeks,
             AchievementCondition.Return => returned ? 1 : 0,
             AchievementCondition.Seconds => seconds,
             _ => 0

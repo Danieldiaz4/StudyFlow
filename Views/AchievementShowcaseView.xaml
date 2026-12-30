@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Logros de Tú: destacados en grande, los más cercanos y una fila por familia. Hereda el BindingContext de
+     la página (ProfileViewModel). Pulsar un logro abre su detalle, con las acciones, debajo de su fila. Son 22 como mucho:
+     BindableLayout sin virtualizar. Cada símbolo es decorativo; el botón transparente de encima recibe el foco y lo describe. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.AchievementShowcaseView"
+             x:DataType="vm:ProfileViewModel">
+    <ContentView.Resources>
+        <Style x:Key="AchievementCaption" TargetType="Label" BasedOn="{StaticResource Footnote}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+        </Style>
+
+        <!-- Botón de un logro: transparente, sobre toda la casilla (sin HeightRequest se queda en los 44 del estilo implícito) y
+             con borde Brand de 2 mientras su detalle está abierto en esa fila. -->
+        <Style x:Key="AchievementButton" TargetType="Button" BasedOn="{StaticResource RowOverlayButton}">
+            <Setter Property="HeightRequest" Value="-1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+            <Setter Property="SemanticProperties.Hint" Value="{x:Static res:AppResources.Achievement_DetailHint}" />
+        </Style>
+        <Style x:Key="FeaturedButton" TargetType="Button" BasedOn="{StaticResource AchievementButton}">
+            <Style.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding SelectedIn, x:DataType=vm:AchievementItem}" Value="{x:Static vm:AchievementRow.Featured}">
+                    <Setter Property="BorderWidth" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="NearestButton" TargetType="Button" BasedOn="{StaticResource AchievementButton}">
+            <Style.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding SelectedIn, x:DataType=vm:AchievementItem}" Value="{x:Static vm:AchievementRow.Nearest}">
+                    <Setter Property="BorderWidth" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="FamilyButton" TargetType="Button" BasedOn="{StaticResource AchievementButton}">
+            <Style.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding SelectedIn, x:DataType=vm:AchievementItem}" Value="{x:Static vm:AchievementRow.Family}">
+                    <Setter Property="BorderWidth" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="FeaturedTile" x:DataType="vm:AchievementItem">
+            <Grid RowDefinitions="Auto,Auto,Auto" Padding="4,8" RowSpacing="2">
+                <helpers:AchievementBadgeView Symbol="{Binding Symbol}" Level="{Binding Level}" IsUnlocked="{Binding IsUnlocked}"
+                                              HeightRequest="106" MaximumWidthRequest="106" />
+                <Label Grid.Row="1" Text="{Binding Name}" Style="{StaticResource LabelText}" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
+                       AutomationProperties.IsInAccessibleTree="False" />
+                <Label Grid.Row="2" Text="{Binding ShortRecognition}" Style="{StaticResource AchievementCaption}" HorizontalTextAlignment="Center" />
+                <Button Grid.RowSpan="3" Margin="-4,-8" Style="{StaticResource FeaturedButton}" CommandParameter="{Binding .}"
+                        Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:AchievementGroup}}, x:DataType=vm:AchievementGroup}"
+                        SemanticProperties.Description="{Binding Description}" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Lo que falta, a la derecha del nombre o debajo si no cabe. -->
+        <DataTemplate x:Key="NearestRow" x:DataType="vm:AchievementItem">
+            <Grid ColumnDefinitions="56,*" ColumnSpacing="10" Padding="0,4">
+                <helpers:AchievementBadgeView Symbol="{Binding Symbol}" Level="{Binding Level}" IsUnlocked="{Binding IsUnlocked}"
+                                              WidthRequest="56" HeightRequest="56" Margin="-5,0,5,0" />
+                <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                    <helpers:PairLayout>
+                        <Label Text="{Binding Name}" Style="{StaticResource LabelText}" LineBreakMode="WordWrap" AutomationProperties.IsInAccessibleTree="False" />
+                        <Label Text="{Binding Remaining}" Style="{StaticResource AchievementCaption}" VerticalOptions="Center" />
+                    </helpers:PairLayout>
+                    <helpers:ProgressBarView Progress="{Binding Progress}" AutomationProperties.IsInAccessibleTree="False" />
+                </VerticalStackLayout>
+                <Button Grid.ColumnSpan="2" Margin="-8,-4" Style="{StaticResource NearestButton}" CommandParameter="{Binding .}"
+                        Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:AchievementGroup}}, x:DataType=vm:AchievementGroup}"
+                        SemanticProperties.Description="{Binding Description}" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="FamilyTile" x:DataType="vm:AchievementItem">
+            <Grid RowDefinitions="56,Auto" RowSpacing="2" Padding="0,2,0,6">
+                <helpers:AchievementBadgeView Symbol="{Binding Symbol}" Level="{Binding Level}" IsUnlocked="{Binding IsUnlocked}" />
+                <Label Grid.Row="1" Text="{Binding Figure}" Style="{StaticResource AchievementCaption}" HorizontalTextAlignment="Center" LineBreakMode="NoWrap">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsUnlocked}" Value="True">
+                            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Button Grid.RowSpan="2" Margin="0,-2,0,-6" Style="{StaticResource FamilyButton}" CommandParameter="{Binding .}"
+                        Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:AchievementGroup}}, x:DataType=vm:AchievementGroup}"
+                        SemanticProperties.Description="{Binding Description}" ToolTipProperties.Text="{Binding Name}" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Detalle: qué pide, fecha o progreso, nivel y acciones. Solo se crea al abrirlo. -->
+        <DataTemplate x:Key="AchievementDetail" x:DataType="vm:AchievementItem">
+            <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 16" Margin="0,8,0,4"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <helpers:AchievementBadgeView Symbol="{Binding Symbol}" Level="{Binding Level}" IsUnlocked="{Binding IsUnlocked}"
+                                                      WidthRequest="78" HeightRequest="78" VerticalOptions="Start" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding Name}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level3" />
+                            <Label Text="{Binding Condition}" Style="{StaticResource BodyMuted}" />
+                            <Label IsVisible="{Binding IsUnlocked}" Text="{Binding Recognition}" Style="{StaticResource Footnote}" />
+                            <Label Text="{Binding LevelLabel}" Style="{StaticResource Footnote}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <VerticalStackLayout IsVisible="{Binding ShowProgress}" Spacing="6">
+                        <helpers:ProgressBarView Progress="{Binding Progress}" AutomationProperties.IsInAccessibleTree="False" />
+                        <Label Text="{Binding DetailProgress}" Style="{StaticResource Footnote}" SemanticProperties.Description="{Binding SpokenDetailProgress}" />
+                    </VerticalStackLayout>
+                    <!-- Compartir (solo con sesión y conseguido): estado con icono y texto, no solo color. -->
+                    <Grid IsVisible="{Binding ShowSharing}" ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                          SemanticProperties.Description="{Binding ShareStatusDescription}">
+                        <Label Text="{Binding ShareIcon}" Style="{StaticResource Icon}" FontSize="20" VerticalOptions="Center"
+                               AutomationProperties.IsInAccessibleTree="False" />
+                        <Label Grid.Column="1" Text="{Binding ShareStatus}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+                               AutomationProperties.IsInAccessibleTree="False" />
+                    </Grid>
+                    <Label IsVisible="{Binding ShowFeatureLimit}" Text="{x:Static res:AppResources.Profile_FeaturedLimit}" Style="{StaticResource Footnote}" />
+                    <FlexLayout Style="{StaticResource ButtonRow}"
+                                IsEnabled="{Binding CanEdit, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}">
+                        <Button Text="{x:Static res:AppResources.Profile_Feature}" Style="{StaticResource LinkButton}" IsVisible="{Binding ShowFeature}"
+                                Command="{Binding AddFeaturedCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                CommandParameter="{Binding .}" SemanticProperties.Description="{Binding FeatureDescription}" />
+                        <Button Text="{x:Static res:AppResources.Profile_RemoveFeatured}" Style="{StaticResource LinkButton}" IsVisible="{Binding IsFeatured}"
+                                Command="{Binding RemoveFeaturedCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                CommandParameter="{Binding .}" SemanticProperties.Description="{Binding RemoveDescription}" />
+                        <Button Text="{x:Static res:AppResources.Profile_MoveUp}" Style="{StaticResource LinkButton}" IsVisible="{Binding CanMoveUp}"
+                                Command="{Binding MoveUpCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                CommandParameter="{Binding .}" SemanticProperties.Description="{Binding UpDescription}" />
+                        <Button Text="{x:Static res:AppResources.Profile_MoveDown}" Style="{StaticResource LinkButton}" IsVisible="{Binding CanMoveDown}"
+                                Command="{Binding MoveDownCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                CommandParameter="{Binding .}" SemanticProperties.Description="{Binding DownDescription}" />
+                        <Button Text="{x:Static res:AppResources.Friends_Share}" Style="{StaticResource LinkButton}" IsVisible="{Binding CanShare}"
+                                Command="{Binding ShareCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                CommandParameter="{Binding .}" SemanticProperties.Description="{Binding ShareDescription}"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Profile_ShareHint}" />
+                        <Button Text="{x:Static res:AppResources.Profile_Retract}" Style="{StaticResource LinkButton}" IsVisible="{Binding CanRetract}"
+                                Command="{Binding RetractCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                CommandParameter="{Binding .}" SemanticProperties.Description="{Binding RetractDescription}"
+                                SemanticProperties.Hint="{x:Static res:AppResources.Profile_RetractHint}" />
+                        <Button Text="{x:Static res:AppResources.Common_Close}" Style="{StaticResource LinkButton}"
+                                Command="{Binding CloseDetailCommand, Source={RelativeSource AncestorType={x:Type vm:ProfileViewModel}}, x:DataType=vm:ProfileViewModel}"
+                                SemanticProperties.Description="{Binding CloseDescription}" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label Text="{x:Static res:AppResources.Profile_AchievementsTitle}" Style="{StaticResource Title2}" SemanticProperties.HeadingLevel="Level2" />
+                <Label Grid.Column="1" Text="{Binding UnlockedSummary}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+                       SemanticProperties.Description="{Binding UnlockedDescription}" />
+            </Grid>
+
+            <!-- Destacados: tantas columnas como logros, para que uno o dos queden centrados. Sin ninguno, una línea. -->
+            <Label IsVisible="{Binding ShowEmptyState}" Text="{x:Static res:AppResources.Profile_Empty}" Style="{StaticResource BodyMuted}" />
+            <Label IsVisible="{Binding ShowFeaturedHint}" Text="{x:Static res:AppResources.Profile_NoFeatured}" Style="{StaticResource BodyMuted}" />
+            <VerticalStackLayout BindingContext="{Binding FeaturedGroup}" x:DataType="vm:AchievementGroup" IsVisible="{Binding HasItems}">
+                <helpers:AdaptiveColumns MaxColumns="{Binding Items.Count}" MinColumnWidth="80" ColumnSpacing="4"
+                                         BindableLayout.ItemsSource="{Binding Items}" BindableLayout.ItemTemplate="{StaticResource FeaturedTile}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Detail}" BindableLayout.ItemTemplate="{StaticResource AchievementDetail}" />
+            </VerticalStackLayout>
+
+            <!-- Los más cercanos: con todo conseguido, la sección desaparece con su divisor. -->
+            <BoxView Style="{StaticResource Divider}" IsVisible="{Binding NearestGroup.HasItems}" />
+            <VerticalStackLayout BindingContext="{Binding NearestGroup}" x:DataType="vm:AchievementGroup" IsVisible="{Binding HasItems}">
+                <Label Text="{Binding Name}" Style="{StaticResource Footnote}" FontFamily="OpenSansSemibold" Margin="0,0,0,4" SemanticProperties.HeadingLevel="Level3" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" BindableLayout.ItemTemplate="{StaticResource NearestRow}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Detail}" BindableLayout.ItemTemplate="{StaticResource AchievementDetail}" />
+            </VerticalStackLayout>
+
+            <BoxView Style="{StaticResource Divider}" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Families}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AchievementGroup">
+                        <VerticalStackLayout>
+                            <helpers:PairLayout FirstMinWidth="160">
+                                <Label Text="{Binding Name}" Style="{StaticResource LabelText}" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level3" />
+                                <helpers:TileRowLayout BindableLayout.ItemsSource="{Binding Items}" BindableLayout.ItemTemplate="{StaticResource FamilyTile}" />
+                            </helpers:PairLayout>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Detail}" BindableLayout.ItemTemplate="{StaticResource AchievementDetail}" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

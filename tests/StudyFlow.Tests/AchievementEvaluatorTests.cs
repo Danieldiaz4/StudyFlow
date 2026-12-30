@@ -26,7 +26,7 @@ public sealed class AchievementEvaluatorTests
     {
         var result = Evaluate([]);
 
-        Assert.Equal(12, result.Count);
+        Assert.Equal(AchievementCatalog.All.Count, result.Count);
         Assert.All(result, item => Assert.Equal(0, item.Current));
         Assert.All(result, item => Assert.Equal(0, item.Progress));
         Assert.All(result, item => Assert.False(item.IsUnlocked));
@@ -132,6 +132,45 @@ public sealed class AchievementEvaluatorTests
     }
 
     [Fact]
+    public void Evaluate_GoalWeeks_CountsEachWeekOnceWithTheGoalInForce()
+    {
+        // Lunes de seis semanas seguidas.
+        var weeks = Enumerable.Range(0, 6).Select(i => new DateTime(2026, 10, 5).AddDays(7 * i)).ToArray();
+        var sessions = new[]
+        {
+            Session(weeks[0].AddHours(1), 36000, "topic"), // Antes de tener metas: no cuenta aunque se estudiara mucho.
+            Session(weeks[1].AddHours(1), 1200, "topic"),  // Cumple la global (20) y la del tema (10): una sola semana.
+            Session(weeks[2].AddHours(1), 1200, "topic"),  // La global sube a 60 y la del tema se quita: no llega.
+            Session(weeks[3].AddHours(1), 1800, "topic"), Session(weeks[3].AddDays(2), 1800, "topic"), // 60 entre dos días.
+            Session(weeks[5].AddHours(1), 3599, "topic")   // Le falta un segundo.
+        };
+        var goals = new[]
+        {
+            WeeklyGoalHistory.For(weeks[1], WeeklyGoal.GlobalId, 20), WeeklyGoalHistory.For(weeks[1], "topic", 10),
+            WeeklyGoalHistory.For(weeks[2], WeeklyGoal.GlobalId, 60), WeeklyGoalHistory.For(weeks[2], "topic", 0)
+        };
+
+        var result = Evaluate(sessions, goals, ["topic"]);
+
+        Assert.Equal(2, Item(result, "weekly-goals-4").Current);
+        Assert.Equal(2, Item(result, "weekly-goals-12").Current);
+        Assert.Equal(1, Item(result, "weekly-goal").Current);
+    }
+
+    [Theory]
+    [InlineData("sessions-100", 100)]
+    [InlineData("days-100", 100)]
+    [InlineData("streak-7", 7)]
+    [InlineData("streak-30", 30)]
+    public void Evaluate_NewThresholds_AreReachedOnTheExactCount(string id, int target)
+    {
+        AchievementSession[] Days(int count) => [.. Enumerable.Range(1, count).Select(i => Session(Now.Date.AddDays(-i)))];
+
+        Assert.True(Item(Evaluate(Days(target - 1)), id).Progress < 1);
+        Assert.Equal(1, Item(Evaluate(Days(target)), id).Progress);
+    }
+
+    [Fact]
     public void Evaluate_SessionCrossingMidnight_CountsOnlyTheStartDateAndAllItsSeconds()
     {
         // Empieza a las 23:50 UTC del día 10 y dura una hora: cuenta como día 10, sin partirse a medianoche.
@@ -144,8 +183,8 @@ public sealed class AchievementEvaluatorTests
     [Theory]
     [InlineData("hours-10", 35999, false)]
     [InlineData("hours-10", 36000, true)]
-    [InlineData("hours-100", 359999, false)]
-    [InlineData("hours-100", 360000, true)]
+    [InlineData("hours-500", 1799999, false)]
+    [InlineData("hours-500", 1800000, true)]
     public void Evaluate_SecondsBoundaries_ReachTargetOnlyAtExactSeconds(string id, int seconds, bool reached)
     {
         var item = Item(Evaluate([Session(Now.Date.AddDays(-1), seconds)]), id);

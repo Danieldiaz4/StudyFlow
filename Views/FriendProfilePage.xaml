@@ -72,8 +72,8 @@
                                             </Border.Triggers>
                                             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2"
                                                   SemanticProperties.Description="{Binding Description}">
-                                                <Label Grid.RowSpan="2" Text="{Binding Icon}" Style="{StaticResource IconFilled}" VerticalOptions="Start" AutomationProperties.IsInAccessibleTree="False"
-                                                       TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                                <helpers:AchievementBadgeView Grid.RowSpan="2" Symbol="{Binding Symbol}" Level="{Binding Level}"
+                                                                              WidthRequest="56" HeightRequest="56" VerticalOptions="Start" />
                                                 <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Title3}"
                                                        AutomationProperties.IsInAccessibleTree="False" />
                                                 <Label Grid.Row="1" Grid.Column="1" Text="{Binding Detail}" Style="{StaticResource Footnote}"
@@ -102,7 +102,8 @@
                             </Border.Triggers>
                             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2"
                                   SemanticProperties.Description="{Binding Description}">
-                                <Label Grid.RowSpan="3" Text="{Binding Icon}" Style="{StaticResource Icon}" VerticalOptions="Start" />
+                                <helpers:AchievementBadgeView Grid.RowSpan="3" Symbol="{Binding Symbol}" Level="{Binding Level}"
+                                                              WidthRequest="56" HeightRequest="56" VerticalOptions="Start" />
                                 <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Title3}"
                                        AutomationProperties.IsInAccessibleTree="False" />
                                 <Label Grid.Row="1" Grid.Column="1" Text="{Binding Condition}" Style="{StaticResource BodyMuted}"

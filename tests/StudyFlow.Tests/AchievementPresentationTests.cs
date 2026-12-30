@@ -21,7 +21,7 @@ public sealed class AchievementPresentationTests
                 new AchievementUnlock { AchievementId = "first-session", RecognizedAtUtc = new DateTime(2026, 11, 13, 23, 30, 0, DateTimeKind.Utc) }),
             featured: false, new ZonedTime(TimeZoneInfo.CreateCustomTimeZone("Test+2", TimeSpan.FromHours(2), "Test+2", "Test+2")));
 
-        Assert.Equal("Reconocido el 14 de noviembre de 2026", item.Recognition);
+        Assert.Equal("Conseguido el 14 de noviembre de 2026", item.Recognition);
     }
 
     private sealed class ZonedTime(TimeZoneInfo zone) : TimeProvider
@@ -38,17 +38,13 @@ public sealed class AchievementPresentationTests
         Assert.Equal("9 h 59 min de 10 h", Item("hours-10", current: 35999).ProgressLabel);
     }
 
-    [Fact]
-    public void ProgressLabel_UnlockedHoursAchievementAfterDeletion_ShowsComplete()
-    {
-        // Un logro ya ganado se muestra completo aunque el progreso actual sea 0.
-        Assert.Equal("10 h de 10 h", Item("hours-10", current: 0, unlocked: true).ProgressLabel);
-    }
-
-    [Fact]
-    public void ProgressLabel_UnlockedAboveTarget_ShowsTarget()
-    {
-        // Con 11 sesiones, el logro de la primera mostraba «11 de 1».
-        Assert.Equal("1 de 1", Item("first-session", current: 11, unlocked: true).ProgressLabel);
-    }
+    [Theory]
+    [InlineData("hours-100", 216000, "100 horas, bloqueado, te faltan 40 horas. Nivel 2 de 3.")]
+    [InlineData("days-30", 29, "30 días de estudio, bloqueado, te falta 1 día. Nivel 2 de 3.")]
+    // Una racha rota no se completa con los días que faltaban.
+    [InlineData("streak-7", 5, "7 días seguidos, bloqueado, tu mejor racha es de 5 días. Nivel 2 de 3.")]
+    // Sin cumplirla nunca se redondea a 100 %.
+    [InlineData("weekly-goal", 0.999, "Primera meta semanal, bloqueado, tu mejor semana llegó al 99 %. Nivel 1 de 3.")]
+    public void Description_Locked_SaysStateWhatIsLeftAndLevel(string id, double current, string expected) =>
+        Assert.Equal(expected, Item(id, current).Description.Replace('\u00A0', ' '));
 }

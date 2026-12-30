@@ -98,7 +98,7 @@ public sealed class ProfileViewModelSharingTests : IAsyncDisposable
         Assert.True(notShared.CanShare);
         Assert.False(notShared.CanRetract);
         Assert.Equal("Sin compartir", notShared.ShareStatus);
-        Assert.Equal("Siete días de estudio: sin compartir", notShared.ShareStatusDescription);
+        Assert.Equal("7 días de estudio: sin compartir", notShared.ShareStatusDescription);
     }
 
     // ===================== Compartir =====================

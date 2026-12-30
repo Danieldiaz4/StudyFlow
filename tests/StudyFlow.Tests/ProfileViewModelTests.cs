@@ -44,10 +44,12 @@ public sealed class ProfileViewModelTests : IAsyncDisposable
     {
         await _viewModel.InitializeAsync();
 
-        Assert.Equal(12, _viewModel.Items.Count);
+        Assert.Equal("0 de 22", _viewModel.UnlockedSummary);
+        Assert.Equal(["first-session", "days-7"], _viewModel.NearestGroup.Items.Select(i => i.Id));
         Assert.Equal("Tú", _viewModel.DisplayName);
         Assert.True(_viewModel.IsEmpty);
-        Assert.True(_viewModel.NoFeatured);
+        Assert.Empty(_viewModel.Featured);
+        Assert.False(_viewModel.ShowFeaturedHint);
         Assert.False(_viewModel.HasError);
         Assert.All(_viewModel.Items, i => Assert.False(i.CanFeature));
         Assert.Equal("0 de 1", Item("first-session").ProgressLabel);
@@ -63,12 +65,47 @@ public sealed class ProfileViewModelTests : IAsyncDisposable
         var first = Item("first-session");
         Assert.True(first.IsUnlocked);
         Assert.True(first.CanFeature);
-        Assert.Equal("Desbloqueado", first.Status);
-        Assert.Equal("Reconocido al incorporar los logros", first.Recognition);
+        Assert.Equal("Conseguido antes de actualizar", first.Recognition);
+        Assert.True(_viewModel.ShowFeaturedHint);
         Assert.Equal(1, first.Progress);
         Assert.False(_viewModel.IsEmpty);
         Assert.False(Item("sessions-25").IsUnlocked);
         Assert.Equal("11 de 25", Item("sessions-25").ProgressLabel);
+    }
+
+    [Fact]
+    public async Task NearestGroup_ShowsTheTwoMostAdvancedFromDifferentFamilies()
+    {
+        await SeedUnlocksAsync(); // 11 sesiones y 11 días seguidos.
+
+        await _viewModel.InitializeAsync();
+
+        // 11 de 25 sesiones y 11 de 30 días. La racha de 30 va igual que los días, pero después en el catálogo.
+        Assert.Equal(["sessions-25", "days-30"], _viewModel.NearestGroup.Items.Select(i => i.Id));
+        Assert.Equal([5, 5, 4, 3, 3, 2], _viewModel.Families.Select(f => f.Items.Count));
+    }
+
+    [Fact]
+    public async Task SelectCommand_OneDetailAtATime_FollowsItsRowAndClosesWhenUnfeatured()
+    {
+        await SeedUnlocksAsync();
+        await _viewModel.InitializeAsync();
+        var days = _viewModel.Families.Single(f => f.Items.Contains(Item("days-7")));
+        var item = Item("days-7");
+
+        days.SelectCommand.Execute(item);
+        await _viewModel.AddFeaturedCommand.ExecuteAsync(item);
+        // Destacarlo recarga los datos: el detalle sigue abierto en su fila.
+        Assert.Same(item, Assert.Single(days.Detail));
+        Assert.True(item.IsFeatured);
+
+        _viewModel.FeaturedGroup.SelectCommand.Execute(item);
+        Assert.Empty(days.Detail);
+        Assert.Equal(AchievementRow.Featured, item.SelectedIn);
+
+        await _viewModel.RemoveFeaturedCommand.ExecuteAsync(item);
+        Assert.Empty(_viewModel.FeaturedGroup.Detail);
+        Assert.Equal(AchievementRow.None, item.SelectedIn);
     }
 
     [Fact]

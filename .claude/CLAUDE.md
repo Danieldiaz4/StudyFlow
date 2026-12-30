@@ -70,6 +70,12 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Juntos sin cuenta:** `TogetherWelcomeView` muestra la invitación y una vista previa decorativa con datos de ejemplo
     (`Views/Together{Activity,Rooms,Challenges,Friends}Preview`, según `TogetherPreviewKind`). Se crea solo si hace falta.
   - **Rutas de detalle:** `SessionPage` (recibe el objetivo con `IQueryAttributable`) y `RemindersPage`.
+  - **Logros en Tú:** `Views/AchievementShowcaseView` (mismo `ProfileViewModel`): destacados, los dos más cercanos y una fila por familia. Cada
+    fila es un `AchievementGroup`; el detalle, con las acciones, se abre debajo de la fila pulsada y solo hay uno abierto. Los `AchievementItem`
+    se conservan entre cargas (`Update`). El símbolo es `Helpers/AchievementBadgeView` (un `GraphicsView`: familia, nivel y bloqueado), también en
+    los avisos, la actividad y el perfil de un amigo. `PairLayout` y `TileRowLayout` deciden si el nombre va al lado o encima.
+  - **Añadir un logro:** `AchievementCatalog.All` (dentro de su familia, de menor a mayor), subir `AchievementCatalog.Version` y añadir el
+    identificador a `server/StudyFlow.Api/Services/AchievementIds.cs`. La API va antes que la app: rechaza los que no conoce.
   - **Bienvenida:** `WelcomePage`/`WelcomeViewModel` → `WelcomeService` (Singleton). La abre `MainViewModel` si no hay temas
     ni objetivos y no existe la marca `welcome.completed` en Preferences (`studyflow.device`, fuera de las copias). Reutiliza
     `StudyPlanViewModel`/`GoalFormView` para el objetivo.

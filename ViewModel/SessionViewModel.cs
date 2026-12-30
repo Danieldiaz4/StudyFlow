@@ -275,6 +275,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     public RelayCommand ToggleHistoryCommand { get; }
     public bool HasCelebration => _celebration is { AchievementIds.Count: > 0 } batch
         && batch.Generation == _achievements.DataGeneration && !_restoreFailed && !_session.HasStarted;
+    /// <summary>Símbolos de los logros del aviso (como mucho tres).</summary>
+    public IReadOnlyList<AchievementDefinition> CelebrationBadges => HasCelebration ? AchievementCelebration.Badges(_celebration!.AchievementIds) : [];
     public string CelebrationText => HasCelebration ? AchievementCelebration.Title(_celebration!.AchievementIds) : string.Empty;
     /// <summary>Nombres de los logros del lote; con muchos, los primeros y una remisión al perfil.</summary>
     public string CelebrationDetail => HasCelebration ? AchievementCelebration.Detail(_celebration!.AchievementIds) : string.Empty;
@@ -885,6 +887,8 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
 
     private void NotifyCelebration()
     {
+        // Antes que la visibilidad: el aviso aparece ya completo.
+        OnPropertyChanged(nameof(CelebrationBadges));
         OnPropertyChanged(nameof(HasCelebration));
         OnPropertyChanged(nameof(CelebrationText));
         OnPropertyChanged(nameof(CelebrationDetail));

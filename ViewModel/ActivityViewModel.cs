@@ -636,7 +636,7 @@ public sealed class ActivityEntry : ObservableObject
         var definition = item.Achievement;
         if (item.Kind == SocialPostKind.WeeklyGoal)
         {
-            Icon = Icons.Flag;
+            Symbol = AchievementSymbol.Goal;
             Title = string.Format(CultureInfo.CurrentCulture,
                 item.IsOwn ? AppResources.Activity_OwnWeeklyGoalTitle : AppResources.Activity_FriendWeeklyGoalTitle,
                 item.GoalMinutes ?? 0);
@@ -646,10 +646,13 @@ public sealed class ActivityEntry : ObservableObject
         }
         else
         {
-            Icon = definition?.Icon ?? Icons.Flag;
+            Symbol = definition?.Symbol ?? AchievementSymbol.Unknown;
+            Level = definition?.Level ?? 1;
             Title = definition?.Name ?? SharedAchievementEntry.UnknownAchievementName;
-            StoryAction = string.Format(CultureInfo.CurrentCulture,
-                item.IsOwn ? AppResources.Activity_StoryOwnAchievement : AppResources.Activity_StoryFriendAchievement, Title);
+            StoryAction = definition is null
+                ? item.IsOwn ? AppResources.Activity_StoryOwnUnknownAchievement : AppResources.Activity_StoryFriendUnknownAchievement
+                : string.Format(CultureInfo.CurrentCulture,
+                    item.IsOwn ? AppResources.Activity_StoryOwnAchievement : AppResources.Activity_StoryFriendAchievement, Title);
         }
         Applause = new ReactionOption(ReactionType.Applause);
         Cheer = new ReactionOption(ReactionType.Cheer);
@@ -669,7 +672,8 @@ public sealed class ActivityEntry : ObservableObject
     public string AuthorName { get; }
     /// <summary>Semilla del color del avatar: el Id público de la cuenta del autor, nunca el correo.</summary>
     public string AvatarSeed { get; }
-    public string Icon { get; }
+    public AchievementSymbol Symbol { get; }
+    public int Level { get; } = 1;
     /// <summary>Nombre del logro o «Ha cumplido su meta semanal: N min» (confirmación de retirar).</summary>
     public string Title { get; }
     /// <summary>Resto de la frase tras el nombre: «cumplió su meta semanal de 6 h», «consiguió el logro «Constancia»».</summary>

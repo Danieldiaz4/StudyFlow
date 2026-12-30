@@ -11,15 +11,25 @@ public static class AchievementIds
         "first-session",
         "sessions-10",
         "sessions-25",
+        "sessions-100",
+        "sessions-250",
         "days-7",
         "days-30",
+        "days-100",
+        "days-365",
         "week-days-4",
         "streak-3",
+        "streak-7",
+        "streak-30",
         "weekly-goal",
+        "weekly-goals-4",
+        "weekly-goals-12",
         "return-7",
         "hours-10",
         "hours-50",
-        "hours-100"
+        "hours-100",
+        "hours-250",
+        "hours-500"
     ];
 
     private static readonly HashSet<string> Known = new(All, StringComparer.Ordinal);

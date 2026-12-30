@@ -73,6 +73,7 @@
                 <helpers:CelebrateInBehavior FromScale="0.9" />
             </Border.Behaviors>
             <VerticalStackLayout Spacing="8">
+                <HorizontalStackLayout Margin="-6,0" BindableLayout.ItemsSource="{Binding CelebrationBadges}" BindableLayout.ItemTemplate="{StaticResource CelebrationBadge}" />
                 <Label Text="{Binding CelebrationText}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
                 <Label Text="{Binding CelebrationDetail}" Style="{StaticResource BodyMuted}" />
                 <FlexLayout Style="{StaticResource ButtonRow}">

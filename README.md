@@ -44,7 +44,7 @@
 
 **Ver el progreso**
 - Minutos por día, comparación con la semana anterior y reparto por tema.
-- Mapa de constancia de las últimas 53 semanas, racha de días y 12 logros.
+- Mapa de constancia de las últimas 53 semanas, racha de días y 22 logros en tres niveles, con lo que falta para los más cercanos.
 
 **Estudiar en compañía** (opcional, con cuenta)
 - Amigos por código de invitación, actividad con reacciones y retos cooperativos.

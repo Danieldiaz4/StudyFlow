@@ -25,6 +25,8 @@ public sealed class ProfileViewModel : BaseViewModel
     public static string ShareFailedTitle => AppResources.Profile_ShareFailedTitle;
     public static string RetractFailedTitle => AppResources.Profile_RetractFailedTitle;
     private static string AliasHelp => AppResources.Profile_AliasHelp;
+    private const int MaxFeatured = 3;
+    private const int MaxNearest = 2;
     private enum FeaturedChange { Add, Remove, MoveUp, MoveDown }
     private readonly IAchievementService _service;
     private readonly IDialogService _dialogs;
@@ -52,10 +54,22 @@ public sealed class ProfileViewModel : BaseViewModel
     private Task _sharingTask = Task.CompletedTask;
     private Task _showcaseTask = Task.CompletedTask;
 
+    /// <summary>Todo el catálogo. Cada logro conserva su objeto entre cargas: solo cambian sus datos.</summary>
     public ObservableCollection<AchievementItem> Items { get; } = [];
-    public ObservableCollection<AchievementItem> Featured { get; } = [];
+    public ObservableCollection<AchievementItem> Featured => FeaturedGroup.Items;
+    /// <summary>Hasta tres logros elegidos, en grande.</summary>
+    public AchievementGroup FeaturedGroup { get; }
+    /// <summary>Los dos bloqueados más cerca de conseguirse, de familias distintas.</summary>
+    public AchievementGroup NearestGroup { get; }
+    /// <summary>Todos los logros, una fila por familia.</summary>
+    public ObservableCollection<AchievementGroup> Families { get; } = [];
+    public bool HasAchievements => Items.Count > 0;
+    /// <summary>«9 de 22».</summary>
+    public string UnlockedSummary => FormatUnlocked(AppResources.Profile_ProgressOf);
+    public string UnlockedDescription => FormatUnlocked(AppResources.Achievement_CountDescription);
     public string DisplayName => string.IsNullOrEmpty(_alias) ? AppResources.Profile_Title : _alias;
-    public bool NoFeatured => Featured.Count == 0;
+    /// <summary>Hay logros conseguidos y ninguno destacado: se dice cómo destacar uno. Sin ninguno conseguido, lo dice el estado vacío.</summary>
+    public bool ShowFeaturedHint => _loaded && !FeaturedGroup.HasItems && !IsEmpty;
     public bool CanEdit => _loaded && !IsBusy;
     public override bool IsEmpty => _loaded && !Items.Any(x => x.IsUnlocked);
     public AsyncRelayCommand RetryCommand { get; }
@@ -64,6 +78,7 @@ public sealed class ProfileViewModel : BaseViewModel
     public AsyncRelayCommand<AchievementItem> RemoveFeaturedCommand { get; }
     public AsyncRelayCommand<AchievementItem> MoveUpCommand { get; }
     public AsyncRelayCommand<AchievementItem> MoveDownCommand { get; }
+    public RelayCommand CloseDetailCommand { get; }
     /// <summary>Encola la publicación del logro (queda «Pendiente de enviar» hasta que el servidor la confirma).</summary>
     public AsyncRelayCommand<AchievementItem> ShareCommand { get; }
     /// <summary>Pide confirmación y encola la retirada del logro.</summary>
@@ -189,6 +204,9 @@ public sealed class ProfileViewModel : BaseViewModel
         ChooseSoundCommand = new(ChooseSoundAsync, OnErrorAsync);
         TestSoundCommand = new(() => _sounds?.PlayAsync() ?? Task.CompletedTask, OnErrorAsync, () => HasSound);
         _time = time ?? TimeProvider.System;
+        FeaturedGroup = new(AchievementRow.Featured, string.Empty, [], SelectAchievement);
+        NearestGroup = new(AchievementRow.Nearest, AppResources.Achievement_NearestTitle, [], SelectAchievement);
+        CloseDetailCommand = new(CloseDetail);
         OpenAccountCommand = new(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
         OpenPrivacyCommand = new(() => _navigation.GoToAsync(PrivacyViewModel.Route), OnNavigationErrorAsync, () => IsSignedIn);
         OpenRemindersCommand = new(() => _navigation.GoToAsync(RemindersViewModel.Route), OnNavigationErrorAsync);
@@ -490,21 +508,62 @@ public sealed class ProfileViewModel : BaseViewModel
         // Solo los destacados que siguen en el catálogo: su posición decide si se pueden subir o bajar.
         var featuredIds = profile.FeaturedIds
             .Where(id => profile.Evaluation.Progress.Any(p => p.Definition.Id == id)).ToList();
-        Items.Clear();
-        foreach (var progress in profile.Evaluation.Progress)
+        for (var i = 0; i < profile.Evaluation.Progress.Count; i++)
         {
+            var progress = profile.Evaluation.Progress[i];
+            if (Items.Count == i) Items.Add(new AchievementItem(progress, featured: false, _time));
             var position = featuredIds.IndexOf(progress.Definition.Id);
-            Items.Add(new AchievementItem(progress, position >= 0, _time)
-            {
-                CanMoveUp = position > 0,
-                CanMoveDown = position >= 0 && position < featuredIds.Count - 1
-            });
+            Items[i].Update(progress, position, featuredIds.Count, MaxFeatured);
         }
-        Featured.Clear();
-        foreach (var id in featuredIds) Featured.Add(Items.First(x => x.Id == id));
+        if (Families.Count == 0)
+            foreach (var family in Items.GroupBy(i => FamilyName(i.Symbol)).OrderBy(g => g.Min(i => i.Symbol)))
+                Families.Add(new(AchievementRow.Family, family.Key, family, SelectAchievement));
+        FeaturedGroup.Replace(featuredIds.Select(id => Items.First(x => x.Id == id)).ToArray());
+        NearestGroup.Replace(NearestOf(Items));
+        // Un logro que sale de su fila (se quita de destacados, se consigue) se lleva su detalle.
+        if (FeaturedGroup.Detail.Any(i => !Featured.Contains(i)) || NearestGroup.Detail.Any(i => !NearestGroup.Items.Contains(i))) CloseDetail();
         _loaded = true;
         ApplySharingToItems();
         NotifyProfile();
+    }
+
+    /// <summary>
+    /// El siguiente de cada familia, de más a menos avanzado. Volver tras una pausa no cuenta: no se avanza hacia ello.
+    /// </summary>
+    private static AchievementItem[] NearestOf(IEnumerable<AchievementItem> items) =>
+        items.Where(i => !i.IsUnlocked && i.Symbol != AchievementSymbol.Return).DistinctBy(i => i.Symbol)
+            .OrderByDescending(i => i.Progress).Take(MaxNearest).ToArray();
+
+    private static string FamilyName(AchievementSymbol symbol) => symbol switch
+    {
+        AchievementSymbol.Hours => AppResources.Achievement_FamilyHours,
+        AchievementSymbol.Sessions => AppResources.Achievement_FamilySessions,
+        AchievementSymbol.Days => AppResources.Achievement_FamilyDays,
+        AchievementSymbol.Streak => AppResources.Achievement_FamilyStreak,
+        AchievementSymbol.Goal => AppResources.Achievement_FamilyGoals,
+        _ => AppResources.Achievement_FamilyConsistency
+    };
+
+    private string FormatUnlocked(string format) =>
+        string.Format(CultureInfo.CurrentCulture, format, Items.Count(i => i.IsUnlocked), Items.Count);
+
+    /// <summary>Abre el detalle bajo la fila pulsada y cierra el que hubiera; pulsar el mismo lo cierra.</summary>
+    private void SelectAchievement(AchievementGroup group, AchievementItem item)
+    {
+        var wasOpen = group.Detail.Contains(item);
+        CloseDetail();
+        if (wasOpen) return;
+        item.SelectedIn = group.Row;
+        group.Detail.Add(item);
+    }
+
+    private void CloseDetail()
+    {
+        foreach (var group in Families.Append(FeaturedGroup).Append(NearestGroup))
+        {
+            foreach (var item in group.Detail) item.SelectedIn = AchievementRow.None;
+            if (group.Detail.Count > 0) group.Detail.Clear();
+        }
     }
 
     private async Task EditAliasAsync()
@@ -601,7 +660,7 @@ public sealed class ProfileViewModel : BaseViewModel
         if (change == FeaturedChange.Add)
         {
             if (!item.IsUnlocked || index >= 0) return false;
-            if (ids.Count == 3)
+            if (ids.Count == MaxFeatured)
             {
                 ErrorMessage = AppResources.Profile_FeaturedLimit;
                 return false;
@@ -640,15 +699,21 @@ public sealed class ProfileViewModel : BaseViewModel
         OnPropertyChanged(nameof(DisplayName));
         OnPropertyChanged(nameof(AvatarSeed));
         OnPropertyChanged(nameof(AvatarName));
-        OnPropertyChanged(nameof(NoFeatured));
+        OnPropertyChanged(nameof(HasAchievements));
+        OnPropertyChanged(nameof(ShowFeaturedHint));
+        OnPropertyChanged(nameof(UnlockedSummary));
+        OnPropertyChanged(nameof(UnlockedDescription));
         NotifyEmptyChanged();
     }
 
     private void ClearStaleProfile()
     {
         if (_generation == _service.DataGeneration) return;
+        CloseDetail();
         Items.Clear();
-        Featured.Clear();
+        FeaturedGroup.Replace([]);
+        NearestGroup.Replace([]);
+        Families.Clear();
         _alias = string.Empty;
         _loaded = false;
         NotifyProfile();
@@ -667,6 +732,8 @@ public sealed class ProfileViewModel : BaseViewModel
 /// <summary>Presentación del catálogo; los umbrales y desbloqueos proceden del servicio.</summary>
 public sealed class AchievementItem(AchievementProgress value, bool featured, TimeProvider? time = null) : ObservableObject
 {
+    private AchievementRow _selectedIn;
+    private bool _isFeaturedFull;
     private bool _sharingVisible;
     private AchievementShareState _shareState;
 
@@ -685,6 +752,21 @@ public sealed class AchievementItem(AchievementProgress value, bool featured, Ti
     public string ShareDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_ShareDescription, Name);
     public string RetractDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RetractDescription, Name);
 
+    /// <summary>
+    /// Datos de una carga nueva, sin recrear el objeto: ni las vistas ni el detalle abierto se pierden.
+    /// </summary>
+    /// <param name="position">Posición entre los destacados, o -1 si no lo es.</param>
+    internal void Update(AchievementProgress progress, int position, int featuredCount, int maxFeatured)
+    {
+        value = progress;
+        featured = position >= 0;
+        CanMoveUp = position > 0;
+        CanMoveDown = featured && position < featuredCount - 1;
+        _isFeaturedFull = featuredCount >= maxFeatured;
+        // Sin nombre: han cambiado todas.
+        OnPropertyChanged(string.Empty);
+    }
+
     /// <summary>Actualiza lo social sin recrear la tarjeta (la lista no se recarga).</summary>
     internal void SetSharing(bool visible, AchievementShareState state)
     {
@@ -701,45 +783,113 @@ public sealed class AchievementItem(AchievementProgress value, bool featured, Ti
     }
 
     // La misma zona que usa el evaluador de logros, no la del proceso.
-    private readonly TimeZoneInfo _zone = (time ?? TimeProvider.System).LocalTimeZone;
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
     public string Id => value.Definition.Id;
     public string Name => value.Definition.Name;
-    public string Icon => value.Definition.Icon;
+    public AchievementSymbol Symbol => value.Definition.Symbol;
+    public int Level => value.Definition.Level;
     public string Condition => value.Definition.Description;
     public double Progress => value.Progress;
     public bool IsUnlocked => value.IsUnlocked;
     public bool CanFeature => IsUnlocked && !featured;
-    public string Status => IsUnlocked ? AppResources.Profile_Unlocked : AppResources.Profile_Locked;
+    public bool IsFeatured => featured;
+    public bool ShowFeature => CanFeature && !_isFeaturedFull;
+    /// <summary>Se podría destacar, pero ya hay tres.</summary>
+    public bool ShowFeatureLimit => CanFeature && _isFeaturedFull;
+    /// <summary>Fila en la que tiene el detalle abierto.</summary>
+    public AchievementRow SelectedIn { get => _selectedIn; internal set => SetProperty(ref _selectedIn, value); }
     /// <summary>Posición en la vitrina: el primero no se puede subir ni el último bajar.</summary>
-    public bool CanMoveUp { get; init; }
-    public bool CanMoveDown { get; init; }
-    /// <summary>«11 de 25», «3 h 25 min de 10 h» o «50 % de la meta semanal».</summary>
+    public bool CanMoveUp { get; private set; }
+    public bool CanMoveDown { get; private set; }
+    /// <summary>«11 de 25» o «3 h 25 min de 10 h».</summary>
     public string ProgressLabel => FormatProgress(StudyStatsService.FormatDuration);
     /// <summary>Lo mismo para lectores de pantalla: «3 horas y 25 minutos de 10 horas».</summary>
     public string SpokenProgress => FormatProgress(StudyStatsService.FormatSpokenDuration);
+    /// <summary>«Conseguido el 3 de diciembre de 2026». Los históricos no tienen fecha: no se sabe cuándo se cumplieron.</summary>
     public string Recognition => value.Unlock is not { } unlock ? string.Empty
         : unlock.IsHistorical ? AppResources.Profile_RecognizedHistorical
         : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RecognizedOn,
-            TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(unlock.RecognizedAtUtc, DateTimeKind.Utc), _zone)
-                .ToString(AppResources.Common_DateLongFormat, CultureInfo.CurrentCulture));
-    /// <summary>Descripción única de la tarjeta para lectores de pantalla; las demás etiquetas se ocultan del árbol accesible.</summary>
-    public string Description =>
-        $"{Name}. {Condition}. {SpokenProgress}. {Status}.{(Recognition.Length == 0 ? string.Empty : $" {Recognition}.")}";
+            ToLocal(unlock).ToString(AppResources.Common_DateLongFormat, CultureInfo.CurrentCulture));
+    /// <summary>Bajo un destacado: «3 dic», con el año si no es el actual.</summary>
+    public string ShortRecognition => value.Unlock is not { } unlock ? string.Empty
+        : unlock.IsHistorical ? AppResources.Profile_RecognizedHistorical
+        : ToLocal(unlock) is var date && date.Year == _time.GetLocalNow().Year
+            ? date.ToString(AppResources.Common_DateShortFormat, CultureInfo.CurrentCulture)
+            : date.ToString(AppResources.Common_DateShortYearFormat, CultureInfo.CurrentCulture);
+    /// <summary>Cifra bajo el símbolo en la fila de su familia, que ya dice de qué es: «50».</summary>
+    public string Figure => value.Definition.Condition switch
+    {
+        AchievementCondition.Return => AppResources.Achievement_CaptionReturn,
+        AchievementCondition.WeekDays => AppResources.Achievement_CaptionWeekDays,
+        AchievementCondition.Seconds => (value.Definition.Target / 3600).ToString(CultureInfo.CurrentCulture),
+        _ => value.Definition.Target.ToString(CultureInfo.CurrentCulture)
+    };
+    public string LevelLabel => string.Format(CultureInfo.CurrentCulture, AppResources.Achievement_Level, Level, AchievementCatalog.MaxLevel);
+    /// <summary>
+    /// «Te faltan 4 días». La racha y la mejor semana no se completan sumando días sueltos, así que dicen hasta dónde se llegó.
+    /// </summary>
+    public string Remaining => FormatRemaining(StudyStatsService.FormatDuration);
+    public string SpokenRemaining => FormatRemaining(StudyStatsService.FormatSpokenDuration);
+    /// <summary>Volver tras una pausa se cumple o no: sin barra ni cuenta.</summary>
+    public bool ShowProgress => !IsUnlocked && value.Definition.Condition != AchievementCondition.Return;
+    /// <summary>«26 de 30. Te faltan 4 días.».</summary>
+    public string DetailProgress => JoinProgress(ProgressLabel, Remaining);
+    public string SpokenDetailProgress => JoinProgress(SpokenProgress, SpokenRemaining);
+    /// <summary>
+    /// Todo lo que se ve en el símbolo, para lectores de pantalla: «50 horas, conseguido el 3 de diciembre de 2026. Nivel 2
+    /// de 3.» o «100 horas, bloqueado, te faltan 40 horas. Nivel 2 de 3.».
+    /// </summary>
+    public string Description => IsUnlocked
+        ? $"{Name}, {LowerFirst(Recognition)}. {LevelLabel}."
+        : $"{Name}, {LowerFirst(AppResources.Profile_Locked)}, {LowerFirst(SpokenRemaining)}. {LevelLabel}.";
+    public string CloseDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Achievement_CloseDetail, Name);
     public string FeatureDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_FeatureDescription, Name);
     public string RemoveDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_RemoveFeaturedDescription, Name);
     public string UpDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_MoveUpDescription, Name);
     public string DownDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Profile_MoveDownDescription, Name);
 
-    /// <summary>En Windows el elemento de la lista usa ToString() como nombre accesible.</summary>
-    public override string ToString() => Description;
+    private DateTime ToLocal(AchievementUnlock unlock) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(unlock.RecognizedAtUtc, DateTimeKind.Utc), _time.LocalTimeZone);
+
+    private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLower(text[0], CultureInfo.CurrentCulture) + text[1..];
+
+    // La primera meta ya dice hasta dónde llegó la mejor semana: su progreso sería repetirlo.
+    private string JoinProgress(string progress, string remaining) =>
+        value.Definition.Condition == AchievementCondition.WeeklyGoal ? $"{remaining}." : $"{progress}. {remaining}.";
+
+    private string FormatRemaining(Func<int, string> duration)
+    {
+        if (IsUnlocked) return string.Empty;
+        var culture = CultureInfo.CurrentCulture;
+        string Count(double count, string one, string other) => count == 1 ? one : string.Format(culture, other, count);
+        var left = Math.Max(1, value.Target - value.Current);
+        switch (value.Definition.Condition)
+        {
+            case AchievementCondition.Seconds:
+                var minutes = (int)Math.Ceiling(left / 60);
+                return string.Format(culture, StudyStatsService.IsSingularDuration(minutes)
+                    ? AppResources.Achievement_RemainingTime_One : AppResources.Achievement_RemainingTime_Other, duration(minutes));
+            case AchievementCondition.Sessions:
+                return Count(left, AppResources.Achievement_RemainingSessions_One, AppResources.Achievement_RemainingSessions_Other);
+            case AchievementCondition.Streak when value.Current > 0:
+                return Count(value.Current, AppResources.Achievement_BestStreak_One, AppResources.Achievement_BestStreak_Other);
+            case AchievementCondition.WeekDays when value.Current > 0:
+                return Count(value.Current, AppResources.Achievement_BestWeek_One, AppResources.Achievement_BestWeek_Other);
+            case AchievementCondition.WeeklyGoal when value.Current > 0:
+                // Sin llegar a cumplirla nunca se lee «100 %».
+                return string.Format(culture, AppResources.Achievement_BestWeekGoal, Math.Min(0.99, value.Current).ToString("P0", culture));
+            case AchievementCondition.WeeklyGoal or AchievementCondition.GoalWeeks:
+                return Count(left, AppResources.Achievement_RemainingWeeks_One, AppResources.Achievement_RemainingWeeks_Other);
+            case AchievementCondition.Return:
+                return Condition;
+            default:
+                return Count(left, AppResources.Achievement_RemainingDays_One, AppResources.Achievement_RemainingDays_Other);
+        }
+    }
 
     private string FormatProgress(Func<int, string> duration)
     {
-        if (value.Definition.Condition == AchievementCondition.WeeklyGoal)
-            return string.Format(CultureInfo.CurrentCulture, AppResources.Profile_WeeklyGoalProgress,
-                Progress.ToString("P0", CultureInfo.CurrentCulture));
-        // Un logro ya ganado se muestra justo completo: ni «11 de 1» ni a medias si después se borran sesiones.
-        var current = IsUnlocked ? value.Target : value.Current;
+        var current = value.Current;
         // El tiempo va en horas y minutos; los minutos se truncan para no dar por alcanzado el umbral antes de tiempo.
         return value.Definition.Condition == AchievementCondition.Seconds
             ? string.Format(CultureInfo.CurrentCulture, AppResources.Profile_ProgressOf,
@@ -782,6 +932,10 @@ public static class AchievementCelebration
             : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationPair,
                 string.Join(", ", names.Take(names.Count - 1)), names[^1]);
     }
+
+    /// <summary>Símbolos de los logros que nombra <see cref="Detail"/>.</summary>
+    public static IReadOnlyList<AchievementDefinition> Badges(IReadOnlyList<string> achievementIds) =>
+        achievementIds.Select(AchievementCatalog.Find).OfType<AchievementDefinition>().Take(MaxListedNames).ToArray();
 
     /// <summary>Texto completo para el lector de pantalla: «Has desbloqueado un logro: Primer paso.». Termina siempre en un único punto.</summary>
     public static string Announcement(IReadOnlyList<string> achievementIds)

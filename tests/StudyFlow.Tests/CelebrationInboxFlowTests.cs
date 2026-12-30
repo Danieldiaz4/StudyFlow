@@ -73,8 +73,8 @@ public sealed class CelebrationInboxFlowTests : IAsyncDisposable
 
         Assert.True(mainPage.HasCelebration);
         Assert.Equal("Has desbloqueado un logro", mainPage.CelebrationText);
-        Assert.Equal("Primer paso", mainPage.CelebrationDetail);
-        Assert.Equal(["Has desbloqueado un logro: Primer paso."], _announcer.Messages);
+        Assert.Equal("Primera sesión", mainPage.CelebrationDetail);
+        Assert.Equal(["Has desbloqueado un logro: Primera sesión."], _announcer.Messages);
         Assert.False(sessionPage.HasCelebration);
     }
 }

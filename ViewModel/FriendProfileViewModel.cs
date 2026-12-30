@@ -378,7 +378,8 @@ public sealed class SharedAchievementEntry
         PostId = post.PostId;
         var definition = post.Achievement;
         Name = definition?.Name ?? UnknownAchievementName;
-        Icon = definition?.Icon ?? Icons.Flag;
+        Symbol = definition?.Symbol ?? AchievementSymbol.Unknown;
+        Level = definition?.Level ?? 1;
         Condition = definition?.Description ?? AppResources.FriendProfile_UnknownAchievementCondition;
         Detail = string.Format(CultureInfo.CurrentCulture, AppResources.FriendProfile_EarnedOn,
             SharingMessages.FormatDate(post.OccurredAtUtc, time));
@@ -386,7 +387,8 @@ public sealed class SharedAchievementEntry
 
     public Guid PostId { get; }
     public string Name { get; }
-    public string Icon { get; }
+    public AchievementSymbol Symbol { get; }
+    public int Level { get; }
     public string Condition { get; }
     /// <summary>«Conseguido el 3 de noviembre de 2026».</summary>
     public string Detail { get; }

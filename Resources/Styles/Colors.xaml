@@ -59,6 +59,10 @@
     <Color x:Key="AccentBarLight">#C86A0E</Color>
     <Color x:Key="AccentBarDark">#F2A44A</Color>
 
+    <!-- Símbolos de logro (Helpers/AchievementBadgeView): solo los tonos oscuros que no son ya otro token. -->
+    <Color x:Key="AchievementStrongDark">#2C5B4A</Color>
+    <Color x:Key="AchievementLockedLineDark">#5F6C65</Color>
+
     <!-- Pista de barras y anillo -->
     <Color x:Key="TrackLight">#E3E2D9</Color>
     <Color x:Key="TrackDark">#2B3631</Color>

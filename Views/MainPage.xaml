@@ -118,6 +118,7 @@
                             </Border.Behaviors>
                             <VerticalStackLayout Spacing="8">
                                 <!-- Sin Description en el contenedor: en iOS ocultaría los botones a VoiceOver. El ViewModel anuncia el aviso al aparecer. -->
+                                <HorizontalStackLayout Margin="-6,0" BindableLayout.ItemsSource="{Binding CelebrationBadges}" BindableLayout.ItemTemplate="{StaticResource CelebrationBadge}" />
                                 <Label Text="{Binding CelebrationText}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
                                 <Label Text="{Binding CelebrationDetail}" Style="{StaticResource BodyMuted}" />
                                 <Button Text="{x:Static res:AppResources.Main_SeeMyAchievements}" Command="{Binding OpenProfileCommand}" Style="{StaticResource MultilineButton}" />

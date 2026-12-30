@@ -81,6 +81,30 @@ public sealed class DBManagerAchievementBackupTests : IAsyncDisposable
         Assert.Empty((await NewService().ClaimCelebrationsAsync()).AchievementIds);
     }
 
+    [Fact]
+    public async Task RestoreFromAsync_BackupWithPreviousCatalog_AddsNewAchievementsAsHistorical()
+    {
+        for (var i = 1; i <= 7; i++) await AddSessionAsync(i);
+        await NewService().EvaluateAsync();
+        await _database.Db.SaveFeaturedAchievementsAsync(["streak-3"]);
+        var backup = TempFile("catalog1.db3");
+        await _database.Db.BackupToAsync(backup);
+        using (var old = Open(backup))
+        {
+            old.Execute("DELETE FROM AchievementUnlock WHERE AchievementId = 'streak-7'");
+            old.Execute("UPDATE AchievementUnlock SET IsHistorical = 0, CelebrationConsumed = 1");
+            old.Execute("UPDATE AchievementEvaluationState SET CatalogVersion = 1");
+        }
+
+        await _database.Db.RestoreFromAsync(backup);
+        var evaluation = await NewService().EvaluateAsync();
+
+        Assert.True(Assert.Single(evaluation.Progress, p => p.Definition.Id == "streak-7").Unlock!.IsHistorical);
+        Assert.False(Assert.Single(evaluation.Progress, p => p.Definition.Id == "streak-3").Unlock!.IsHistorical);
+        Assert.Equal(["streak-3"], (await _database.Db.GetFeaturedAchievementsAsync()).Select(f => f.AchievementId));
+        Assert.Empty((await NewService().ClaimCelebrationsAsync()).AchievementIds);
+    }
+
     /// <summary>
     /// Caso crítico de la carrera: el snapshot se toma antes de restaurar y el commit después. El producto no ofrece
     /// punto de enganche entre ambas llamadas (DBManager es sellado y <c>AchievementService.EvaluateAsync</c> no lo

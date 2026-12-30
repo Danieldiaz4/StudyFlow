@@ -51,7 +51,7 @@ public sealed class MainCelebrationTests : IAsyncDisposable
         viewModel.Suspend();
 
         Assert.True(viewModel.HasCelebration);
-        Assert.Equal(["Has desbloqueado un logro: Primer paso."], _announcer.Messages);
+        Assert.Equal(["Has desbloqueado un logro: Primera sesión."], _announcer.Messages);
     }
 
     [Fact]

@@ -57,6 +57,31 @@ public sealed class AchievementServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task EvaluateAsync_CatalogRaisedOnUpdate_NewAchievementsAlreadyMetAreHistoricalAndNotShared()
+    {
+        for (var i = 1; i <= 7; i++) await AddSessionAsync(Start.AddDays(-i));
+        await _service.EvaluateAsync();
+        // Como lo dejó la versión con el catálogo 1: sin la racha de 7, que aún no existía.
+        _database.ExecuteRaw("DELETE FROM AchievementUnlock WHERE AchievementId = 'streak-7'");
+        _database.ExecuteRaw("UPDATE AchievementUnlock SET IsHistorical = 0, CelebrationConsumed = 1");
+        _database.ExecuteRaw("UPDATE AchievementEvaluationState SET CatalogVersion = 1 WHERE Id = 1");
+        var signals = new RecordingSharingSignals();
+        var updated = new AchievementService(_database.Db, _time, new AchievementEvaluator(), signals);
+
+        var evaluation = await updated.EvaluateAsync();
+
+        Assert.True(Item(evaluation, "streak-7").Unlock!.IsHistorical);
+        Assert.False(Item(evaluation, "streak-3").Unlock!.IsHistorical);
+        Assert.Empty((await updated.ClaimCelebrationsAsync()).AchievementIds);
+        Assert.Empty(signals.Unlocks);
+
+        // Lo que se consigue después sí es nuevo.
+        for (var i = 0; i < 3; i++) await AddSessionAsync(Start.AddMinutes(-60 + i));
+        Assert.Equal(["sessions-10"], (await updated.ClaimCelebrationsAsync()).AchievementIds);
+        Assert.Equal(["sessions-10"], Assert.Single(signals.Unlocks));
+    }
+
+    [Fact]
     public async Task EvaluateAsync_NewSessionAfterCache_RecalculatesProgress()
     {
         var first = await _service.EvaluateAsync();

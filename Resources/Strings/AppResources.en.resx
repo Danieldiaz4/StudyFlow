@@ -273,41 +273,119 @@
   <data name="Achievement_FeaturedInvalid" xml:space="preserve">
     <value>Choose up to three different, known achievements.</value>
   </data>
+  <data name="Achievement_BestStreak_One" xml:space="preserve">
+    <value>Your longest streak is 1 day</value>
+  </data>
+  <data name="Achievement_BestStreak_Other" xml:space="preserve">
+    <value>Your longest streak is {0} days</value>
+  </data>
+  <data name="Achievement_BestWeek_One" xml:space="preserve">
+    <value>Your best week has 1 day</value>
+  </data>
+  <data name="Achievement_BestWeek_Other" xml:space="preserve">
+    <value>Your best week has {0} days</value>
+  </data>
+  <data name="Achievement_BestWeekGoal" xml:space="preserve">
+    <value>Your best week reached {0}</value>
+  </data>
+  <data name="Achievement_CaptionReturn" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="Achievement_CaptionWeekDays" xml:space="preserve">
+    <value>4 days</value>
+  </data>
+  <data name="Achievement_CloseDetail" xml:space="preserve">
+    <value>Close the details of {0}</value>
+  </data>
+  <data name="Achievement_CountDescription" xml:space="preserve">
+    <value>{0} of {1} achievements earned</value>
+  </data>
+  <data name="Achievement_DetailHint" xml:space="preserve">
+    <value>Shows or hides the details and actions</value>
+  </data>
+  <data name="Achievement_FamilyConsistency" xml:space="preserve">
+    <value>Consistency and return</value>
+  </data>
+  <data name="Achievement_FamilyDays" xml:space="preserve">
+    <value>Days of study</value>
+  </data>
+  <data name="Achievement_FamilyGoals" xml:space="preserve">
+    <value>Weekly goals</value>
+  </data>
+  <data name="Achievement_FamilyHours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Achievement_FamilySessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Achievement_FamilyStreak" xml:space="preserve">
+    <value>Streak</value>
+  </data>
+  <data name="Achievement_Level" xml:space="preserve">
+    <value>Level {0} of {1}</value>
+  </data>
+  <data name="Achievement_NearestTitle" xml:space="preserve">
+    <value>Closest</value>
+  </data>
+  <data name="Achievement_RemainingDays_One" xml:space="preserve">
+    <value>1 day to go</value>
+  </data>
+  <data name="Achievement_RemainingDays_Other" xml:space="preserve">
+    <value>{0} days to go</value>
+  </data>
+  <data name="Achievement_RemainingSessions_One" xml:space="preserve">
+    <value>1 session to go</value>
+  </data>
+  <data name="Achievement_RemainingSessions_Other" xml:space="preserve">
+    <value>{0} sessions to go</value>
+  </data>
+  <data name="Achievement_RemainingTime_One" xml:space="preserve">
+    <value>{0} to go</value>
+  </data>
+  <data name="Achievement_RemainingTime_Other" xml:space="preserve">
+    <value>{0} to go</value>
+  </data>
+  <data name="Achievement_RemainingWeeks_One" xml:space="preserve">
+    <value>1 week to go</value>
+  </data>
+  <data name="Achievement_RemainingWeeks_Other" xml:space="preserve">
+    <value>{0} weeks to go</value>
+  </data>
   <data name="AchievementDefinition_Days30Description" xml:space="preserve">
     <value>Study on 30 days in total</value>
   </data>
   <data name="AchievementDefinition_Days30Name" xml:space="preserve">
-    <value>Thirty days of study</value>
+    <value>30 days of study</value>
   </data>
   <data name="AchievementDefinition_Days7Description" xml:space="preserve">
     <value>Study on 7 days in total</value>
   </data>
   <data name="AchievementDefinition_Days7Name" xml:space="preserve">
-    <value>Seven days of study</value>
+    <value>7 days of study</value>
   </data>
   <data name="AchievementDefinition_FirstSessionDescription" xml:space="preserve">
     <value>Finish your first session</value>
   </data>
   <data name="AchievementDefinition_FirstSessionName" xml:space="preserve">
-    <value>First step</value>
+    <value>First session</value>
   </data>
   <data name="AchievementDefinition_Hours100Description" xml:space="preserve">
     <value>Study for 100 hours in total</value>
   </data>
   <data name="AchievementDefinition_Hours100Name" xml:space="preserve">
-    <value>One hundred hours</value>
+    <value>100 hours</value>
   </data>
   <data name="AchievementDefinition_Hours10Description" xml:space="preserve">
     <value>Study for 10 hours in total</value>
   </data>
   <data name="AchievementDefinition_Hours10Name" xml:space="preserve">
-    <value>Ten hours</value>
+    <value>10 hours</value>
   </data>
   <data name="AchievementDefinition_Hours50Description" xml:space="preserve">
     <value>Study for 50 hours in total</value>
   </data>
   <data name="AchievementDefinition_Hours50Name" xml:space="preserve">
-    <value>Fifty hours</value>
+    <value>50 hours</value>
   </data>
   <data name="AchievementDefinition_Return7Description" xml:space="preserve">
     <value>Come back after 7 full days without studying</value>
@@ -319,31 +397,91 @@
     <value>Finish 10 sessions</value>
   </data>
   <data name="AchievementDefinition_Sessions10Name" xml:space="preserve">
-    <value>Ten steps</value>
+    <value>10 sessions</value>
   </data>
   <data name="AchievementDefinition_Sessions25Description" xml:space="preserve">
     <value>Finish 25 sessions</value>
   </data>
   <data name="AchievementDefinition_Sessions25Name" xml:space="preserve">
-    <value>Habit in motion</value>
+    <value>25 sessions</value>
   </data>
   <data name="AchievementDefinition_Streak3Description" xml:space="preserve">
     <value>Study for 3 days without skipping one</value>
   </data>
   <data name="AchievementDefinition_Streak3Name" xml:space="preserve">
-    <value>Three days in a row</value>
+    <value>3 days in a row</value>
   </data>
   <data name="AchievementDefinition_WeekDays4Description" xml:space="preserve">
     <value>Study on 4 days of the same week, Monday to Sunday</value>
   </data>
   <data name="AchievementDefinition_WeekDays4Name" xml:space="preserve">
-    <value>Consistency</value>
+    <value>4 days in one week</value>
   </data>
   <data name="AchievementDefinition_WeeklyGoalDescription" xml:space="preserve">
     <value>Meet a weekly goal, either overall or for a topic</value>
   </data>
   <data name="AchievementDefinition_WeeklyGoalName" xml:space="preserve">
-    <value>Goal reached</value>
+    <value>First weekly goal</value>
+  </data>
+  <data name="AchievementDefinition_Sessions100Name" xml:space="preserve">
+    <value>100 sessions</value>
+  </data>
+  <data name="AchievementDefinition_Sessions100Description" xml:space="preserve">
+    <value>Finish 100 sessions</value>
+  </data>
+  <data name="AchievementDefinition_Sessions250Name" xml:space="preserve">
+    <value>250 sessions</value>
+  </data>
+  <data name="AchievementDefinition_Sessions250Description" xml:space="preserve">
+    <value>Finish 250 sessions</value>
+  </data>
+  <data name="AchievementDefinition_Days100Name" xml:space="preserve">
+    <value>100 days of study</value>
+  </data>
+  <data name="AchievementDefinition_Days100Description" xml:space="preserve">
+    <value>Study on 100 days in total</value>
+  </data>
+  <data name="AchievementDefinition_Days365Name" xml:space="preserve">
+    <value>365 days of study</value>
+  </data>
+  <data name="AchievementDefinition_Days365Description" xml:space="preserve">
+    <value>Study on 365 days in total</value>
+  </data>
+  <data name="AchievementDefinition_Streak7Name" xml:space="preserve">
+    <value>7 days in a row</value>
+  </data>
+  <data name="AchievementDefinition_Streak7Description" xml:space="preserve">
+    <value>Study for 7 days without skipping one</value>
+  </data>
+  <data name="AchievementDefinition_Streak30Name" xml:space="preserve">
+    <value>30 days in a row</value>
+  </data>
+  <data name="AchievementDefinition_Streak30Description" xml:space="preserve">
+    <value>Study for 30 days without skipping one</value>
+  </data>
+  <data name="AchievementDefinition_WeeklyGoals4Name" xml:space="preserve">
+    <value>4 weeks with a goal met</value>
+  </data>
+  <data name="AchievementDefinition_WeeklyGoals4Description" xml:space="preserve">
+    <value>Meet a weekly goal in 4 weeks, in a row or not</value>
+  </data>
+  <data name="AchievementDefinition_WeeklyGoals12Name" xml:space="preserve">
+    <value>12 weeks with a goal met</value>
+  </data>
+  <data name="AchievementDefinition_WeeklyGoals12Description" xml:space="preserve">
+    <value>Meet a weekly goal in 12 weeks, in a row or not</value>
+  </data>
+  <data name="AchievementDefinition_Hours250Name" xml:space="preserve">
+    <value>250 hours</value>
+  </data>
+  <data name="AchievementDefinition_Hours250Description" xml:space="preserve">
+    <value>Study for 250 hours in total</value>
+  </data>
+  <data name="AchievementDefinition_Hours500Name" xml:space="preserve">
+    <value>500 hours</value>
+  </data>
+  <data name="AchievementDefinition_Hours500Description" xml:space="preserve">
+    <value>Study for 500 hours in total</value>
   </data>
   <data name="Activity_AuthorHint" xml:space="preserve">
     <value>Opens {0}'s profile</value>
@@ -1064,6 +1202,9 @@
   </data>
   <data name="Common_DateShortFormat" xml:space="preserve">
     <value>MMM d</value>
+  </data>
+  <data name="Common_DateShortYearFormat" xml:space="preserve">
+    <value>MMM d, yyyy</value>
   </data>
   <data name="Common_DateWeekdayFormat" xml:space="preserve">
     <value>dddd, MMMM d</value>
@@ -2113,7 +2254,7 @@
     <value>The account couldn't be checked</value>
   </data>
   <data name="Profile_AchievementsTitle" xml:space="preserve">
-    <value>Your achievements</value>
+    <value>Achievements</value>
   </data>
   <data name="Profile_AliasHelp" xml:space="preserve">
     <value>Optional, up to 30 characters. It's only saved on this device.</value>
@@ -2149,7 +2290,7 @@
     <value>Feature</value>
   </data>
   <data name="Profile_FeatureDescription" xml:space="preserve">
-    <value>Feature {0} in your showcase</value>
+    <value>Feature {0}</value>
   </data>
   <data name="Profile_FeaturedLimit" xml:space="preserve">
     <value>You can feature up to three achievements. Remove one before adding another.</value>
@@ -2158,40 +2299,40 @@
     <value>Loading your profile</value>
   </data>
   <data name="Profile_Locked" xml:space="preserve">
-    <value>Not yet earned</value>
+    <value>Locked</value>
   </data>
   <data name="Profile_MoveDown" xml:space="preserve">
-    <value>Move down</value>
+    <value>Move later</value>
   </data>
   <data name="Profile_MoveDownDescription" xml:space="preserve">
-    <value>Move {0} down one position</value>
+    <value>Move {0} one position later</value>
   </data>
   <data name="Profile_MoveUp" xml:space="preserve">
-    <value>Move up</value>
+    <value>Move earlier</value>
   </data>
   <data name="Profile_MoveUpDescription" xml:space="preserve">
-    <value>Move {0} up one position</value>
+    <value>Move {0} one position earlier</value>
   </data>
   <data name="Profile_NoAccountSummary" xml:space="preserve">
     <value>No account · optional</value>
   </data>
   <data name="Profile_NoFeatured" xml:space="preserve">
-    <value>Choose up to three achievements for your showcase</value>
+    <value>Choose an earned achievement to feature it here</value>
   </data>
   <data name="Profile_ProgressOf" xml:space="preserve">
     <value>{0} of {1}</value>
   </data>
   <data name="Profile_RecognizedHistorical" xml:space="preserve">
-    <value>Recognized when achievements were added</value>
+    <value>Earned before the update</value>
   </data>
   <data name="Profile_RecognizedOn" xml:space="preserve">
-    <value>Recognized on {0}</value>
+    <value>Earned on {0}</value>
   </data>
   <data name="Profile_RemoveFeatured" xml:space="preserve">
-    <value>Remove</value>
+    <value>Stop featuring</value>
   </data>
   <data name="Profile_RemoveFeaturedDescription" xml:space="preserve">
-    <value>Remove {0} from your showcase</value>
+    <value>Stop featuring {0}</value>
   </data>
   <data name="Profile_Retract" xml:space="preserve">
     <value>Unshare</value>
@@ -2223,23 +2364,14 @@
   <data name="Profile_SharingUnknownNotice" xml:space="preserve">
     <value>We couldn't check which achievements you've shared. Showing the ones waiting to be sent from this device.</value>
   </data>
-  <data name="Profile_ShowcaseTitle" xml:space="preserve">
-    <value>Your showcase</value>
-  </data>
   <data name="Profile_Title" xml:space="preserve">
     <value>You</value>
-  </data>
-  <data name="Profile_Unlocked" xml:space="preserve">
-    <value>Unlocked</value>
   </data>
   <data name="Profile_UpdateFailed" xml:space="preserve">
     <value>The profile couldn't be updated. Please try again.</value>
   </data>
   <data name="Profile_UpdatingBlock" xml:space="preserve">
     <value>The profile is being updated. Please try again.</value>
-  </data>
-  <data name="Profile_WeeklyGoalProgress" xml:space="preserve">
-    <value>{0} of the weekly goal</value>
   </data>
   <data name="Progress_ChartDayMinutes" xml:space="preserve">
     <value>{0} {1} min</value>
@@ -4007,6 +4139,12 @@
   </data>
   <data name="Activity_StoryOwnAchievement" xml:space="preserve">
     <value>earned the “{0}” achievement</value>
+  </data>
+  <data name="Activity_StoryFriendUnknownAchievement" xml:space="preserve">
+    <value>earned an achievement from a newer version of StudyFlow</value>
+  </data>
+  <data name="Activity_StoryOwnUnknownAchievement" xml:space="preserve">
+    <value>earned an achievement from a newer version of StudyFlow</value>
   </data>
   <data name="Activity_LoadFailedTitle" xml:space="preserve">
     <value>The activity couldn't be loaded</value>

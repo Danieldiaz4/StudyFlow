@@ -14,13 +14,13 @@ public sealed class SharingPostsTests : SharingTestBase
         var id = Guid.NewGuid();
 
         var achievement = await ReadSuccessAsync<PostDto>(
-            await PostAchievementAsync(ana.AccessToken, id, "sessions-10"), HttpStatusCode.Created);
+            await PostAchievementAsync(ana.AccessToken, id, "weekly-goals-12"), HttpStatusCode.Created);
         var goal = await ReadSuccessAsync<PostDto>(
             await PostWeeklyGoalAsync(ana.AccessToken, Guid.NewGuid(), CurrentWeek, 180), HttpStatusCode.Created);
 
         Assert.Equal(id, achievement.Id);
         Assert.Equal("achievement", achievement.Kind);
-        Assert.Equal("sessions-10", achievement.AchievementId);
+        Assert.Equal("weekly-goals-12", achievement.AchievementId);
         Assert.Null(achievement.WeekStart);
         Assert.Null(achievement.GoalMinutes);
         Assert.Equal("weekly_goal", goal.Kind);

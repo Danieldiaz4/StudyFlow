@@ -91,14 +91,14 @@ public sealed class SessionCelebrationTests : IAsyncDisposable
         Assert.Equal(state.DataRevision, state.ProcessedRevision);
         Assert.True(viewModel.HasCelebration);
         Assert.Equal("Has desbloqueado un logro", viewModel.CelebrationText);
-        Assert.Equal(["Has desbloqueado un logro: Primer paso."], _announcer.Messages);
+        Assert.Equal(["Has desbloqueado un logro: Primera sesión."], _announcer.Messages);
     }
 
     [Fact]
     public async Task FinishCommand_SecondSessionAfterSummary_ShowsOnlyItsOwnBatch()
     {
         await _database.Db.SaveGoalAsync(_goal);
-        // Ocho sesiones previas: «Primer paso» se celebra al abrir la pantalla y la segunda sesión real llega a 10 («Diez pasos»).
+        // Ocho sesiones previas: «Primera sesión» se celebra al abrir la pantalla y la segunda sesión real llega a 10 («10 sesiones»).
         for (var i = 0; i < 8; i++) await SeedSessionAsync(1);
         var achievements = NewAchievements();
         var viewModel = Create(NewSession(achievements), achievements);
@@ -117,10 +117,10 @@ public sealed class SessionCelebrationTests : IAsyncDisposable
 
         Assert.True(viewModel.HasCelebration);
         Assert.Equal("Has desbloqueado un logro", viewModel.CelebrationText);
-        Assert.Equal("Diez pasos", viewModel.CelebrationDetail);
+        Assert.Equal("10 sesiones", viewModel.CelebrationDetail);
         // El primer fin no trae logros nuevos y anuncia el resumen; el segundo anuncia solo su logro.
         Assert.Equal(
-            ["Has desbloqueado un logro: Primer paso.", "Sesión guardada: 0 minutos de estudio.", "Has desbloqueado un logro: Diez pasos."],
+            ["Has desbloqueado un logro: Primera sesión.", "Sesión guardada: 0 minutos de estudio.", "Has desbloqueado un logro: 10 sesiones."],
             _announcer.Messages);
     }
 }

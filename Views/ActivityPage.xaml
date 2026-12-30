@@ -126,9 +126,8 @@
                                             </Label>
                                             <Label Grid.Row="1" Grid.Column="1" Text="{Binding RelativeDate}" Style="{StaticResource Footnote}"
                                                    AutomationProperties.IsInAccessibleTree="False" />
-                                            <Label Grid.RowSpan="2" Grid.Column="2" Text="{Binding Icon}" Style="{StaticResource IconFilled}" AutomationProperties.IsInAccessibleTree="False"
-                                                   VerticalOptions="Start"
-                                                   TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                            <helpers:AchievementBadgeView Grid.RowSpan="2" Grid.Column="2" Symbol="{Binding Symbol}" Level="{Binding Level}"
+                                                                          WidthRequest="44" HeightRequest="44" VerticalOptions="Start" />
                                         </Grid>
                                         <Button IsVisible="{Binding CanReact}" Style="{StaticResource RowOverlayButton}"
                                                 CommandParameter="{Binding .}"

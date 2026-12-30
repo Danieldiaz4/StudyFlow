@@ -60,7 +60,7 @@ public sealed class FriendProfileViewModelTests
         Assert.Equal(Bea, Assert.Single(_sharing.ProfileCalls));
         Assert.Equal("Beatriz", _vm.DisplayName);
         var shown = Assert.Single(_vm.Showcase);
-        Assert.Equal("Primer paso", shown.Name);
+        Assert.Equal("Primera sesión", shown.Name);
         Assert.Equal(FirstSessionDetail, shown.Detail);
         Assert.Equal(2, _vm.Achievements.Count);
         Assert.False(_vm.HasStaleNotice);
@@ -76,7 +76,7 @@ public sealed class FriendProfileViewModelTests
         await _vm.InitializeAsync();
 
         var entry = Assert.Single(_vm.Achievements);
-        Assert.Equal("Primer paso", entry.Name);
+        Assert.Equal("Primera sesión", entry.Name);
     }
 
     // ===================== Perfil no disponible =====================
