@@ -4401,6 +4401,15 @@
   <data name="Focus_Enter" xml:space="preserve">
     <value>Focus</value>
   </data>
+  <data name="Focus_CampfireAnimate" xml:space="preserve">
+    <value>Animate the fire</value>
+  </data>
+  <data name="Focus_CampfireStill" xml:space="preserve">
+    <value>Keep the fire still</value>
+  </data>
+  <data name="Focus_CampfireAnimateHint" xml:space="preserve">
+    <value>Animation effects are turned off in Windows</value>
+  </data>
   <data name="Focus_Exit" xml:space="preserve">
     <value>Exit focus</value>
   </data>
@@ -4752,6 +4761,18 @@
   <data name="BackgroundSound_ChangeDescription" xml:space="preserve">
     <value>Change the background sound</value>
   </data>
+  <data name="BackgroundSound_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="BackgroundSound_Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="BackgroundSound_StopDescription" xml:space="preserve">
+    <value>Stop the background sound</value>
+  </data>
+  <data name="BackgroundSound_PlayDescription" xml:space="preserve">
+    <value>Play the background sound</value>
+  </data>
   <data name="BackgroundSound_VolumeDescription" xml:space="preserve">
     <value>Background sound volume</value>
   </data>
@@ -4760,6 +4781,33 @@
   </data>
   <data name="BackgroundSound_Unplayable" xml:space="preserve">
     <value>The background sound ({0}) can't be played. Choose another one.</value>
+  </data>
+  <data name="MusicPlayer_NowPlaying" xml:space="preserve">
+    <value>{0} · {1} — {2}</value>
+  </data>
+  <data name="MusicPlayer_NowPlayingNoArtist" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="MusicPlayer_OtherApp" xml:space="preserve">
+    <value>Another app</value>
+  </data>
+  <data name="MusicPlayer_Pause" xml:space="preserve">
+    <value>Pause music</value>
+  </data>
+  <data name="MusicPlayer_Resume" xml:space="preserve">
+    <value>Resume music</value>
+  </data>
+  <data name="MusicPlayer_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="MusicPlayer_PauseDescription" xml:space="preserve">
+    <value>Pause the music from {0}</value>
+  </data>
+  <data name="MusicPlayer_ResumeDescription" xml:space="preserve">
+    <value>Resume the music from {0}</value>
+  </data>
+  <data name="MusicPlayer_NextDescription" xml:space="preserve">
+    <value>Skip to the next song in {0}</value>
   </data>
   <data name="Focus_SceneClock" xml:space="preserve">
     <value>Clock</value>

@@ -25,18 +25,21 @@
                 </VerticalStackLayout>
                 <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}"
                        TextColor="{StaticResource PriorityHighTextDark}" HorizontalTextAlignment="Center" />
-                <Label IsVisible="{Binding BackgroundSound.HasProblem}" Text="{Binding BackgroundSound.Problem}" Style="{StaticResource ErrorText}"
-                       TextColor="{StaticResource PriorityHighTextDark}" HorizontalTextAlignment="Center" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <Button Text="{Binding PauseButtonText}" Command="{Binding PauseCommand}" Style="{StaticResource ActionButton}"
                             BackgroundColor="{StaticResource AccentDark}" TextColor="{StaticResource OnAccentDark}" />
                     <Button Grid.Column="1" Text="{x:Static res:AppResources.Session_Finish}" Command="{Binding FinishCommand}" Style="{StaticResource ActionButton}"
                             BackgroundColor="{StaticResource BrandSoftDark}" TextColor="{StaticResource OnBrandSoftDark}" />
                 </Grid>
+                <views:SessionBackgroundSoundView IsOnDark="True" BindingContext="{Binding BackgroundSound}" />
+                <views:SessionMusicPlayerView IsOnDark="True" BindingContext="{Binding MusicPlayer}" IsVisible="{Binding IsVisible, x:DataType=vm:MusicPlayerModel}" />
                 <views:FocusSceneSelector IsOnDark="True" />
                 <HorizontalStackLayout HorizontalOptions="Center">
                     <Button IsVisible="{Binding CanTakeBreak}" Text="{Binding TakeBreakText}" Command="{Binding TakeBreakCommand}" Style="{StaticResource LinkButton}"
                             TextColor="{StaticResource BrandDark}" SemanticProperties.Hint="{x:Static res:AppResources.Session_TakeBreakHint}" />
+                    <Button x:Name="MotionButton" IsVisible="False" Text="{Binding AnimateCampfireText}" Command="{Binding ToggleCampfireCommand}"
+                            Style="{StaticResource LinkButton}" TextColor="{StaticResource BrandDark}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.Focus_CampfireAnimateHint}" />
                     <Button Text="{x:Static res:AppResources.Focus_Exit}" Command="{Binding ToggleFocusCommand}" Style="{StaticResource LinkButton}"
                             TextColor="{StaticResource BrandDark}" />
                 </HorizontalStackLayout>

@@ -109,9 +109,14 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
     Negro y Hoguera usan `Views/SessionSceneView` sobre `Helpers/FocusSurface` (actividad, puntero oculto y foco). `SessionPage` pide y suelta
     la pantalla completa y la petición de energía a `IFocusScreenPlatformService`. En un descanso de Libre se ve el reloj. En Android e
     iOS, `IsSupported` es falso y no se enseña el selector.
-  - **Sonido de fondo (solo Windows):** `ViewModel/BackgroundSoundModel` y `Views/SessionBackgroundSoundView` → `Services/BackgroundSoundService`
+  - **Hoguera:** `Helpers/CampfireView` → `Platforms/Windows/Helpers/CampfireHandler`: `CampfireScene` pinta una vez suelo, piedras y leña, y
+    `FireSimulation` simula el fuego en segundo plano a 30 fps. Con «reducir movimiento» queda fija, salvo que se pulse «Animar el fuego»
+    (`FocusSettingsService.AnimateCampfire`): es la única excepción a esa regla.
+  - **Sonido de fondo (solo Windows):** `ViewModel/BackgroundSoundModel` y `Views/SessionBackgroundSoundView` (también en el enfoque) → `Services/BackgroundSoundService`
     (Singleton; suena solo con una pantalla de sesión abierta y en marcha, baja antes de cada aviso) → `IBackgroundSoundPlatformService`.
     Lluvia y Naturaleza las genera `AmbientSoundGenerator` mientras suenan, sin grabaciones. Ajustes en `SoundSettingsService`.
+  - **Música de otras apps (solo Windows):** `ViewModel/MusicPlayerModel` y `Views/SessionMusicPlayerView` (bajo el sonido de fondo) → `IMusicPlayerPlatformService.Watch`
+    (controles multimedia de Windows; el que esté sonando, `MusicPlayerState.Choose`; por eventos y solo con la pantalla visible). Los títulos nunca se guardan ni van al registro.
 - Componentes adaptativos y visuales en `Helpers/`:
   - **Layout:** `AdaptiveBreakpoints` (compacto < 600, medio 600–1007, expandido ≥ 1008), `AdaptiveColumns`, `SplitLayout`,
     `ContentColumn` y `AdaptiveStates`.

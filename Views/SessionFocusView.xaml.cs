@@ -13,6 +13,10 @@ public partial class SessionFocusView : ContentView
     private const double BreakMessageHeight = 56;
     // Solo Windows: selector de la vista (Reloj, Negro, Hoguera) y su separación.
     private const double SceneSelectorHeight = 76;
+    // Solo Windows: sonido de fondo, con su volumen, y su separación.
+    private const double SoundHeight = 98;
+    // Solo Windows y con un reproductor abierto: música de otra app y su separación.
+    private const double MusicHeight = 66;
     // Ancho de la columna del título y los controles cuando van a la derecha del anillo.
     private const double SideColumnWidth = 360;
     // Alto que no es el anillo cuando va a la izquierda: relleno de la vista y un margen para que no toque los bordes.
@@ -38,13 +42,18 @@ public partial class SessionFocusView : ContentView
         if (BindingContext is not SessionViewModel session || _session is not null) return;
         _session = session;
         _session.PropertyChanged += OnPhaseChanged;
+        _session.MusicPlayer.PropertyChanged += OnMusicPlayerChanged;
         BreakTint.Opacity = session.IsBreak ? 1 : 0;
         ApplyShape();
     }
 
     private void OnUnloaded(object? sender, EventArgs e)
     {
-        if (_session is not null) _session.PropertyChanged -= OnPhaseChanged;
+        if (_session is not null)
+        {
+            _session.PropertyChanged -= OnPhaseChanged;
+            _session.MusicPlayer.PropertyChanged -= OnMusicPlayerChanged;
+        }
         _session = null;
         BreakTint.CancelAnimations();
     }
@@ -60,8 +69,16 @@ public partial class SessionFocusView : ContentView
         else await BreakTint.FadeToAsync(target, MotionPolicy.EntranceMs, Easing.CubicInOut);
     }
 
+    // La fila de la música aparece y desaparece con el reproductor.
+    private void OnMusicPlayerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MusicPlayerModel.IsVisible)) ApplyShape();
+    }
+
     private double ColumnHeight => ColumnChrome + (_session is { IsPomodoro: false } ? BreakButtonHeight : 0)
-        + (_session is { ShowSceneSelector: true } ? SceneSelectorHeight : 0);
+        + (_session is { ShowSceneSelector: true } ? SceneSelectorHeight : 0)
+        + (_session is { BackgroundSound.IsSupported: true } ? SoundHeight : 0)
+        + (_session is { MusicPlayer.IsVisible: true } ? MusicHeight : 0);
 
     protected override void OnSizeAllocated(double width, double height)
     {

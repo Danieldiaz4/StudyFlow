@@ -166,6 +166,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
             if (!SetProperty(ref _isFocusMode, value)) return;
             OnPropertyChanged(nameof(ShowSessionDetails));
             NotifyScreen();
+            BackgroundSound.Refresh();
         }
     }
 
@@ -180,11 +181,26 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     /// Vista del enfoque: la última elegida. Durante un descanso de Libre se ve el reloj, con la cuenta atrás, y al reanudar
     /// vuelve la elegida.
     /// </summary>
-    public FocusScene Scene { get => _scene; private set { if (SetProperty(ref _scene, value)) NotifyScreen(); } }
+    public FocusScene Scene
+    {
+        get => _scene;
+        private set
+        {
+            if (!SetProperty(ref _scene, value)) return;
+            NotifyScreen();
+            BackgroundSound.Refresh();
+        }
+    }
     public bool IsBlackScreen => IsFocusMode && Scene == FocusScene.Black;
     public RelayCommand<FocusScene> SelectSceneCommand { get; }
+    /// <summary>Hoguera en movimiento aunque el sistema reduzca las animaciones; el botón solo sale en ese caso.</summary>
+    public bool AnimateCampfire => _focusSettings?.AnimateCampfire == true;
+    public string AnimateCampfireText => AnimateCampfire ? AppResources.Focus_CampfireStill : AppResources.Focus_CampfireAnimate;
+    public RelayCommand ToggleCampfireCommand { get; }
     /// <summary>Sonido de fondo: qué suena y su volumen.</summary>
     public BackgroundSoundModel BackgroundSound { get; }
+    /// <summary>Música de otra app (Spotify): qué suena, pausarla y pasar a la siguiente.</summary>
+    public MusicPlayerModel MusicPlayer { get; }
     public bool IsBreak { get => _isBreak; private set => SetProperty(ref _isBreak, value); }
     public RelayCommand ToggleFocusCommand { get; }
     /// <summary>No se puede iniciar porque la persona está en una sala de estudio.</summary>
@@ -348,13 +364,22 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         ILogger<SessionViewModel> logger, IAchievementService achievements, INavigationService navigation,
         IAccessibilityAnnouncer announcer, CelebrationInbox inbox, IKeyboardShortcutService shortcuts, StudyStatsService stats,
         SessionSoundService? sounds = null, FocusSettingsService? focusSettings = null, IFocusScreenPlatformService? focusScreen = null,
-        BackgroundSoundService? backgroundSound = null, IFilePicker? filePicker = null)
+        BackgroundSoundService? backgroundSound = null, IFilePicker? filePicker = null,
+        IMusicPlayerPlatformService? musicPlayer = null)
     {
         _sounds = sounds;
         _focusSettings = focusSettings;
         ShowSceneSelector = focusSettings is not null && focusScreen?.IsSupported == true;
         BackgroundSound = new BackgroundSoundModel(backgroundSound, dialogs, filePicker, OnUnexpectedErrorAsync);
+        MusicPlayer = new MusicPlayerModel(musicPlayer, logger);
         SelectSceneCommand = new RelayCommand<FocusScene>(SelectScene);
+        ToggleCampfireCommand = new RelayCommand(() =>
+        {
+            if (_focusSettings is null) return;
+            _focusSettings.AnimateCampfire = !_focusSettings.AnimateCampfire;
+            OnPropertyChanged(nameof(AnimateCampfire));
+            OnPropertyChanged(nameof(AnimateCampfireText));
+        });
         _navigation = navigation;
         _stats = stats;
         _announcer = announcer;
@@ -442,6 +467,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         _isVisible = true;
         _uiContext = SynchronizationContext.Current;
         BackgroundSound.Enter();
+        MusicPlayer.Enter();
         // Espacio, Ctrl+P y Ctrl+R actúan mientras la página está visible.
         _shortcuts.ShortcutInvoked -= OnShortcutInvoked;
         _shortcuts.ShortcutInvoked += OnShortcutInvoked;
@@ -499,6 +525,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         _isVisible = false;
         IsFocusMode = false;
         BackgroundSound.Leave();
+        MusicPlayer.Leave();
         ToggleFocusCommand.NotifyCanExecuteChanged();
         _shortcuts.ShortcutInvoked -= OnShortcutInvoked;
         _session.StateChanged -= OnSessionStateChanged;

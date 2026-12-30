@@ -51,8 +51,8 @@
                                 Style="{StaticResource ActionButton}" />
                     </Grid>
                     <views:SessionBreakView IsVisible="{Binding ShowBreakGuide}" />
-                    <Label IsVisible="{Binding BackgroundSound.HasProblem}" Text="{Binding BackgroundSound.Problem}"
-                           Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
+                    <views:SessionBackgroundSoundView BindingContext="{Binding BackgroundSound}" IsVisible="{Binding IsSupported, x:DataType=vm:BackgroundSoundModel}" />
+                    <views:SessionMusicPlayerView BindingContext="{Binding MusicPlayer}" IsVisible="{Binding IsVisible, x:DataType=vm:MusicPlayerModel}" />
                     <views:FocusSceneSelector IsVisible="{Binding ShowSceneSelector}" />
                     <VerticalStackLayout Spacing="2">
                         <Button Text="{x:Static res:AppResources.Focus_Exit}" Command="{Binding ToggleFocusCommand}"

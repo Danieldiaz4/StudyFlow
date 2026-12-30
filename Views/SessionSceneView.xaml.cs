@@ -33,6 +33,7 @@ public partial class SessionSceneView : ContentView
         {
             _campfire = new CampfireView();
             AutomationProperties.SetIsInAccessibleTree(_campfire, false);
+            _campfire.SetBinding(CampfireView.IgnoresReducedMotionProperty, static (SessionViewModel session) => session.AnimateCampfire, BindingMode.OneWay);
             Scene.Insert(0, _campfire);
         }
         Loaded += OnLoaded;
@@ -50,6 +51,7 @@ public partial class SessionSceneView : ContentView
         _timer.IsRepeating = false;
         _timer.Tick += OnTimeout;
         if (_campfire is not null) _campfire.IsBurning = session.IsRunning;
+        MotionButton.IsVisible = !_isBlack && Motion.IsReduced;
         Surface.TakeFocus();
         ShowControls(EntryTime);
     }
@@ -82,6 +84,8 @@ public partial class SessionSceneView : ContentView
     private void OnBackgroundSoundChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(BackgroundSoundModel.HasProblem) && _session?.BackgroundSound.HasProblem == true) ShowControls(KeyboardTime);
+        // Con las flechas del teclado no hay movimiento de ratón: los controles siguen a la vista mientras se ajusta.
+        if (e.PropertyName == nameof(BackgroundSoundModel.VolumeLabel)) ShowControls(KeyboardTime);
     }
 
     // Un aviso más corto no recorta la espera en marcha: mover el ratón al entrar no quita los atajos antes de leerlos.

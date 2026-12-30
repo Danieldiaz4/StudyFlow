@@ -325,6 +325,40 @@ public sealed class FakeBackgroundSoundPlatform : IBackgroundSoundPlatformServic
     public void Stop() => Current = null;
 }
 
+/// <summary>Reproductor de otra app: cada <see cref="Watch"/> queda en <see cref="Watches"/> para avisar y ver sus órdenes.</summary>
+public sealed class FakeMusicPlayerPlatform : IMusicPlayerPlatformService
+{
+    public bool IsSupported => true;
+    public List<FakeWatch> Watches { get; } = [];
+
+    public IMusicPlayerWatch Watch(Action<MusicPlayerState?> onChanged)
+    {
+        var watch = new FakeWatch(onChanged);
+        Watches.Add(watch);
+        return watch;
+    }
+
+    public sealed class FakeWatch(Action<MusicPlayerState?> onChanged) : IMusicPlayerWatch
+    {
+        public List<string> Orders { get; } = [];
+        public Exception? Error { get; set; }
+        public bool IsDisposed { get; private set; }
+
+        /// <summary>También después de liberarlo, como puede pasar en Windows.</summary>
+        public void Publish(MusicPlayerState? state) => onChanged(state);
+        public Task<bool> SetPlayingAsync(bool isPlaying) => Send(isPlaying ? "play" : "pause");
+        public Task<bool> SkipNextAsync() => Send("next");
+        public void Dispose() => IsDisposed = true;
+
+        private Task<bool> Send(string order)
+        {
+            if (Error is not null) return Task.FromException<bool>(Error);
+            Orders.Add(order);
+            return Task.FromResult(true);
+        }
+    }
+}
+
 public sealed class FakeFocusScreenPlatform : IFocusScreenPlatformService
 {
     public bool IsSupported { get; set; } = true;

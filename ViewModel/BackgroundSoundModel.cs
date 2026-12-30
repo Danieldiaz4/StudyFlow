@@ -24,10 +24,21 @@ public sealed class BackgroundSoundModel : ObservableObject
         _dialogs = dialogs;
         _filePicker = filePicker;
         ChooseCommand = new AsyncRelayCommand(ChooseAsync, onError);
+        ToggleCommand = new RelayCommand(() =>
+        {
+            if (!HasSound) return;
+            _service!.IsStopped = !_service.IsStopped;
+            NotifyStopped();
+        });
     }
 
     public bool IsSupported => _service?.IsSupported == true;
     public AsyncRelayCommand ChooseCommand { get; }
+    /// <summary>Para el fondo o lo vuelve a poner, sin cambiar lo elegido ni la sesión.</summary>
+    public RelayCommand ToggleCommand { get; }
+    /// <summary>«Parar» o «Poner».</summary>
+    public string ToggleText => _service?.IsStopped == true ? AppResources.BackgroundSound_Play : AppResources.BackgroundSound_Stop;
+    public string ToggleDescription => _service?.IsStopped == true ? AppResources.BackgroundSound_PlayDescription : AppResources.BackgroundSound_StopDescription;
     public bool HasSound => IsSupported && _service!.Sound != BackgroundSound.None;
     /// <summary>«Sin sonido de fondo» o «Sonido de fondo · Lluvia».</summary>
     public string Summary => HasSound
@@ -43,6 +54,11 @@ public sealed class BackgroundSoundModel : ObservableObject
             var rounded = (int)Math.Round(value / 5) * 5;
             if (_service is null || rounded == _service.Volume) return;
             _service.Volume = rounded;
+            if (_service.IsStopped)
+            {
+                _service.IsStopped = false;
+                NotifyStopped();
+            }
             // Sin notificar Volume: movería el control mientras se arrastra o con las flechas del teclado.
             OnPropertyChanged(nameof(VolumeLabel));
         }
@@ -68,6 +84,12 @@ public sealed class BackgroundSoundModel : ObservableObject
         _service.Enter(this);
         // Otra pantalla de sesión pudo cambiarlo.
         NotifySound();
+    }
+
+    /// <summary>Otra vista de la sesión pasa a verse (el enfoque o la normal): su control toma el volumen actual.</summary>
+    public void Refresh()
+    {
+        if (IsSupported) NotifySound();
     }
 
     public void Leave()
@@ -122,7 +144,14 @@ public sealed class BackgroundSoundModel : ObservableObject
         OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(Volume));
         OnPropertyChanged(nameof(VolumeLabel));
+        NotifyStopped();
         NotifyProblem();
+    }
+
+    private void NotifyStopped()
+    {
+        OnPropertyChanged(nameof(ToggleText));
+        OnPropertyChanged(nameof(ToggleDescription));
     }
 
     // Llega desde los hilos del audio.

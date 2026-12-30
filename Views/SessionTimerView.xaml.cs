@@ -24,6 +24,8 @@ public partial class SessionTimerView : ContentView
     private const double FreeInfoHeight = 24;
     // Solo Windows: fila del sonido de fondo, bajo los botones.
     private const double BackgroundSoundHeight = 68;
+    // Solo Windows y con un reproductor abierto: música de otra app.
+    private const double MusicHeight = 68;
     // Separación entre bloques; si falta alto, se juntan antes de encoger el anillo.
     private const double SectionSpacing = 24;
     private const double TightSpacing = 12;
@@ -65,9 +67,17 @@ public partial class SessionTimerView : ContentView
         var session = Window is null ? null : BindingContext as SessionViewModel;
         if (!ReferenceEquals(_session, session))
         {
-            if (_session is not null) _session.PropertyChanged -= OnSessionChanged;
+            if (_session is not null)
+            {
+                _session.PropertyChanged -= OnSessionChanged;
+                _session.MusicPlayer.PropertyChanged -= OnMusicPlayerChanged;
+            }
             _session = session;
-            if (_session is not null) _session.PropertyChanged += OnSessionChanged;
+            if (_session is not null)
+            {
+                _session.PropertyChanged += OnSessionChanged;
+                _session.MusicPlayer.PropertyChanged += OnMusicPlayerChanged;
+            }
         }
         ResizeRing();
     }
@@ -79,12 +89,18 @@ public partial class SessionTimerView : ContentView
         if (e.PropertyName is nameof(SessionViewModel.CanChangeMode) or nameof(SessionViewModel.ShowFreeModeInfo) or nameof(SessionViewModel.IsLongElapsed)) ResizeRing();
     }
 
+    private void OnMusicPlayerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MusicPlayerModel.IsVisible)) ResizeRing();
+    }
+
     private void ResizeRing()
     {
         if (_window is not { Width: > 0, Height: > 0 } window || _session is null) return;
         var max = AdaptiveBreakpoints.FromWidth(window.Width) == WindowSizeClass.Expanded ? MaxExpandedRing : MaxRing;
         var chrome = Chrome + (_session.CanChangeMode ? ModePickerHeight : 0) + (_session.ShowFreeModeInfo ? FreeInfoHeight : 0)
-            + (_session.BackgroundSound.IsSupported ? BackgroundSoundHeight : 0);
+            + (_session.BackgroundSound.IsSupported ? BackgroundSoundHeight : 0)
+            + (_session.MusicPlayer.IsVisible ? MusicHeight : 0);
         var isTight = window.Height - chrome < max;
         if (isTight) chrome -= (SectionSpacing - TightSpacing) * (_session.CanChangeMode ? 3 : 2);
         var diameter = Math.Clamp(window.Height - chrome, MinRing, max);

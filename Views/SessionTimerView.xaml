@@ -235,6 +235,7 @@
             <views:SessionBreakView IsVisible="{Binding ShowBreakGuide}" />
 
             <views:SessionBackgroundSoundView BindingContext="{Binding BackgroundSound}" IsVisible="{Binding IsSupported, x:DataType=vm:BackgroundSoundModel}" />
+            <views:SessionMusicPlayerView BindingContext="{Binding MusicPlayer}" IsVisible="{Binding IsVisible, x:DataType=vm:MusicPlayerModel}" />
 
             <!-- Avisos de los bloques, de la duración y del fin de un descanso (solo Android e iOS). -->
             <Label IsVisible="{Binding ShowAlertsUnavailable}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center"

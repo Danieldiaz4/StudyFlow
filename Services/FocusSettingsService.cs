@@ -14,6 +14,15 @@ public sealed class FocusSettingsService(IPreferences preferences)
 {
     public const string SceneKey = "focus_scene";
 
+    public const string AnimateCampfireKey = "focus_campfire_animated";
+
+    /// <summary>Hoguera en movimiento aunque el sistema reduzca las animaciones. Solo si la persona lo pide.</summary>
+    public bool AnimateCampfire
+    {
+        get => preferences.Get(AnimateCampfireKey, false);
+        set => preferences.Set(AnimateCampfireKey, value);
+    }
+
     /// <summary>Sin elección o con un valor desconocido, el reloj.</summary>
     public FocusScene Scene
     {

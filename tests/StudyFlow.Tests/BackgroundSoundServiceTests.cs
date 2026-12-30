@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using StudyFlow.Models;
 using StudyFlow.Services;
 using StudyFlow.Tests.Fakes;
+using StudyFlow.ViewModel;
 
 namespace StudyFlow.Tests;
 
@@ -62,6 +63,28 @@ public sealed class BackgroundSoundServiceTests : IAsyncDisposable
 
         await _session.FinishAsync();
         Assert.Null(_player.Current);
+    }
+
+    [Fact]
+    public async Task IsStopped_SilencesUntilPlayedVolumeMovedOrLeft()
+    {
+        _background.Select(BackgroundSound.Rain);
+        await StartAsync();
+        var model = new BackgroundSoundModel(_background, new FakeDialogService(), null, _ => Task.CompletedTask);
+
+        model.ToggleCommand.Execute(null);
+        Assert.Null(_player.Current);
+        // Pausar y reanudar la sesión no lo vuelve a poner; mover el volumen, sí.
+        await _session.TogglePauseAsync();
+        await _session.TogglePauseAsync();
+        Assert.Equal((null, true, true), (_player.Current, _session.IsRunning, model.HasSound));
+        model.Volume = 20;
+        Assert.Equal(BackgroundSound.Rain, _player.Current?.Sound);
+
+        model.ToggleCommand.Execute(null);
+        _background.Leave(_screen);
+        _background.Enter(_screen);
+        Assert.NotNull(_player.Current);
     }
 
     [Fact]

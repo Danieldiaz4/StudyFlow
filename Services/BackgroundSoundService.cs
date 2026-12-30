@@ -38,6 +38,7 @@ public sealed class BackgroundSoundService(StudySessionService session, SoundSet
     private DateTimeOffset? _nextAlert;
     private DateTimeOffset? _lastAlert;
     private BackgroundSoundProblem _problem;
+    private bool _isStopped;
 
     public bool IsSupported => player.IsSupported;
 
@@ -50,6 +51,20 @@ public sealed class BackgroundSoundService(StudySessionService session, SoundSet
 
     /// <summary>Cambia <see cref="Problem"/>. Puede llegar desde cualquier hilo.</summary>
     public event EventHandler? ProblemChanged;
+
+    /// <summary>
+    /// Parado a mano: no suena aunque la sesión siga, y lo elegido se conserva. Vuelve al ponerlo, al elegir un sonido, al mover
+    /// el volumen o al salir de la sesión.
+    /// </summary>
+    public bool IsStopped
+    {
+        get { lock (_sync) return _isStopped; }
+        set
+        {
+            lock (_sync) _isStopped = value;
+            Update();
+        }
+    }
 
     /// <summary>De 0 a 100, aparte del volumen de los avisos.</summary>
     public int Volume
@@ -86,6 +101,7 @@ public sealed class BackgroundSoundService(StudySessionService session, SoundSet
             player.Failed -= OnPlayerFailed;
             _timer?.Dispose();
             _timer = null;
+            _isStopped = false;
         }
         Update();
     }
@@ -101,6 +117,7 @@ public sealed class BackgroundSoundService(StudySessionService session, SoundSet
             // El mismo archivo otra vez: se vuelve a abrir, por si ya está en su sitio.
             if (_current is not null) player.Stop();
             _current = null;
+            _isStopped = false;
         }
         SetProblem(BackgroundSoundProblem.None);
         Update();
@@ -121,7 +138,7 @@ public sealed class BackgroundSoundService(StudySessionService session, SoundSet
         lock (_sync)
         {
             var sound = settings.BackgroundSound;
-            var wanted = _screens.Count > 0 && session.IsRunning && !session.IsFinishing && sound != BackgroundSound.None;
+            var wanted = _screens.Count > 0 && !_isStopped && session.IsRunning && !session.IsFinishing && sound != BackgroundSound.None;
             if (!wanted)
             {
                 if (_current is not null) player.Stop();

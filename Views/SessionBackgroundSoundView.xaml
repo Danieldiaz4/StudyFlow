@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Sonido de fondo de la sesión (solo Windows): qué suena, «Cambiar» y, con un sonido elegido, su volumen. -->
+<!-- Sonido de fondo de la sesión (solo Windows): qué suena, «Cambiar» y, con un sonido elegido, «Parar» y su volumen. También en
+     las tres vistas del enfoque; sobre Negro y Hoguera, con IsOnDark. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
@@ -8,23 +9,25 @@
              x:DataType="vm:BackgroundSoundModel">
     <VerticalStackLayout Spacing="0" HorizontalOptions="Center" MaximumWidthRequest="440">
         <!-- Lo primero: debajo quedaría fuera de la ventana en los tamaños habituales. -->
-        <Label IsVisible="{Binding HasProblem}" Text="{Binding Problem}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
-        <!-- Una columna libre y otra justa: un nombre de archivo largo se corta sin echar fuera el botón. -->
-        <Grid ColumnDefinitions="Auto,Auto" HorizontalOptions="Center">
-            <Label Text="{Binding Summary}" Style="{StaticResource Footnote}" VerticalOptions="Center" MaximumWidthRequest="300"
+        <Label x:Name="ProblemLabel" IsVisible="{Binding HasProblem}" Text="{Binding Problem}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
+        <!-- Un nombre de archivo largo se corta sin echar fuera los botones, también con la ventana a 480. -->
+        <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalOptions="Center">
+            <Label x:Name="SummaryLabel" Text="{Binding Summary}" Style="{StaticResource Footnote}" VerticalOptions="Center" MaximumWidthRequest="190"
                    LineBreakMode="MiddleTruncation" MaxLines="1" />
-            <Button Grid.Column="1" Text="{x:Static res:AppResources.Session_Change}" Style="{StaticResource TextButton}" Padding="12,0" Command="{Binding ChooseCommand}"
+            <Button x:Name="ToggleButton" Grid.Column="1" IsVisible="{Binding HasSound}" Text="{Binding ToggleText}" Style="{StaticResource TextButton}" Padding="12,0"
+                    Command="{Binding ToggleCommand}" SemanticProperties.Description="{Binding ToggleDescription}" />
+            <Button x:Name="ChangeButton" Grid.Column="2" Text="{x:Static res:AppResources.Session_Change}" Style="{StaticResource TextButton}" Padding="12,0" Command="{Binding ChooseCommand}"
                     SemanticProperties.Description="{x:Static res:AppResources.BackgroundSound_ChangeDescription}" />
         </Grid>
         <Grid IsVisible="{Binding HasSound}" ColumnDefinitions="Auto,200,48" ColumnSpacing="8" HorizontalOptions="Center">
-            <Label Text="{x:Static res:AppResources.Profile_VolumeTitle}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+            <Label x:Name="VolumeTitle" Text="{x:Static res:AppResources.Profile_VolumeTitle}" Style="{StaticResource Footnote}" VerticalOptions="Center"
                    AutomationProperties.IsInAccessibleTree="False" />
-            <Slider Grid.Column="1" Maximum="100" Value="{Binding Volume}" VerticalOptions="Center"
+            <Slider x:Name="VolumeSlider" Grid.Column="1" Maximum="100" Value="{Binding Volume}" VerticalOptions="Center"
                     MinimumTrackColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}"
                     MaximumTrackColor="{AppThemeBinding Light={StaticResource TrackLight}, Dark={StaticResource TrackDark}}"
                     ThumbColor="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}"
                     SemanticProperties.Description="{x:Static res:AppResources.BackgroundSound_VolumeDescription}" />
-            <Label Grid.Column="2" Text="{Binding VolumeLabel}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+            <Label x:Name="VolumeValue" Grid.Column="2" Text="{Binding VolumeLabel}" Style="{StaticResource Footnote}" VerticalOptions="Center"
                    HorizontalTextAlignment="End" AutomationProperties.IsInAccessibleTree="False" />
         </Grid>
     </VerticalStackLayout>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Música de otra app durante la sesión (solo Windows): qué suena, pausarla o reanudarla y pasar a la siguiente. Va bajo el sonido
+     de fondo; sobre Negro y Hoguera, con IsOnDark. Quien la usa la oculta si no hay reproductor (IsVisible). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.SessionMusicPlayerView"
+             x:DataType="vm:MusicPlayerModel">
+    <ContentView.Resources>
+        <!-- Se desactivan un momento con cada orden: se atenúan en vez de enseñar un fondo, que sobre Negro y Hoguera deslumbra. -->
+        <Style x:Key="PlayerButton" TargetType="Button" BasedOn="{StaticResource TextButton}">
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Property="Opacity" Value="0.92" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Pressed">
+                            <VisualState.Setters>
+                                <Setter Property="Opacity" Value="0.88" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="Opacity" Value="0.5" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentView.Resources>
+    <!-- El título se queda con el ancho que dejan los botones: si es largo, se corta sin echarlos fuera. -->
+    <Grid ColumnDefinitions="*,Auto,Auto" HorizontalOptions="Center" MaximumWidthRequest="440">
+        <Label x:Name="NowPlayingLabel" Text="{Binding NowPlaying}" Style="{StaticResource Footnote}" VerticalOptions="Center"
+               LineBreakMode="TailTruncation" MaxLines="1" />
+        <Button x:Name="ToggleButton" Grid.Column="1" Text="{Binding ToggleText}" Style="{StaticResource PlayerButton}"
+                Command="{Binding ToggleCommand}" SemanticProperties.Description="{Binding ToggleDescription}" />
+        <Button x:Name="NextButton" Grid.Column="2" Text="{x:Static res:AppResources.MusicPlayer_Next}" Style="{StaticResource PlayerButton}"
+                Command="{Binding NextCommand}" SemanticProperties.Description="{Binding NextDescription}" />
+    </Grid>
+</ContentView>
