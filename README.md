@@ -29,7 +29,7 @@
 **Planificar**
 - Temas y objetivos con duración estimada, prioridad y estado.
 - Meta semanal de minutos, global y por tema.
-- En Windows, calendario del mes (o de la semana) en Hoy: bloques con objetivo y minutos, lo estudiado cada día y el siguiente paso.
+- En Windows, calendario del mes (o de la semana) en Hoy: planifica bloques con objetivo y minutos, mira lo estudiado cada día y empieza por el siguiente paso.
 - Hasta 6 recordatorios con hora y días de la semana (avisos nativos en Android e iOS).
 
 **Estudiar**
@@ -37,11 +37,14 @@
 - Sonido al cumplirse el tiempo, con cuatro tonos y volumen propio.
 - Descansos: en Pomodoro van en los bloques y, en modo libre sin límite, la app los propone a los 40 minutos seguidos.
 - Tareas por sesión: apunta los temas que quieres ver y márcalos; lo que no termines queda para la próxima.
-- Modo enfoque: solo el reloj, sin distracciones. En Windows, también pantalla en negro o una hoguera animada.
-- En Windows, sonido de fondo durante la sesión: lluvia, naturaleza o un archivo de audio propio. Se para y se ajusta también desde el modo enfoque.
-- En Windows, control de la música que ya suena en el equipo (Spotify, YouTube en el navegador u otra app) desde la sesión: qué suena, pausar o reanudar y siguiente, sin conectar ninguna cuenta.
+- Modo enfoque: solo el reloj, sin distracciones.
 - La sesión en curso se recupera aunque el sistema cierre la app.
 - Notas por sesión, historial por objetivo y resumen al terminar.
+
+**Ambiente de estudio** (en Windows)
+- Hoguera animada: el fuego se simula mientras se ve, sin vídeo ni bucles. También hay una vista con la pantalla en negro.
+- Sonido de fondo: lluvia y naturaleza generadas por la propia app, o un archivo de audio tuyo.
+- Control de la música que ya suena en el equipo (Spotify, YouTube en el navegador u otra app): qué suena, pausar o reanudar y siguiente, sin conectar ninguna cuenta.
 
 **Ver el progreso**
 - Minutos por día, comparación con la semana anterior y reparto por tema.
@@ -82,9 +85,9 @@ Capturas reales de la app con datos de ejemplo.
   <img src=".github/images/windows-progreso-claro.png" alt="Progreso en Windows: semana, metas, reparto por tema y mapa de constancia" width="100%">
 </picture>
 
-| Plan con el detalle del objetivo | Hoy en tema oscuro |
+| Plan con el detalle del objetivo | Hoy con el calendario del mes |
 | :---: | :---: |
-| ![Plan en Windows](.github/images/windows-plan.png) | ![Hoy en Windows, tema oscuro](.github/images/windows-hoy-oscuro.png) |
+| ![Plan en Windows](.github/images/windows-plan.png) | ![Hoy en Windows con el calendario del mes, tema oscuro](.github/images/windows-hoy-oscuro.png) |
 | **Sesión Pomodoro** | **Modo enfoque** |
 | ![Sesión en Windows, tema oscuro](.github/images/windows-sesion-oscuro.png) | ![Modo enfoque en Windows](.github/images/windows-enfoque.png) |
 | **Sala de estudio compartida** | **Actividad de los amigos** |
@@ -105,7 +108,7 @@ Capturas reales de la app con datos de ejemplo.
 | Datos locales | SQLite (`sqlite-net-pcl`) con esquema versionado y migraciones |
 | API (opcional) | ASP.NET Core Minimal APIs, Identity, EF Core y SQL Server; JWT con token de refresco rotatorio |
 | Infraestructura | Bicep para Azure: App Service, Azure SQL y Key Vault, con identidad administrada y sin contraseñas |
-| Tests | xUnit: más de 900 entre la app y la API |
+| Tests | xUnit: más de 1000 entre la app y la API |
 
 ## Puesta en marcha
 
@@ -185,7 +188,7 @@ Views (XAML) ──> ViewModel ──┬──> DBManager ───────�
 - **Local primero.** SQLite es la fuente de datos; la app no espera a la red para estudiar.
 - **Una página, un ViewModel**, con inyección de dependencias por constructor y sin lógica en el code-behind.
 - **Un solo punto de acceso** a cada recurso: `DBManager` para SQLite y `Conexion` para la API.
-- **Código nativo aislado** en `Platforms/<OS>/Helpers`: alarmas, notificaciones, sonido, atajos y menú lateral.
+- **Código nativo aislado** en `Platforms/<OS>/Helpers`: alarmas, notificaciones, sonido, controles multimedia, atajos y menú lateral.
 
 ```text
 Views/ · ViewModel/ · Models/     interfaz y estado
@@ -200,14 +203,15 @@ El detalle de cada parte y el porqué de las decisiones están en [ARCHITECTURE.
 
 ## Estado del proyecto
 
+Versión actual: **1.2.0**.
+
 | Parte | Estado |
 | --- | --- |
 | Android y Windows | Funcionan; son las plataformas de las capturas |
 | iOS | Con código propio, pero sin probar: falta un Mac |
-| Funciones con cuenta | Funcionan con la API en local; todavía no hay un servidor público |
+| Funciones con cuenta | Funcionan con la API en local; no hay un servidor público |
 
 **Próximos pasos**
-- Desplegar la API en Azure.
 - Integración y despliegue continuos con GitHub Actions.
 - Sincronización opcional entre dispositivos.
 - Fechas límite con el ritmo diario recomendado.
