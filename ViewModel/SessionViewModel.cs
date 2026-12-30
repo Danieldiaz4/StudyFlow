@@ -273,13 +273,13 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     public AsyncRelayCommand OpenProfileCommand { get; }
     public RelayCommand DismissCelebrationCommand { get; }
     public RelayCommand ToggleHistoryCommand { get; }
-    public bool HasCelebration => _celebration is { AchievementIds.Count: > 0 } batch
+    public bool HasCelebration => _celebration is { Count: > 0 } batch
         && batch.Generation == _achievements.DataGeneration && !_restoreFailed && !_session.HasStarted;
     /// <summary>Símbolos de los logros del aviso (como mucho tres).</summary>
-    public IReadOnlyList<AchievementDefinition> CelebrationBadges => HasCelebration ? AchievementCelebration.Badges(_celebration!.AchievementIds) : [];
-    public string CelebrationText => HasCelebration ? AchievementCelebration.Title(_celebration!.AchievementIds) : string.Empty;
+    public IReadOnlyList<CelebrationBadge> CelebrationBadges => HasCelebration ? AchievementCelebration.Badges(_celebration!) : [];
+    public string CelebrationText => HasCelebration ? AchievementCelebration.Title(_celebration!) : string.Empty;
     /// <summary>Nombres de los logros del lote; con muchos, los primeros y una remisión al perfil.</summary>
-    public string CelebrationDetail => HasCelebration ? AchievementCelebration.Detail(_celebration!.AchievementIds) : string.Empty;
+    public string CelebrationDetail => HasCelebration ? AchievementCelebration.Detail(_celebration!) : string.Empty;
 
     /// <summary>
     /// Estado de resumen tras finalizar con éxito: sustituye al cronómetro y a la nota hasta «Hecho», «Otra sesión» o hasta
@@ -894,7 +894,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         OnPropertyChanged(nameof(CelebrationDetail));
         if (_celebration is null) _announcedCelebration = null;
         if (!HasCelebration || !_isVisible) return;
-        var announcement = AchievementCelebration.Announcement(_celebration!.AchievementIds);
+        var announcement = AchievementCelebration.Announcement(_celebration!);
         if (announcement == _announcedCelebration) return;
         _announcedCelebration = announcement;
         _announcer.Announce(announcement);

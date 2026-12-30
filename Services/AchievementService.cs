@@ -6,7 +6,8 @@ namespace StudyFlow.Services;
 
 /// <summary>Serializa evaluaciones y conserva solo progreso derivado de una revisión y zona concretas.</summary>
 /// <remarks>
-/// Con <c>sharing</c>, avisa de los logros no históricos recién guardados (compartir automático). El aviso
+/// Con <c>sharing</c>, avisa de los logros no históricos recién guardados (compartir automático). De los propios
+/// (<see cref="CustomAchievement"/>) no avisa nunca. El aviso
 /// vuelve al momento y nunca lanza: la evaluación no espera a la red.
 /// </remarks>
 public sealed class AchievementService(DBManager db, TimeProvider time, AchievementEvaluator evaluator,
@@ -47,18 +48,23 @@ public sealed class AchievementService(DBManager db, TimeProvider time, Achievem
                     AchievementId = p.Definition.Id, RecognizedAtUtc = now,
                     IsHistorical = historical, CelebrationConsumed = historical
                 }).ToArray();
+                var custom = evaluator.EvaluateCustom(snapshot, now, zone);
+                var customUnlocks = custom.Where(c => !c.Achievement.IsUnlocked && c.Current >= c.Achievement.ConditionTarget)
+                    .Select(c => c.Achievement).ToArray();
                 // Solo si alguien escucha y hay algo que conceder: los ya guardados antes no son «nuevos».
                 var before = sharing is not null && candidates.Any(c => !c.IsHistorical)
                     ? (await db.GetAchievementUnlocksAsync().ConfigureAwait(false)).Select(u => u.AchievementId).ToHashSet(StringComparer.Ordinal)
                     : null;
-                if (!await db.CommitAchievementEvaluationAsync(snapshot.Revision, snapshot.Generation, candidates).ConfigureAwait(false)) continue;
+                if (!await db.CommitAchievementEvaluationAsync(snapshot.Revision, snapshot.Generation, candidates,
+                    customUnlocks.Select(c => c.Id).ToArray(), now).ConfigureAwait(false)) continue;
+                foreach (var achievement in customUnlocks) achievement.UnlockedAtUtc = now;
                 var unlocks = await db.GetAchievementUnlocksAsync().ConfigureAwait(false);
                 if (before is not null) NotifyNewUnlocks(before, unlocks);
                 var finalState = await db.GetAchievementEvaluationStateAsync().ConfigureAwait(false);
                 if (snapshot.Generation != DataGeneration || finalState.DataRevision != snapshot.Revision) continue;
                 var byId = unlocks.ToDictionary(u => u.AchievementId, StringComparer.Ordinal);
                 var result = new AchievementEvaluation(snapshot.Revision, snapshot.Generation,
-                    progress.Select(p => p with { Unlock = byId.GetValueOrDefault(p.Definition.Id) }).ToArray());
+                    progress.Select(p => p with { Unlock = byId.GetValueOrDefault(p.Definition.Id) }).ToArray(), custom);
                 _zoneKey = zoneKey;
                 _evaluatedAtUtc = now;
                 _nextFutureUtc = snapshot.Sessions.Where(s => s.DurationSeconds > 0 && s.StartedAtUtc > now)
@@ -110,6 +116,8 @@ public sealed class AchievementService(DBManager db, TimeProvider time, Achievem
             throw new ArgumentException(AppResources.Achievement_FeaturedInvalid, nameof(achievementIds));
         return db.SaveFeaturedAchievementsAsync(achievementIds, expectedGeneration);
     }
+
+    public Task DeleteCustomAsync(string id) => db.DeleteCustomAchievementAsync(id);
 
     public async Task<CelebrationBatch> ClaimCelebrationsAsync()
     {

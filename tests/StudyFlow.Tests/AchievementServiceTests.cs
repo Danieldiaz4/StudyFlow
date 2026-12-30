@@ -181,5 +181,6 @@ public sealed class ThrowingAchievementService : IAchievementService
     public Task SaveAliasAsync(string? alias, int? expectedGeneration = null) => throw new InvalidOperationException("fallo simulado");
     public Task SetFeaturedAsync(IReadOnlyList<string> achievementIds, int? expectedGeneration = null) => throw new InvalidOperationException("fallo simulado");
     public Task<CelebrationBatch> ClaimCelebrationsAsync() => throw new InvalidOperationException("fallo simulado");
+    public Task DeleteCustomAsync(string id) => throw new InvalidOperationException("fallo simulado");
     public void Invalidate() { }
 }

@@ -467,6 +467,7 @@ public sealed class FlakyAchievementService(IAchievementService inner, int profi
     public Task SetFeaturedAsync(IReadOnlyList<string> achievementIds, int? expectedGeneration = null) =>
         inner.SetFeaturedAsync(achievementIds, expectedGeneration);
     public Task<CelebrationBatch> ClaimCelebrationsAsync() => inner.ClaimCelebrationsAsync();
+    public Task DeleteCustomAsync(string id) => inner.DeleteCustomAsync(id);
     public void Invalidate() => inner.Invalidate();
 
     /// <summary>Hace que las próximas <paramref name="count"/> lecturas del perfil fallen.</summary>
@@ -538,6 +539,7 @@ public sealed class GatedAchievementService(IAchievementService inner) : IAchiev
         return await inner.GetProfileAsync();
     }
 
+    public Task DeleteCustomAsync(string id) => inner.DeleteCustomAsync(id);
     public void Invalidate() => inner.Invalidate();
 }
 

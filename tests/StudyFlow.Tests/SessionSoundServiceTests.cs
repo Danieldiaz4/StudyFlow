@@ -72,6 +72,8 @@ public sealed class SessionSoundServiceTests : IAsyncDisposable
 
         Assert.Equal([("alert_bell.wav", 0.7)], _player.Played);
         Assert.True(_session.IsRunning);
+        // El guardado de la nota sigue en segundo plano: cerrar la BD a la vez tira el proceso de tests.
+        await _session.WhenNoteSavedAsync();
     }
 
     [Fact]

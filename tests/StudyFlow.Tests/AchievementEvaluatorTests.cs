@@ -16,7 +16,7 @@ public sealed class AchievementEvaluatorTests
         IEnumerable<WeeklyGoalHistory>? goals = null, IEnumerable<string>? topics = null,
         DateTime? now = null, TimeZoneInfo? zone = null) =>
         _evaluator.Evaluate(new AchievementSnapshot(1, 0, AchievementCatalog.Version, sessions.ToArray(),
-                (goals ?? []).ToArray(), (topics ?? []).ToArray()), now ?? Now, zone ?? TimeZoneInfo.Utc);
+                (goals ?? []).ToArray(), (topics ?? []).ToArray(), []), now ?? Now, zone ?? TimeZoneInfo.Utc);
 
     private static AchievementProgress Item(IReadOnlyList<AchievementProgress> all, string id) =>
         Assert.Single(all, item => item.Definition.Id == id);

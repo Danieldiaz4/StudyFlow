@@ -232,13 +232,13 @@ public sealed class MainViewModel : BaseViewModel
     /// <summary>La persona de la cabecera (avatar de 44 en móvil). Opcional en los tests.</summary>
     public UserAvatarModel? CurrentUser { get; }
     public RelayCommand DismissCelebrationCommand { get; }
-    public bool HasCelebration => _celebration is { AchievementIds.Count: > 0 } batch
+    public bool HasCelebration => _celebration is { Count: > 0 } batch
         && batch.Generation == _achievements.DataGeneration && _sessionRestored && !_session.HasStarted;
     /// <summary>Símbolos de los logros del aviso (como mucho tres).</summary>
-    public IReadOnlyList<AchievementDefinition> CelebrationBadges => HasCelebration ? AchievementCelebration.Badges(_celebration!.AchievementIds) : [];
-    public string CelebrationText => HasCelebration ? AchievementCelebration.Title(_celebration!.AchievementIds) : string.Empty;
+    public IReadOnlyList<CelebrationBadge> CelebrationBadges => HasCelebration ? AchievementCelebration.Badges(_celebration!) : [];
+    public string CelebrationText => HasCelebration ? AchievementCelebration.Title(_celebration!) : string.Empty;
     /// <summary>Nombres de los logros del lote; con muchos, los primeros y una remisión al perfil.</summary>
-    public string CelebrationDetail => HasCelebration ? AchievementCelebration.Detail(_celebration!.AchievementIds) : string.Empty;
+    public string CelebrationDetail => HasCelebration ? AchievementCelebration.Detail(_celebration!) : string.Empty;
 
     /// <param name="reminders">Resumen de recordatorios del panel de escritorio; sin él no se muestra.</param>
     /// <param name="roomGate">Dice, sin crear el servicio de salas, si hay una sala activa.</param>
@@ -445,7 +445,7 @@ public sealed class MainViewModel : BaseViewModel
     {
         if (!CanPresentCelebration || _inbox.TakePending() is not { } pending) return;
         // Solo los logros nuevos vibran: la sesión ya vibra al guardarse.
-        if (pending.AchievementIds.Count > 0) _haptics.Perform(HapticKind.Click);
+        if (pending.Count > 0) _haptics.Perform(HapticKind.Click);
         _celebration = AchievementCelebration.Merge(_celebration, pending, _achievements.DataGeneration);
         NotifyCelebration();
     }
@@ -465,7 +465,7 @@ public sealed class MainViewModel : BaseViewModel
         OnPropertyChanged(nameof(CelebrationDetail));
         if (_celebration is null) _announcedCelebration = null;
         if (!HasCelebration || !_isVisible) return;
-        var announcement = AchievementCelebration.Announcement(_celebration!.AchievementIds);
+        var announcement = AchievementCelebration.Announcement(_celebration!);
         if (announcement == _announcedCelebration) return;
         _announcedCelebration = announcement;
         _announcer.Announce(announcement);

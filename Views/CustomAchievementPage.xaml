@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.CustomAchievementPage"
+             x:DataType="vm:CustomAchievementViewModel"
+             Title="{Binding Title}"
+             Shell.TabBarIsVisible="False"
+             views:BackTitleView.IsAttached="{OnPlatform Default=False, WinUI=True}">
+    <ContentPage.Resources>
+        <!-- El contexto de cada botón es su opción; texto, comando, descripción y estado elegido salen de aquí. -->
+        <Style x:Key="FamilyOptionButton" TargetType="Button" BasedOn="{StaticResource SegmentButton}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Text" Value="{Binding Name, x:DataType=vm:CustomAchievementFamilyOption}" />
+            <Setter Property="Command" Value="{Binding SelectCommand, x:DataType=vm:CustomAchievementFamilyOption}" />
+            <Setter Property="CommandParameter" Value="{Binding ., x:DataType=vm:CustomAchievementFamilyOption}" />
+            <Setter Property="SemanticProperties.Description" Value="{Binding Description, x:DataType=vm:CustomAchievementFamilyOption}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding IsSelected, x:DataType=vm:CustomAchievementFamilyOption}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="IconOptionButton" TargetType="Button" BasedOn="{StaticResource RowOverlayButton}">
+            <Setter Property="HeightRequest" Value="-1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+            <Style.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding IsSelected, x:DataType=vm:CustomAchievementIconOption}" Value="True">
+                    <Setter Property="BorderWidth" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="IconOption" x:DataType="vm:CustomAchievementIconOption">
+            <Grid HeightRequest="52">
+                <helpers:AchievementBadgeView Symbol="{Binding Symbol}" IsCircle="True" Margin="2" />
+                <Button Style="{StaticResource IconOptionButton}" Command="{Binding SelectCommand}" CommandParameter="{Binding .}"
+                        SemanticProperties.Description="{Binding Description}" ToolTipProperties.Text="{Binding Name}" />
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <helpers:ContentColumn Padding="{OnIdiom Default='20,16,20,32', Desktop='24,24,24,40'}">
+            <helpers:ContentColumn.Behaviors>
+                <helpers:FadeInBehavior />
+            </helpers:ContentColumn.Behaviors>
+            <VerticalStackLayout Spacing="16">
+                <!-- Vista previa: el símbolo es decorativo y al lado va lo que dice. -->
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <helpers:AchievementBadgeView Symbol="{Binding Symbol}" IsCircle="True" WidthRequest="78" HeightRequest="78" VerticalOptions="Start" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{x:Static res:AppResources.CustomAchievement_PreviewTitle}" Style="{StaticResource Footnote}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="{Binding PreviewName}" Style="{StaticResource Title3}" />
+                            <Label Text="{Binding PreviewCondition}" Style="{StaticResource BodyMuted}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Grid RowSpacing="6" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" IsEnabled="{Binding CanEdit}">
+                    <Label Text="{x:Static res:AppResources.CustomAchievement_NameLabel}" Style="{StaticResource FieldLabel}" />
+                    <Border Grid.Row="1" Style="{StaticResource Field}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference NameEntry}, x:DataType=Entry}" Value="True">
+                                <Setter Property="StrokeThickness" Value="2" />
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Entry x:Name="NameEntry" Text="{Binding Name}" MaxLength="{x:Static vm:CustomAchievementViewModel.NameInputMaxLength}"
+                               Placeholder="{x:Static res:AppResources.CustomAchievement_NamePlaceholder}" ReturnType="Next"
+                               SemanticProperties.Description="{x:Static res:AppResources.CustomAchievement_NameLabel}" SemanticProperties.Hint="{Binding NameError}" />
+                    </Border>
+                    <Label Grid.Row="2" IsVisible="{Binding HasNameError}" Text="{Binding NameError}" Style="{StaticResource ErrorText}" />
+
+                    <Label Grid.Row="3" Text="{x:Static res:AppResources.CustomAchievement_FamilyLabel}" Style="{StaticResource FieldLabel}" />
+                    <Border Grid.Row="4" Style="{StaticResource Field}" Padding="4">
+                        <Grid ColumnDefinitions="*,1.2*,*,*" ColumnSpacing="4">
+                            <Button Style="{StaticResource FamilyOptionButton}" BindingContext="{Binding Families[0]}" />
+                            <Button Grid.Column="1" Style="{StaticResource FamilyOptionButton}" BindingContext="{Binding Families[1]}" />
+                            <Button Grid.Column="2" Style="{StaticResource FamilyOptionButton}" BindingContext="{Binding Families[2]}" />
+                            <Button Grid.Column="3" Style="{StaticResource FamilyOptionButton}" BindingContext="{Binding Families[3]}" />
+                        </Grid>
+                    </Border>
+
+                    <Label Grid.Row="5" Text="{Binding TargetLabel}" Style="{StaticResource FieldLabel}" />
+                    <Border Grid.Row="6" Style="{StaticResource Field}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference TargetEntry}, x:DataType=Entry}" Value="True">
+                                <Setter Property="StrokeThickness" Value="2" />
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Entry x:Name="TargetEntry" Text="{Binding TargetText}" Keyboard="Numeric" MaxLength="6"
+                               SemanticProperties.Description="{Binding TargetLabel}" SemanticProperties.Hint="{Binding TargetHelp}" />
+                    </Border>
+                    <!-- El rango, como ayuda o como error: es la misma frase. -->
+                    <Label Grid.Row="7" Text="{Binding TargetHelp}" Style="{StaticResource Footnote}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding HasTargetError}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PriorityHighTextLight}, Dark={StaticResource PriorityHighTextDark}}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <Label Grid.Row="8" IsVisible="{Binding HasTopics}" Text="{x:Static res:AppResources.CustomAchievement_TopicLabel}" Style="{StaticResource FieldLabel}" />
+                    <Border Grid.Row="9" IsVisible="{Binding HasTopics}" Style="{StaticResource Field}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference TopicPicker}, x:DataType=Picker}" Value="True">
+                                <Setter Property="StrokeThickness" Value="2" />
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Picker x:Name="TopicPicker" ItemsSource="{Binding Topics}" SelectedItem="{Binding SelectedTopic}"
+                                Title="{x:Static res:AppResources.CustomAchievement_TopicLabel}"
+                                SemanticProperties.Description="{x:Static res:AppResources.CustomAchievement_TopicLabel}" />
+                    </Border>
+
+                    <!-- Icono: los 12 en una fila o en dos de seis en el móvil. -->
+                    <Label Grid.Row="10" Text="{x:Static res:AppResources.CustomAchievement_IconLabel}" Style="{StaticResource FieldLabel}" />
+                    <helpers:AdaptiveColumns Grid.Row="11" MinColumnWidth="48" MaxColumns="12" ColumnSpacing="4" RowSpacing="4"
+                                             BindableLayout.ItemsSource="{Binding Icons}" BindableLayout.ItemTemplate="{StaticResource IconOption}" />
+                </Grid>
+
+                <Label Text="{Binding CountingNote}" Style="{StaticResource BodyMuted}" />
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                <Button IsVisible="{Binding CanRetry}" Text="{x:Static res:AppResources.Common_Retry}" Command="{Binding RetryCommand}"
+                        Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
+                <!-- El indicador va en la fila de los botones: al guardar, nada se mueve. -->
+                <HorizontalStackLayout HorizontalOptions="End" Spacing="8">
+                    <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" VerticalOptions="Center" />
+                    <Button Text="{x:Static res:AppResources.Common_Cancel}" Style="{StaticResource TextButton}" Command="{Binding CancelCommand}" />
+                    <Button Text="{x:Static res:AppResources.Common_Save}" Command="{Binding SaveCommand}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </helpers:ContentColumn>
+    </ScrollView>
+</ContentPage>

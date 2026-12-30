@@ -63,6 +63,12 @@ public sealed class ProfileViewModel : BaseViewModel
     public AchievementGroup NearestGroup { get; }
     /// <summary>Todos los logros, una fila por familia.</summary>
     public ObservableCollection<AchievementGroup> Families { get; } = [];
+    /// <summary>Los creados por la persona: primero los pendientes y después los conseguidos, del más reciente al más antiguo.</summary>
+    public AchievementGroup CustomGroup { get; }
+    public bool ShowCustomEmpty => _loaded && !CustomGroup.HasItems;
+    public bool CanCreateCustom => _loaded && !IsCustomLimitReached;
+    public bool IsCustomLimitReached => CustomGroup.Items.Count(i => !i.IsUnlocked) >= CustomAchievement.MaxPending;
+    public string CustomLimitMessage => CustomAchievementViewModel.LimitMessage;
     public bool HasAchievements => Items.Count > 0;
     /// <summary>«9 de 22».</summary>
     public string UnlockedSummary => FormatUnlocked(AppResources.Profile_ProgressOf);
@@ -79,6 +85,10 @@ public sealed class ProfileViewModel : BaseViewModel
     public AsyncRelayCommand<AchievementItem> MoveUpCommand { get; }
     public AsyncRelayCommand<AchievementItem> MoveDownCommand { get; }
     public RelayCommand CloseDetailCommand { get; }
+    public AsyncRelayCommand CreateCustomCommand { get; }
+    public AsyncRelayCommand<CustomAchievementItem> EditCustomCommand { get; }
+    /// <summary>Pide confirmación y borra el logro propio, pendiente o conseguido.</summary>
+    public AsyncRelayCommand<CustomAchievementItem> DeleteCustomCommand { get; }
     /// <summary>Encola la publicación del logro (queda «Pendiente de enviar» hasta que el servidor la confirma).</summary>
     public AsyncRelayCommand<AchievementItem> ShareCommand { get; }
     /// <summary>Pide confirmación y encola la retirada del logro.</summary>
@@ -206,7 +216,11 @@ public sealed class ProfileViewModel : BaseViewModel
         _time = time ?? TimeProvider.System;
         FeaturedGroup = new(AchievementRow.Featured, string.Empty, [], SelectAchievement);
         NearestGroup = new(AchievementRow.Nearest, AppResources.Achievement_NearestTitle, [], SelectAchievement);
+        CustomGroup = new(AchievementRow.Custom, AppResources.CustomAchievement_SectionTitle, [], SelectAchievement);
         CloseDetailCommand = new(CloseDetail);
+        CreateCustomCommand = new(() => _navigation.GoToAsync(CustomAchievementViewModel.Route), OnNavigationErrorAsync);
+        EditCustomCommand = new(EditCustomAsync, OnNavigationErrorAsync);
+        DeleteCustomCommand = new(DeleteCustomAsync, OnErrorAsync);
         OpenAccountCommand = new(() => _navigation.GoToAsync(AccountViewModel.Route), OnNavigationErrorAsync);
         OpenPrivacyCommand = new(() => _navigation.GoToAsync(PrivacyViewModel.Route), OnNavigationErrorAsync, () => IsSignedIn);
         OpenRemindersCommand = new(() => _navigation.GoToAsync(RemindersViewModel.Route), OnNavigationErrorAsync);
@@ -520,11 +534,44 @@ public sealed class ProfileViewModel : BaseViewModel
                 Families.Add(new(AchievementRow.Family, family.Key, family, SelectAchievement));
         FeaturedGroup.Replace(featuredIds.Select(id => Items.First(x => x.Id == id)).ToArray());
         NearestGroup.Replace(NearestOf(Items));
-        // Un logro que sale de su fila (se quita de destacados, se consigue) se lleva su detalle.
-        if (FeaturedGroup.Detail.Any(i => !Featured.Contains(i)) || NearestGroup.Detail.Any(i => !NearestGroup.Items.Contains(i))) CloseDetail();
+        UpdateCustom(profile.Evaluation.Custom);
+        // Un logro que sale de su fila (se quita de destacados, se consigue, se borra) se lleva su detalle.
+        if (new[] { FeaturedGroup, NearestGroup, CustomGroup }.Any(g => g.Detail.Any(i => !g.Items.Contains(i)))) CloseDetail();
         _loaded = true;
         ApplySharingToItems();
         NotifyProfile();
+    }
+
+    /// <summary>Como en el catálogo, cada logro conserva su objeto entre cargas.</summary>
+    private void UpdateCustom(IReadOnlyList<CustomAchievementProgress> custom)
+    {
+        var current = CustomGroup.Items.OfType<CustomAchievementItem>().ToDictionary(i => i.Id, StringComparer.Ordinal);
+        var items = new List<AchievementItem>(custom.Count);
+        foreach (var progress in custom.OrderByDescending(c => c.Achievement.UnlockedAtUtc ?? DateTime.MaxValue))
+        {
+            if (current.TryGetValue(progress.Achievement.Id, out var item)) item.Update(progress);
+            else item = new(progress, _time);
+            items.Add(item);
+        }
+        CustomGroup.Replace(items);
+    }
+
+    private Task EditCustomAsync(CustomAchievementItem? item) => item is not { CanEdit: true } ? Task.CompletedTask
+        : _navigation.GoToAsync(CustomAchievementViewModel.Route, new Dictionary<string, object> { [CustomAchievementViewModel.IdParameter] = item.Id });
+
+    private async Task DeleteCustomAsync(CustomAchievementItem? item)
+    {
+        if (!CanEdit || item is null) return;
+        ErrorMessage = null;
+        if (!await _dialogs.ConfirmAsync(AppResources.CustomAchievement_DeleteTitle,
+            string.Format(CultureInfo.CurrentCulture, AppResources.CustomAchievement_DeleteMessage, item.Name), AppResources.CustomAchievement_Delete)) return;
+        SetBusy(true);
+        try
+        {
+            await _service.DeleteCustomAsync(item.Id);
+            await LoadAsync();
+        }
+        finally { SetBusy(false); }
     }
 
     /// <summary>
@@ -559,7 +606,7 @@ public sealed class ProfileViewModel : BaseViewModel
 
     private void CloseDetail()
     {
-        foreach (var group in Families.Append(FeaturedGroup).Append(NearestGroup))
+        foreach (var group in Families.Append(FeaturedGroup).Append(NearestGroup).Append(CustomGroup))
         {
             foreach (var item in group.Detail) item.SelectedIn = AchievementRow.None;
             if (group.Detail.Count > 0) group.Detail.Clear();
@@ -703,6 +750,9 @@ public sealed class ProfileViewModel : BaseViewModel
         OnPropertyChanged(nameof(ShowFeaturedHint));
         OnPropertyChanged(nameof(UnlockedSummary));
         OnPropertyChanged(nameof(UnlockedDescription));
+        OnPropertyChanged(nameof(ShowCustomEmpty));
+        OnPropertyChanged(nameof(CanCreateCustom));
+        OnPropertyChanged(nameof(IsCustomLimitReached));
         NotifyEmptyChanged();
     }
 
@@ -713,6 +763,7 @@ public sealed class ProfileViewModel : BaseViewModel
         Items.Clear();
         FeaturedGroup.Replace([]);
         NearestGroup.Replace([]);
+        CustomGroup.Replace([]);
         Families.Clear();
         _alias = string.Empty;
         _loaded = false;
@@ -730,7 +781,7 @@ public sealed class ProfileViewModel : BaseViewModel
 }
 
 /// <summary>Presentación del catálogo; los umbrales y desbloqueos proceden del servicio.</summary>
-public sealed class AchievementItem(AchievementProgress value, bool featured, TimeProvider? time = null) : ObservableObject
+public class AchievementItem(AchievementProgress value, bool featured, TimeProvider? time = null) : ObservableObject
 {
     private AchievementRow _selectedIn;
     private bool _isFeaturedFull;
@@ -839,7 +890,7 @@ public sealed class AchievementItem(AchievementProgress value, bool featured, Ti
     /// Todo lo que se ve en el símbolo, para lectores de pantalla: «50 horas, conseguido el 3 de diciembre de 2026. Nivel 2
     /// de 3.» o «100 horas, bloqueado, te faltan 40 horas. Nivel 2 de 3.».
     /// </summary>
-    public string Description => IsUnlocked
+    public virtual string Description => IsUnlocked
         ? $"{Name}, {LowerFirst(Recognition)}. {LevelLabel}."
         : $"{Name}, {LowerFirst(AppResources.Profile_Locked)}, {LowerFirst(SpokenRemaining)}. {LevelLabel}.";
     public string CloseDescription => string.Format(CultureInfo.CurrentCulture, AppResources.Achievement_CloseDetail, Name);
@@ -851,7 +902,7 @@ public sealed class AchievementItem(AchievementProgress value, bool featured, Ti
     private DateTime ToLocal(AchievementUnlock unlock) =>
         TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(unlock.RecognizedAtUtc, DateTimeKind.Utc), _time.LocalTimeZone);
 
-    private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLower(text[0], CultureInfo.CurrentCulture) + text[1..];
+    private protected static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLower(text[0], CultureInfo.CurrentCulture) + text[1..];
 
     // La primera meta ya dice hasta dónde llegó la mejor semana: su progreso sería repetirlo.
     private string JoinProgress(string progress, string remaining) =>
@@ -901,7 +952,7 @@ public sealed class AchievementItem(AchievementProgress value, bool featured, Ti
     private static int WholeMinutes(double seconds) => (int)Math.Min(int.MaxValue, Math.Floor(seconds / 60d));
 }
 
-/// <summary>Textos del banner de celebración que comparten Inicio y Sesión; los nombres salen del catálogo.</summary>
+/// <summary>Textos del banner de celebración que comparten Inicio y Sesión: primero los logros propios y después los del catálogo.</summary>
 public static class AchievementCelebration
 {
     /// <summary>Con más logros que este número, el resto se resume y se remite al perfil.</summary>
@@ -912,18 +963,17 @@ public static class AchievementCelebration
         CelebrationBatch.Merge(pending, claimed, generation);
 
     /// <summary>«Has desbloqueado un logro» / «Has desbloqueado 3 logros».</summary>
-    public static string Title(IReadOnlyList<string> achievementIds) => achievementIds.Count == 1
+    public static string Title(CelebrationBatch batch) => batch.Count == 1
         ? AppResources.Profile_CelebrationTitle_One
-        : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationTitle_Other, achievementIds.Count);
+        : string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationTitle_Other, batch.Count);
 
     /// <summary>«Primer paso», «Primer paso y Constancia» o «A, B, C y 2 más. Consúltalos en tu perfil.».</summary>
-    public static string Detail(IReadOnlyList<string> achievementIds)
+    public static string Detail(CelebrationBatch batch)
     {
-        var names = achievementIds
-            .Select(id => AchievementCatalog.All.FirstOrDefault(d => d.Id == id)?.Name)
-            .OfType<string>().ToList();
+        var names = batch.Custom.Select(c => c.Name)
+            .Concat(batch.AchievementIds.Select(id => AchievementCatalog.Find(id)?.Name).OfType<string>()).ToList();
         if (names.Count == 0) return AppResources.Profile_CelebrationSeeProfile;
-        var rest = achievementIds.Count - Math.Min(names.Count, MaxListedNames);
+        var rest = batch.Count - Math.Min(names.Count, MaxListedNames);
         if (rest > 0)
             return string.Format(CultureInfo.CurrentCulture, AppResources.Profile_CelebrationMore,
                 string.Join(", ", names.Take(MaxListedNames)), rest);
@@ -934,15 +984,18 @@ public static class AchievementCelebration
     }
 
     /// <summary>Símbolos de los logros que nombra <see cref="Detail"/>.</summary>
-    public static IReadOnlyList<AchievementDefinition> Badges(IReadOnlyList<string> achievementIds) =>
-        achievementIds.Select(AchievementCatalog.Find).OfType<AchievementDefinition>().Take(MaxListedNames).ToArray();
+    public static IReadOnlyList<CelebrationBadge> Badges(CelebrationBatch batch) =>
+        batch.Custom.Select(c => new CelebrationBadge(c.Symbol, Level: 1, IsCustom: true))
+            .Concat(batch.AchievementIds.Select(AchievementCatalog.Find).OfType<AchievementDefinition>()
+                .Select(d => new CelebrationBadge(d.Symbol, d.Level, IsCustom: false)))
+            .Take(MaxListedNames).ToArray();
 
     /// <summary>Texto completo para el lector de pantalla: «Has desbloqueado un logro: Primer paso.». Termina siempre en un único punto.</summary>
-    public static string Announcement(IReadOnlyList<string> achievementIds)
+    public static string Announcement(CelebrationBatch batch)
     {
-        var detail = Detail(achievementIds);
+        var detail = Detail(batch);
         // Sin nombres conocidos, el detalle es una frase completa y no una enumeración.
         var separator = detail == AppResources.Profile_CelebrationSeeProfile ? ". " : ": ";
-        return $"{Title(achievementIds)}{separator}{detail}{(detail.EndsWith('.') ? string.Empty : ".")}";
+        return $"{Title(batch)}{separator}{detail}{(detail.EndsWith('.') ? string.Empty : ".")}";
     }
 }

@@ -5,32 +5,46 @@ namespace StudyFlow.Models;
 /// <summary><see cref="WeeklyGoal"/> mide la mejor semana (0 a 1) y <see cref="GoalWeeks"/>, en cuántas se cumplió una meta.</summary>
 public enum AchievementCondition { Sessions, Days, WeekDays, Streak, WeeklyGoal, Return, Seconds, GoalWeeks }
 
-/// <summary>Dibujo del logro, uno por familia (<c>Helpers/AchievementBadgeView</c>).</summary>
+/// <summary>
+/// Dibujo del logro (<c>Helpers/AchievementBadgeView</c>): uno por familia y, para los propios, unos cuantos más. El número se
+/// guarda en SQLite (<see cref="CustomAchievement.Icon"/>): no se cambia ni se reutiliza.
+/// </summary>
 public enum AchievementSymbol
 {
     /// <summary>Logro de una versión posterior de la app, que esta no conoce.</summary>
-    Unknown,
-    Hours,
-    Sessions,
-    Days,
-    Streak,
-    Goal,
+    Unknown = 0,
+    Hours = 1,
+    Sessions = 2,
+    Days = 3,
+    Streak = 4,
+    Goal = 5,
     /// <summary>Cuatro días en una misma semana.</summary>
-    Week,
-    Return
+    Week = 6,
+    Return = 7,
+    // Solo para los logros propios.
+    Pencil = 8,
+    Graduation = 9,
+    Flask = 10,
+    Code = 11,
+    Speech = 12,
+    Chart = 13,
+    Music = 14
 }
 
 /// <summary>
 /// Logro del catálogo. El nombre y la descripción se leen de <see cref="AppResources"/> al usarlos, en el idioma
 /// actual; al servidor solo se envía <see cref="Id"/>. <see cref="Level"/> va de 1 a <see cref="AchievementCatalog.MaxLevel"/>.
+/// <see cref="Icon"/> es el dibujo elegido en un logro propio; sin él, el de su familia.
 /// </summary>
 public sealed record AchievementDefinition(string Id, Func<string> NameText, Func<string> DescriptionText,
-    AchievementCondition Condition, long Target, int Level)
+    AchievementCondition Condition, long Target, int Level, AchievementSymbol? Icon = null)
 {
     public string Name => NameText();
     public string Description => DescriptionText();
 
-    public AchievementSymbol Symbol => Condition switch
+    public AchievementSymbol Symbol => Icon ?? SymbolOf(Condition);
+
+    public static AchievementSymbol SymbolOf(AchievementCondition condition) => condition switch
     {
         AchievementCondition.Seconds => AchievementSymbol.Hours,
         AchievementCondition.Sessions => AchievementSymbol.Sessions,

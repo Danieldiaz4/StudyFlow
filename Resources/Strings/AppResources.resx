@@ -4842,4 +4842,175 @@
   <data name="WeekPlan_Later" xml:space="preserve">
     <value>Más adelante</value>
   </data>
+  <data name="CustomAchievement_SectionTitle" xml:space="preserve">
+    <value>Tus logros</value>
+  </data>
+  <data name="CustomAchievement_Empty" xml:space="preserve">
+    <value>Crea un logro con tu propia cifra, por ejemplo, 40 horas de una asignatura.</value>
+  </data>
+  <data name="CustomAchievement_Create" xml:space="preserve">
+    <value>Crear logro</value>
+  </data>
+  <data name="CustomAchievement_EditTitle" xml:space="preserve">
+    <value>Editar logro</value>
+  </data>
+  <data name="CustomAchievement_Limit" xml:space="preserve">
+    <value>Tienes {0} logros propios pendientes, el máximo. Para crear otro, consigue o borra uno.</value>
+  </data>
+  <data name="CustomAchievement_Hours_One" xml:space="preserve">
+    <value>1 hora</value>
+  </data>
+  <data name="CustomAchievement_Hours_Other" xml:space="preserve">
+    <value>{0} horas</value>
+  </data>
+  <data name="CustomAchievement_Sessions_One" xml:space="preserve">
+    <value>1 sesión</value>
+  </data>
+  <data name="CustomAchievement_Sessions_Other" xml:space="preserve">
+    <value>{0} sesiones</value>
+  </data>
+  <data name="CustomAchievement_Days_One" xml:space="preserve">
+    <value>1 día</value>
+  </data>
+  <data name="CustomAchievement_Days_Other" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="CustomAchievement_Streak_Other" xml:space="preserve">
+    <value>{0} días seguidos</value>
+  </data>
+  <data name="CustomAchievement_WithTopic" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="CustomAchievement_WithDeletedTopic" xml:space="preserve">
+    <value>{0} de un tema borrado</value>
+  </data>
+  <data name="CustomAchievement_EditDescription" xml:space="preserve">
+    <value>Editar {0}</value>
+  </data>
+  <data name="CustomAchievement_Delete" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="CustomAchievement_DeleteDescription" xml:space="preserve">
+    <value>Borrar {0}</value>
+  </data>
+  <data name="CustomAchievement_DeleteTitle" xml:space="preserve">
+    <value>Borrar logro</value>
+  </data>
+  <data name="CustomAchievement_DeleteMessage" xml:space="preserve">
+    <value>«{0}» se borrará y no se podrá recuperar.</value>
+  </data>
+  <data name="CustomAchievement_NameLabel" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="CustomAchievement_NamePlaceholder" xml:space="preserve">
+    <value>Por ejemplo, Selectividad</value>
+  </data>
+  <data name="CustomAchievement_NameRequired" xml:space="preserve">
+    <value>Escribe un nombre.</value>
+  </data>
+  <data name="CustomAchievement_NameTooLong" xml:space="preserve">
+    <value>El nombre puede tener {0} caracteres como máximo.</value>
+  </data>
+  <data name="CustomAchievement_FamilyLabel" xml:space="preserve">
+    <value>Qué cuenta</value>
+  </data>
+  <data name="CustomAchievement_FamilyHours" xml:space="preserve">
+    <value>Horas</value>
+  </data>
+  <data name="CustomAchievement_FamilySessions" xml:space="preserve">
+    <value>Sesiones</value>
+  </data>
+  <data name="CustomAchievement_FamilyDays" xml:space="preserve">
+    <value>Días</value>
+  </data>
+  <data name="CustomAchievement_FamilyStreak" xml:space="preserve">
+    <value>Racha</value>
+  </data>
+  <data name="CustomAchievement_FamilySelected" xml:space="preserve">
+    <value>{0}, opción elegida</value>
+  </data>
+  <data name="CustomAchievement_TargetHours" xml:space="preserve">
+    <value>Horas de estudio</value>
+  </data>
+  <data name="CustomAchievement_TargetSessions" xml:space="preserve">
+    <value>Sesiones terminadas</value>
+  </data>
+  <data name="CustomAchievement_TargetDays" xml:space="preserve">
+    <value>Días distintos</value>
+  </data>
+  <data name="CustomAchievement_TargetStreak" xml:space="preserve">
+    <value>Días seguidos</value>
+  </data>
+  <data name="CustomAchievement_TargetRange" xml:space="preserve">
+    <value>Un número entero del 1 al {0}.</value>
+  </data>
+  <data name="CustomAchievement_TopicLabel" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="CustomAchievement_AnyTopic" xml:space="preserve">
+    <value>Cualquier tema</value>
+  </data>
+  <data name="CustomAchievement_DeletedTopic" xml:space="preserve">
+    <value>Tema borrado</value>
+  </data>
+  <data name="CustomAchievement_IconLabel" xml:space="preserve">
+    <value>Icono</value>
+  </data>
+  <data name="CustomAchievement_IconClock" xml:space="preserve">
+    <value>Reloj</value>
+  </data>
+  <data name="CustomAchievement_IconBook" xml:space="preserve">
+    <value>Libro</value>
+  </data>
+  <data name="CustomAchievement_IconCalendar" xml:space="preserve">
+    <value>Calendario</value>
+  </data>
+  <data name="CustomAchievement_IconSteps" xml:space="preserve">
+    <value>Escalera</value>
+  </data>
+  <data name="CustomAchievement_IconFlag" xml:space="preserve">
+    <value>Bandera</value>
+  </data>
+  <data name="CustomAchievement_IconPencil" xml:space="preserve">
+    <value>Lápiz</value>
+  </data>
+  <data name="CustomAchievement_IconGraduation" xml:space="preserve">
+    <value>Birrete</value>
+  </data>
+  <data name="CustomAchievement_IconFlask" xml:space="preserve">
+    <value>Matraz</value>
+  </data>
+  <data name="CustomAchievement_IconCode" xml:space="preserve">
+    <value>Código</value>
+  </data>
+  <data name="CustomAchievement_IconSpeech" xml:space="preserve">
+    <value>Bocadillo</value>
+  </data>
+  <data name="CustomAchievement_IconChart" xml:space="preserve">
+    <value>Gráfica</value>
+  </data>
+  <data name="CustomAchievement_IconMusic" xml:space="preserve">
+    <value>Nota musical</value>
+  </data>
+  <data name="CustomAchievement_CountsFromNow" xml:space="preserve">
+    <value>Cuentan las sesiones que empieces a partir de ahora.</value>
+  </data>
+  <data name="CustomAchievement_CountsFromCreation" xml:space="preserve">
+    <value>Cuentan las sesiones empezadas desde que lo creaste, el {0}.</value>
+  </data>
+  <data name="CustomAchievement_PreviewTitle" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="CustomAchievement_PreviewName" xml:space="preserve">
+    <value>Nombre del logro</value>
+  </data>
+  <data name="CustomAchievement_NotFound" xml:space="preserve">
+    <value>Este logro ya no existe.</value>
+  </data>
+  <data name="CustomAchievement_AlreadyUnlocked" xml:space="preserve">
+    <value>Este logro ya está conseguido y no se puede editar.</value>
+  </data>
+  <data name="CustomAchievement_SaveFailed" xml:space="preserve">
+    <value>No se pudo guardar el logro. Inténtalo de nuevo.</value>
+  </data>
 </root>

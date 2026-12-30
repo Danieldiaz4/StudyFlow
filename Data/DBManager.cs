@@ -4,12 +4,12 @@ using StudyFlow.Resources.Strings;
 
 namespace StudyFlow.Data;
 
-/// <summary>Inicializa SQLite y centraliza las operaciones de temas, objetivos, sesiones y sus tareas, bloques planificados, metas semanales, recordatorios, logros, la cola social y la sala en curso.</summary>
+/// <summary>Inicializa SQLite y centraliza las operaciones de temas, objetivos, sesiones y sus tareas, bloques planificados, metas semanales, recordatorios, logros (también los propios), la cola social y la sala en curso.</summary>
 public sealed class DBManager(string databasePath)
 {
     public const string FileName = "studyflow.db3";
     /// <summary>Versión del esquema (<c>PRAGMA user_version</c>). Al cambiar tablas, súbela y añade su paso en <see cref="Migrate"/>.</summary>
-    public const int SchemaVersion = 13;
+    public const int SchemaVersion = 15;
 
     // Tablas que identifican una BD de StudyFlow desde v0 (antes del versionado ya existían).
     private static readonly string[] RequiredTables = [nameof(StudyTopic), nameof(StudyGoal), "StudySessions"];
@@ -101,6 +101,8 @@ public sealed class DBManager(string databasePath)
         if (version < 12) connection.CreateTable<ActiveStudySession>();
         // v13: bloques planificados de la semana.
         if (version < 13) connection.CreateTable<StudyBlock>();
+        // v14: logros propios. v15: su icono (CreateTable añade la columna que falte).
+        if (version < 15) connection.CreateTable<CustomAchievement>();
         connection.Execute($"PRAGMA user_version = {SchemaVersion}");
     }
 
@@ -961,7 +963,8 @@ public sealed class DBManager(string databasePath)
                 connection.CreateTables(CreateFlags.None, typeof(StudyTopic), typeof(StudyGoal), typeof(StudySession),
                     typeof(ActiveStudySession), typeof(WeeklyGoal), typeof(WeeklyGoalHistory), typeof(StudyReminder),
                     typeof(AchievementUnlock), typeof(LocalProfile), typeof(FeaturedAchievement), typeof(AchievementEvaluationState),
-                    typeof(SocialOutboxEntry), typeof(ActiveRoomSession), typeof(SessionTask), typeof(StudyBlock));
+                    typeof(SocialOutboxEntry), typeof(ActiveRoomSession), typeof(SessionTask), typeof(StudyBlock),
+                    typeof(CustomAchievement));
                 NormalizeRestoredAchievements(connection);
                 connection.Execute($"DELETE FROM {nameof(ActiveStudySession)}");
                 // La cola social y la sala en curso están ligadas a la cuenta y al momento: restaurar una copia las deja vacías.
@@ -1104,8 +1107,11 @@ public sealed class DBManager(string databasePath)
             var state = GetAchievementState(connection);
             var sessions =connection.Query<AchievementSession>(
                 "SELECT s.StartedAtUtc, s.DurationSeconds, g.TopicId FROM StudySessions s LEFT JOIN StudyGoal g ON g.Id = s.GoalId");
+            var topics = connection.Table<StudyTopic>().ToList().ToDictionary(t => t.Id, t => t.Name, StringComparer.Ordinal);
+            var custom = connection.Table<CustomAchievement>().OrderBy(c => c.CreatedAtUtc).ToList()
+                .Select(c => new CustomAchievementProgress(c, c.TopicId is null ? null : topics.GetValueOrDefault(c.TopicId))).ToArray();
             result = new AchievementSnapshot(state.DataRevision, DataGeneration, state.CatalogVersion, sessions,
-                connection.Table<WeeklyGoalHistory>().ToList(), connection.Table<StudyTopic>().ToList().Select(t => t.Id).ToArray());
+                connection.Table<WeeklyGoalHistory>().ToList(), topics.Keys.ToArray(), custom);
         }).ConfigureAwait(false);
         return result!;
     });
@@ -1156,8 +1162,9 @@ public sealed class DBManager(string databasePath)
             throw new InvalidOperationException("Los datos han cambiado tras restaurar una copia. Vuelve a abrir el perfil.");
     }
 
+    /// <param name="customUnlocks">Identificadores de los logros propios que se acaban de cumplir.</param>
     public Task<bool> CommitAchievementEvaluationAsync(long expectedRevision, int expectedGeneration,
-        IReadOnlyList<AchievementUnlock> candidates) => WithAchievementsAsync(async () =>
+        IReadOnlyList<AchievementUnlock> candidates, IReadOnlyList<string>? customUnlocks = null, DateTime customUnlockedAtUtc = default) => WithAchievementsAsync(async () =>
     {
         var committed = false;
         await _database.RunInTransactionAsync(connection =>
@@ -1169,6 +1176,10 @@ public sealed class DBManager(string databasePath)
                 if (!AchievementCatalog.IsKnown(candidate.AchievementId)) throw new ArgumentException("Logro desconocido.", nameof(candidates));
                 connection.Insert(candidate, "OR IGNORE");
             }
+            foreach (var id in customUnlocks ?? [])
+                connection.Execute(
+                    $"UPDATE {nameof(CustomAchievement)} SET {nameof(CustomAchievement.UnlockedAtUtc)} = ? " +
+                    $"WHERE {nameof(CustomAchievement.Id)} = ? AND {nameof(CustomAchievement.UnlockedAtUtc)} IS NULL", customUnlockedAtUtc, id);
             state.CatalogVersion = AchievementCatalog.Version;
             state.ProcessedRevision = expectedRevision;
             if (connection.Update(state) == 0)
@@ -1181,6 +1192,7 @@ public sealed class DBManager(string databasePath)
     public Task<CelebrationBatch> ClaimAchievementCelebrationsAsync() => WithAchievementsAsync(async () =>
     {
         var ids = new List<string>();
+        var custom = new List<CustomCelebration>();
         await _database.RunInTransactionAsync(connection =>
         {
             // Una nueva sesión puede empezar entre la comprobación de la pantalla y esta transacción.
@@ -1193,12 +1205,110 @@ public sealed class DBManager(string databasePath)
                 unlock.CelebrationConsumed = true;
                 connection.Update(unlock);
             }
+            foreach (var achievement in connection.Table<CustomAchievement>().Where(c => c.UnlockedAtUtc != null && !c.CelebrationConsumed).ToList())
+            {
+                custom.Add(new(achievement.Id, achievement.Name, achievement.Symbol));
+                achievement.CelebrationConsumed = true;
+                connection.Update(achievement);
+            }
         }).ConfigureAwait(false);
-        return new CelebrationBatch(DataGeneration, ids);
+        return new CelebrationBatch(DataGeneration, ids, custom);
     });
+
+    public Task<CustomAchievement?> GetCustomAchievementAsync(string id) => WithAchievementsAsync(async () =>
+        (CustomAchievement?)await _database.FindAsync<CustomAchievement>(id).ConfigureAwait(false));
+
+    /// <summary>Crea un logro propio pendiente, salvo que ya haya <see cref="CustomAchievement.MaxPending"/>.</summary>
+    public Task<CustomAchievementSaveResult> CreateCustomAchievementAsync(CustomAchievement achievement)
+    {
+        EnsureValidCustomAchievement(achievement);
+        return WithAchievementsAsync(async () =>
+        {
+            var result = CustomAchievementSaveResult.LimitReached;
+            await _database.RunInTransactionAsync(connection =>
+            {
+                if (connection.Table<CustomAchievement>().Count(c => c.UnlockedAtUtc == null) >= CustomAchievement.MaxPending) return;
+                connection.Insert(new CustomAchievement
+                {
+                    Id = achievement.Id, Name = achievement.Name, Family = achievement.Family, Target = achievement.Target,
+                    TopicId = achievement.TopicId, Icon = achievement.Icon, CreatedAtUtc = achievement.CreatedAtUtc
+                });
+                IncrementAchievementRevision(connection);
+                result = CustomAchievementSaveResult.Saved;
+            }).ConfigureAwait(false);
+            return result;
+        });
+    }
+
+    /// <summary>Cambia nombre, familia, cifra, tema e icono de un logro propio pendiente. Conserva la fecha de creación guardada.</summary>
+    public Task<CustomAchievementSaveResult> UpdateCustomAchievementAsync(CustomAchievement achievement)
+    {
+        EnsureValidCustomAchievement(achievement);
+        return WithAchievementsAsync(async () =>
+        {
+            var result = CustomAchievementSaveResult.NotFound;
+            await _database.RunInTransactionAsync(connection =>
+            {
+                if (connection.Find<CustomAchievement>(achievement.Id) is not { } current) return;
+                result = CustomAchievementSaveResult.AlreadyUnlocked;
+                if (current.IsUnlocked) return;
+                current.Name = achievement.Name;
+                current.Family = achievement.Family;
+                current.Target = achievement.Target;
+                current.TopicId = achievement.TopicId;
+                current.Icon = achievement.Icon;
+                connection.Update(current);
+                IncrementAchievementRevision(connection);
+                result = CustomAchievementSaveResult.Saved;
+            }).ConfigureAwait(false);
+            return result;
+        });
+    }
+
+    public Task DeleteCustomAchievementAsync(string id) => WithAchievementsAsync(async () =>
+    {
+        await _database.RunInTransactionAsync(connection =>
+        {
+            connection.Delete<CustomAchievement>(id);
+            IncrementAchievementRevision(connection);
+        }).ConfigureAwait(false);
+        return true;
+    });
+
+    private static void EnsureValidCustomAchievement(CustomAchievement achievement)
+    {
+        achievement.Name = CustomAchievement.NormalizeName(achievement.Name);
+        if (!achievement.IsValid()) throw new ArgumentException("Nombre, familia o cifra no válidos.", nameof(achievement));
+    }
+
+    // Una copia manipulada puede traer filas imposibles. Primero se borran en SQL las que no se podrían ni leer (tipos y
+    // fechas fuera de rango); después, las que no cumplen las reglas del modelo.
+    private static void NormalizeRestoredCustomAchievements(SQLiteConnection connection)
+    {
+        const string Created = nameof(CustomAchievement.CreatedAtUtc), Unlocked = nameof(CustomAchievement.UnlockedAtUtc);
+        connection.Execute(
+            $"DELETE FROM {nameof(CustomAchievement)} WHERE typeof({nameof(CustomAchievement.Id)}) <> 'text' " +
+            $"OR {nameof(CustomAchievement.Id)} = '' OR typeof({nameof(CustomAchievement.Name)}) <> 'text' " +
+            $"OR typeof({nameof(CustomAchievement.Family)}) <> 'integer' OR typeof({nameof(CustomAchievement.Target)}) <> 'integer' " +
+            $"OR {nameof(CustomAchievement.Target)} NOT BETWEEN 1 AND ? " +
+            $"OR typeof({Created}) <> 'integer' OR {Created} NOT BETWEEN 1 AND ? " +
+            $"OR typeof({Unlocked}) NOT IN ('integer', 'null') OR ({Unlocked} IS NOT NULL AND {Unlocked} NOT BETWEEN 1 AND ?)",
+            int.MaxValue, DateTime.MaxValue.Ticks, DateTime.MaxValue.Ticks);
+        // Un icono ilegible no invalida el logro: vuelve al de su familia.
+        connection.Execute($"UPDATE {nameof(CustomAchievement)} SET {nameof(CustomAchievement.Icon)} = 0 " +
+            $"WHERE typeof({nameof(CustomAchievement.Icon)}) <> 'integer' OR {nameof(CustomAchievement.Icon)} NOT BETWEEN 0 AND ?", int.MaxValue);
+        foreach (var achievement in connection.Table<CustomAchievement>().ToList())
+        {
+            var name = achievement.Name;
+            achievement.Name = CustomAchievement.NormalizeName(name);
+            if (!achievement.IsValid()) connection.Delete(achievement);
+            else if (achievement.Name != name) connection.Update(achievement);
+        }
+    }
 
     private static void NormalizeRestoredAchievements(SQLiteConnection connection)
     {
+        NormalizeRestoredCustomAchievements(connection);
         var profile = connection.Find<LocalProfile>(1) ?? new LocalProfile();
         profile.Alias = LocalProfile.NormalizeAlias(profile.Alias, truncate: true);
         connection.DeleteAll<LocalProfile>();

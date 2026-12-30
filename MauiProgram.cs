@@ -227,6 +227,8 @@ namespace StudyFlow
             builder.Services.AddTransient<BackupViewModel>();
             builder.Services.AddTransient<ProfilePage>();
             builder.Services.AddTransient<ProfileViewModel>();
+            builder.Services.AddTransient<CustomAchievementPage>();
+            builder.Services.AddTransient<CustomAchievementViewModel>();
             builder.Services.AddTransient<AccountPage>();
             builder.Services.AddTransient<AccountViewModel>();
             builder.Services.AddTransient<PasswordResetPage>();

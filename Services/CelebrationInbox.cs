@@ -42,7 +42,7 @@ public sealed class CelebrationInbox(IAchievementService achievements)
         {
             var batch = _pending;
             _pending = null;
-            return batch is { AchievementIds.Count: > 0 } && batch.Generation == achievements.DataGeneration ? batch : null;
+            return batch is { Count: > 0 } && batch.Generation == achievements.DataGeneration ? batch : null;
         }
     }
 

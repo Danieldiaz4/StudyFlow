@@ -76,6 +76,11 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
     los avisos, la actividad y el perfil de un amigo. `PairLayout` y `TileRowLayout` deciden si el nombre va al lado o encima.
   - **Añadir un logro:** `AchievementCatalog.All` (dentro de su familia, de menor a mayor), subir `AchievementCatalog.Version` y añadir el
     identificador a `server/StudyFlow.Api/Services/AchievementIds.cs`. La API va antes que la app: rechaza los que no conoce.
+  - **Logros propios:** `CustomAchievementPage`/`CustomAchievementViewModel` (ruta `logro-propio`) → `DBManager`; tabla `CustomAchievement`
+    (esquema v15, en las copias). Cuentan las sesiones empezadas desde `CreatedAtUtc`, con tema o sin él (`AchievementEvaluator.EvaluateCustom`).
+    Máximo 10 pendientes; conseguido, solo se borra. Nunca van en `AchievementCatalog`, `AchievementUnlock` ni `ISharingSignals`: no se
+    comparten ni se destacan. En los avisos viajan aparte, en `CelebrationBatch.Custom`. Símbolo en círculo (`AchievementBadgeView.IsCircle`), elegido entre `CustomAchievement.Icons` o el de la familia.
+    El detalle de cualquier logro se lleva a la vista al abrirse (`Helpers/ScrollIntoViewBehavior`).
   - **Bienvenida:** `WelcomePage`/`WelcomeViewModel` → `WelcomeService` (Singleton). La abre `MainViewModel` si no hay temas
     ni objetivos y no existe la marca `welcome.completed` en Preferences (`studyflow.device`, fuera de las copias). Reutiliza
     `StudyPlanViewModel`/`GoalFormView` para el objetivo.
@@ -128,9 +133,9 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Regla:** en los `Style` compartidos, los `AdaptiveTrigger` van en `helpers:AdaptiveStates.Groups`, nunca en
     `VisualStateManager.VisualStateGroups`. MAUI comparte los disparadores entre elementos y solo funcionaría el primero.
 - ViewModels (uno por página, Transient): `MainViewModel`, `StudyPlanViewModel`, `SessionViewModel`, `ProgressViewModel`,
-  `RemindersViewModel`;
+  `RemindersViewModel`, `CustomAchievementViewModel`;
   heredan de `ViewModel/BaseViewModel` (`IsBusy`, `HasError`/`ErrorMessage`).
-- Modelos: `StudyTopic`, `StudyGoal`, `StudySession`, `StudyReminder`, `StudyBlock`; `TopicGroup` para la lista agrupada de Plan.
+- Modelos: `StudyTopic`, `StudyGoal`, `StudySession`, `StudyReminder`, `StudyBlock`, `CustomAchievement`; `TopicGroup` para la lista agrupada de Plan.
 - `Data/DBManager.cs`: crea las tablas de forma perezosa y segura ante concurrencia
   y centraliza las consultas (`ConfigureAwait(false)`).
 - `Data/Conexion.cs`: llamadas a la API de cuentas (`server/StudyFlow.Api`, ASP.NET Core + Identity + EF Core SQL Server;

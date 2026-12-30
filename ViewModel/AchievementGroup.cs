@@ -4,10 +4,10 @@ using StudyFlow.Helpers;
 namespace StudyFlow.ViewModel;
 
 /// <summary>Tipo de fila: un mismo logro puede estar en dos a la vez.</summary>
-public enum AchievementRow { None, Featured, Nearest, Family }
+public enum AchievementRow { None, Featured, Nearest, Family, Custom }
 
 /// <summary>
-/// Fila de logros de Tú: los destacados, los más cercanos o una familia. El detalle del que se pulsa se abre debajo de su
+/// Fila de logros de Tú: los destacados, los más cercanos, una familia o los propios. El detalle del que se pulsa se abre debajo de su
 /// propia fila, así que el orden de lectura y el del teclado son los de la página.
 /// </summary>
 public sealed class AchievementGroup : ObservableObject

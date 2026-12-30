@@ -379,7 +379,7 @@
         <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
     </Style>
 
-    <!-- Símbolo de un logro: nivel 1 en verde claro, 2 y 3 en verde de marca; bloqueado, en gris. -->
+    <!-- Símbolo de un logro: nivel 1 en verde claro, 2 y 3 en verde de marca; bloqueado, en gris. Los propios, en un círculo verde claro. -->
     <Style TargetType="helpers:AchievementBadgeView">
         <Setter Property="SoftColor" Value="{AppThemeBinding Light={StaticResource BrandSoftLight}, Dark={StaticResource BrandSoftDark}}" />
         <Setter Property="OnSoftColor" Value="{AppThemeBinding Light={StaticResource OnBrandSoftLight}, Dark={StaticResource OnBrandSoftDark}}" />
@@ -392,8 +392,8 @@
     </Style>
 
     <!-- Símbolos de los logros nuevos en los avisos (Hoy, Sesión y resumen): como mucho tres. El texto de al lado los nombra. -->
-    <DataTemplate x:Key="CelebrationBadge" x:DataType="models:AchievementDefinition">
-        <helpers:AchievementBadgeView Symbol="{Binding Symbol}" Level="{Binding Level}" WidthRequest="78" HeightRequest="78" />
+    <DataTemplate x:Key="CelebrationBadge" x:DataType="models:CelebrationBadge">
+        <helpers:AchievementBadgeView Symbol="{Binding Symbol}" Level="{Binding Level}" IsCircle="{Binding IsCustom}" WidthRequest="78" HeightRequest="78" />
     </DataTemplate>
 
     <!-- ===================== Superficies (§3) ===================== -->

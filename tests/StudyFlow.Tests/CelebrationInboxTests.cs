@@ -87,6 +87,7 @@ public sealed class CelebrationInboxTests
         public Task<AchievementProfile> GetProfileAsync() => throw new NotSupportedException();
         public Task SaveAliasAsync(string? alias, int? expectedGeneration = null) => throw new NotSupportedException();
         public Task SetFeaturedAsync(IReadOnlyList<string> achievementIds, int? expectedGeneration = null) => throw new NotSupportedException();
+        public Task DeleteCustomAsync(string id) => throw new NotSupportedException();
         public void Invalidate() { }
     }
 }
