@@ -141,7 +141,9 @@
                                 <Label Text="{Binding ActiveSessionElapsed}" Style="{StaticResource LiveTime}" Margin="0,8,0,0"
                                        SemanticProperties.Description="{x:Static res:AppResources.Main_ActiveSessionTimeDescription}" />
                                 <Label Text="{Binding ActiveSessionMinutes}" Style="{StaticResource Footnote}" />
+                                <views:ForgottenSessionView BindingContext="{Binding Forgotten}" IsVisible="{Binding IsVisible, x:DataType=vm:ForgottenSessionModel}" />
                                 <Button Text="{x:Static res:AppResources.Main_ViewSession}" Style="{StaticResource AccentButton}" Margin="0,12,0,0"
+                                        IsVisible="{Binding Forgotten.IsHidden}"
                                         Command="{Binding ContinueSessionCommand}" SemanticProperties.Hint="{x:Static res:AppResources.Main_ViewSessionHint}">
                                     <Button.ImageSource>
                                         <FontImageSource FontFamily="{x:Static helpers:Icons.FilledFont}" Glyph="{x:Static helpers:Icons.Timer}" Size="20"

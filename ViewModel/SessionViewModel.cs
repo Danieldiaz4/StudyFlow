@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using StudyFlow.Data;
 using StudyFlow.Dialogs;
@@ -10,7 +11,7 @@ using StudyFlow.Services;
 
 namespace StudyFlow.ViewModel;
 
-public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
+public sealed class SessionViewModel : BaseViewModel, IQueryAttributable, ISessionHistoryHost
 {
     public const string GoalParameter = "goal";
     /// <summary>
@@ -244,6 +245,12 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     /// <summary>Tareas del objetivo; se pueden preparar antes de empezar.</summary>
     public SessionTasksModel Tasks { get; }
     public bool ShowTasks => ShowTimer && _session.Goal is { IsActive: true };
+    /// <summary>«¿Se te olvidó parar?» tras muchas horas en marcha.</summary>
+    public ForgottenSessionModel Forgotten { get; }
+    /// <summary>«Ajustar tiempo» suelto: con la tarjeta de arriba a la vista, sobra.</summary>
+    public bool ShowAdjustTime => HasStarted && !Forgotten.IsVisible;
+    /// <summary>«•••» de una fila del historial: corregir la duración o borrarla.</summary>
+    public ICommand SessionActionsCommand { get; }
     public bool ShowPomodoroProgress => IsPomodoro && HasStarted;
     /// <summary>«25 min de estudio · 5 min de descanso».</summary>
     public string PlanSummary => string.Format(CultureInfo.CurrentCulture, AppResources.Session_PlanSummary,
@@ -395,6 +402,9 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         _logger = logger;
         _achievements = achievements;
         Tasks = new SessionTasksModel(db, time, logger);
+        // Las casillas recién marcadas se guardan antes: al ajustar el tiempo, la sesión termina en otra página.
+        Forgotten = new ForgottenSessionModel(session, dialogs, navigation, time, OnUnexpectedErrorAsync, Tasks.FlushAsync, ApplySettings);
+        SessionActionsCommand = new AsyncRelayCommand<StudySession>(ShowSessionActionsAsync, OnUnexpectedErrorAsync);
         TakeBreakCommand = new AsyncRelayCommand(TakeBreakAsync, OnUnexpectedErrorAsync, () => CanTakeBreak && !_session.IsFinishing);
         OpenProfileCommand = new AsyncRelayCommand(() => navigation.GoToAsync(ProfileViewModel.Route), OnUnexpectedErrorAsync);
         DismissCelebrationCommand = new RelayCommand(DismissCelebration);
@@ -619,6 +629,17 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         {
             if (version == _historyVersion) IsBusy = false;
         }
+    }
+
+    private async Task ShowSessionActionsAsync(StudySession? session)
+    {
+        if (session is null) return;
+        var action = await SessionHistoryActions.RunAsync(_dialogs, _navigation, _session, session);
+        if (action == SessionHistoryAction.None) return;
+        // Las cifras del resumen dejan de cuadrar con el historial.
+        HideSummary();
+        // Al corregir, el historial se recarga al volver a la página.
+        if (action == SessionHistoryAction.Deleted) await LoadHistoryAsync();
     }
 
     private async Task<bool> TryRestoreSessionAsync()
@@ -1005,6 +1026,7 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
         OnPropertyChanged(nameof(ShowBreakGuide));
         OnPropertyChanged(nameof(TakeBreakText));
         OnPropertyChanged(nameof(ShowTasks));
+        OnPropertyChanged(nameof(ShowAdjustTime));
         TakeBreakCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(PlanSummary));
         OnPropertyChanged(nameof(PlanDescription));
@@ -1025,6 +1047,9 @@ public sealed class SessionViewModel : BaseViewModel, IQueryAttributable
     // Se llama cada 500 ms: solo SetProperty, que no notifica si el texto no cambia.
     private void UpdateClock(bool fromTick = false)
     {
+        var wasForgotten = Forgotten.IsVisible;
+        Forgotten.Refresh();
+        if (Forgotten.IsVisible != wasForgotten) OnPropertyChanged(nameof(ShowAdjustTime));
         // Una sola lectura del cronómetro para que la cuenta atrás, la fase y los minutos cuadren entre sí.
         var elapsed = _session.Elapsed;
         var position = IsPomodoro ? _session.Pomodoro.GetPosition(elapsed) : (PomodoroPosition?)null;

@@ -99,14 +99,24 @@
                               HorizontalOptions="Start" VerticalOptions="Start" AutomationProperties.IsInAccessibleTree="False"
                               Fill="{AppThemeBinding Light={StaticResource AccentLight}, Dark={StaticResource AccentDark}}" />
                         <VerticalStackLayout Grid.Column="1" Spacing="4" Padding="16,16,20,20">
-                            <Label Text="{Binding WeekPlan.NextStep.Overline}" Style="{StaticResource Overline}" />
+                            <Label Text="{Binding WeekPlan.NextStep.Overline}" Style="{StaticResource Overline}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Forgotten.IsVisible}" Value="True">
+                                        <Setter Property="Text" Value="{x:Static res:AppResources.Forgotten_Question}" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
                             <Label Text="{Binding WeekPlan.NextStep.Goal.Title}" Style="{StaticResource Title2}" MaxLines="3" LineBreakMode="TailTruncation"
                                    SemanticProperties.HeadingLevel="Level2" />
                             <Label Text="{Binding WeekPlan.NextStep.Topic}" Style="{StaticResource Footnote}" />
                             <Label Text="{Binding ActiveSessionElapsed}" Style="{StaticResource Title1}" IsVisible="{Binding HasActiveSession}"
                                    SemanticProperties.HeadingLevel="None" SemanticProperties.Description="{x:Static res:AppResources.Main_ActiveSessionTimeDescription}" />
                             <Label Text="{Binding WeekPlan.NextStep.Task}" MaxLines="2" LineBreakMode="TailTruncation" IsVisible="{Binding WeekPlan.NextStep.HasTask}" />
+                            <views:ForgottenSessionView BindingContext="{Binding Forgotten}" IsVisible="{Binding IsVisible, x:DataType=vm:ForgottenSessionModel}"
+                                                        HorizontalOptions="Start" />
                             <Button Text="{Binding WeekPlan.NextStep.ButtonText}" Style="{StaticResource ActionButton}" HorizontalOptions="Start" Margin="0,10,0,0"
+                                    IsVisible="{Binding Forgotten.IsHidden}"
                                     Command="{Binding WeekPlan.StudyNextStepCommand}" SemanticProperties.Description="{Binding WeekPlan.NextStep.ButtonDescription}">
                                 <Button.ImageSource>
                                     <FontImageSource FontFamily="{x:Static helpers:Icons.FilledFont}" Glyph="{x:Static helpers:Icons.PlayArrow}" Size="20"

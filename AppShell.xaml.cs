@@ -44,6 +44,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(BackupViewModel.Route, typeof(BackupPage));
         Routing.RegisterRoute(ProfileViewModel.Route, typeof(ProfilePage));
         Routing.RegisterRoute(CustomAchievementViewModel.Route, typeof(CustomAchievementPage));
+        Routing.RegisterRoute(AdjustTimeViewModel.Route, typeof(AdjustTimePage));
         Routing.RegisterRoute(AccountViewModel.Route, typeof(AccountPage));
         Routing.RegisterRoute(PasswordResetViewModel.Route, typeof(PasswordResetPage));
         Routing.RegisterRoute(PrivacyViewModel.Route, typeof(PrivacyPage));

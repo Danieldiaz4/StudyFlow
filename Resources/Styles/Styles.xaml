@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:helpers="clr-namespace:StudyFlow.Helpers"
     xmlns:models="clr-namespace:StudyFlow.Models"
-    xmlns:res="clr-namespace:StudyFlow.Resources.Strings">
+    xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+    xmlns:vm="clr-namespace:StudyFlow.ViewModel">
 
     <!-- Sistema de diseño de StudyFlow (docs/design-system.md). Colores en Colors.xaml. -->
 
@@ -593,7 +594,7 @@
                         <Setter Property="Padding" Value="0,0,0,8" />
                     </DataTrigger>
                 </Border.Triggers>
-                <Grid ColumnDefinitions="76,*,Auto" RowDefinitions="*,1" ColumnSpacing="12">
+                <Grid ColumnDefinitions="76,*,Auto,Auto" RowDefinitions="*,1" ColumnSpacing="12">
                     <Label Text="{Binding DateLabel}" FontFamily="OpenSansSemibold" FontSize="13" Margin="16,14,0,14" VerticalOptions="Center" />
                     <!-- Nota y, debajo, las tareas hechas en la sesión. -->
                     <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="0,14" VerticalOptions="Center">
@@ -608,8 +609,12 @@
                         <Label IsVisible="{Binding HasCompletedTasks}" Text="{Binding CompletedTasksLabel}" Style="{StaticResource Footnote}"
                                LineBreakMode="TailTruncation" MaxLines="2" />
                     </VerticalStackLayout>
-                    <Label Grid.Column="2" Text="{Binding DurationLabel}" FontFamily="OpenSansSemibold" FontSize="13" Margin="0,0,16,0" VerticalOptions="Center" />
-                    <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" Margin="16,0">
+                    <Label Grid.Column="2" Text="{Binding DurationLabel}" FontFamily="OpenSansSemibold" FontSize="13" VerticalOptions="Center" />
+                    <Button Grid.Column="3" Style="{DynamicResource MoreActionsButton}" BackgroundColor="Transparent" Margin="-8,0,8,0" VerticalOptions="Center"
+                            Command="{Binding SessionActionsCommand, Source={RelativeSource AncestorType={x:Type vm:ISessionHistoryHost}}, x:DataType=vm:ISessionHistoryHost}"
+                            CommandParameter="{Binding .}" SemanticProperties.Description="{x:Static res:AppResources.SessionHistory_More}"
+                            SemanticProperties.Hint="{Binding DurationLabel}" />
+                    <BoxView Grid.Row="1" Grid.ColumnSpan="4" Style="{StaticResource Divider}" Margin="16,0">
                         <BoxView.Triggers>
                             <DataTrigger TargetType="BoxView" Binding="{Binding IsLastInHistory}" Value="True">
                                 <Setter Property="IsVisible" Value="False" />

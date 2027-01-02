@@ -59,6 +59,13 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Border Style="{StaticResource Card}" IsVisible="{Binding Forgotten.IsVisible}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{x:Static res:AppResources.Forgotten_Question}" Style="{StaticResource Title3}" SemanticProperties.HeadingLevel="Level2" />
+                    <views:ForgottenSessionView BindingContext="{Binding Forgotten}" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Modo (solo antes de empezar): selector segmentado Libre/Pomodoro y la duración o los bloques con «Cambiar». -->
             <VerticalStackLayout IsVisible="{Binding CanChangeMode}" Spacing="4">
                 <Border Style="{StaticResource Field}" Padding="4" HeightRequest="-1" MinimumWidthRequest="280" HorizontalOptions="Center">
@@ -231,6 +238,11 @@
                     </Label.Triggers>
                 </Label>
             </Grid>
+
+            <!-- Para un olvido corto; si es largo, lo ofrece la tarjeta de arriba. -->
+            <Button Text="{x:Static res:AppResources.AdjustTime_Title}" Style="{StaticResource LinkButton}" HorizontalOptions="Center"
+                    IsVisible="{Binding ShowAdjustTime}" Command="{Binding Forgotten.AdjustCommand}"
+                    SemanticProperties.Hint="{x:Static res:AppResources.Forgotten_AdjustHint}" />
 
             <views:SessionBreakView IsVisible="{Binding ShowBreakGuide}" />
 

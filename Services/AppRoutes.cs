@@ -20,6 +20,8 @@ public static class AppRoutes
     public const string Profile = "tu";
     /// <summary>Ruta relativa del formulario de un logro propio: se apila sobre Tú.</summary>
     public const string CustomAchievement = "logro-propio";
+    /// <summary>Ruta relativa para ajustar el tiempo de una sesión: se apila sobre Hoy, Plan o Sesión.</summary>
+    public const string AdjustTime = "ajustar-tiempo";
 
     /// <summary>
     /// Destino al pulsar una sección del menú lateral, o <see langword="null"/> si la navegación de Shell ya es la correcta.

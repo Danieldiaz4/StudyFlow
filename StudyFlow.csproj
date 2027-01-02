@@ -35,8 +35,8 @@
 		<ApplicationId>io.github.danieldiaz4.studyflow</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
-		<ApplicationVersion>3</ApplicationVersion>
+		<ApplicationDisplayVersion>1.2.1</ApplicationDisplayVersion>
+		<ApplicationVersion>4</ApplicationVersion>
 
 		<!-- Release: sin símbolos y sin la ruta local del proyecto (incluye el nombre de usuario) dentro de los binarios. -->
 		<DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>

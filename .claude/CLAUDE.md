@@ -86,6 +86,13 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
     `StudyPlanViewModel`/`GoalFormView` para el objetivo.
   - **Fin de sesión:** `SessionPage` pasa a un resumen (`Views/SessionSummaryView`, mismo `SessionViewModel`). El «antes»
     se deduce con `StudyStatsService.GetSessionSummary`, restando la sesión recién guardada.
+  - **Ajustar tiempo:** tras 4 h seguidas en marcha (con duración elegida, 1 h después de cumplirse si es más tarde),
+    `StudySessionService.MayBeForgotten` hace que Hoy y Sesión pregunten «¿Se te olvidó parar?» (`ViewModel/ForgottenSessionModel`,
+    `Views/ForgottenSessionView`). Nunca se para sola. `AdjustTimePage`/`AdjustTimeViewModel` (ruta `ajustar-tiempo`) termina la sesión con
+    el tiempo indicado o corrige una del historial; solo se puede reducir. La hora de fin solo se ofrece en la sesión en curso, en Libre y sin pausas: día en un `Picker` y hora escrita en Windows (`EndTimeText`)
+    o con el `TimePicker` nativo en móvil.
+    Las filas del historial llevan «•••» (`ISessionHistoryHost`, `SessionHistoryActions`): corregir o borrar. Los logros conseguidos se conservan.
+  - **`DatePicker` en Windows:** no interpreta un `Format` con literales («d 'de' MMMM» repite el día). Sin `Format`, usa la fecha corta.
   - **Descansos en Libre:** `StudySessionService.StartBreakAsync`/`BreakRemaining` (en memoria) y `Views/SessionBreakView`; se proponen a los 40 min seguidos.
   - **Duración en Libre:** `StudySessionService.FreeMinutes` (0 = sin límite; 25, 50, 90 u otra hasta 480; se recuerda en
     `PomodoroSettingsService` y se guarda en `ActiveStudySession`, esquema v12). El reloj hace cuenta atrás y, al cumplirse, la sesión
@@ -138,7 +145,7 @@ Views (XAML) ── binding/commands ──> ViewModel ──┬──> DBManage
   - **Regla:** en los `Style` compartidos, los `AdaptiveTrigger` van en `helpers:AdaptiveStates.Groups`, nunca en
     `VisualStateManager.VisualStateGroups`. MAUI comparte los disparadores entre elementos y solo funcionaría el primero.
 - ViewModels (uno por página, Transient): `MainViewModel`, `StudyPlanViewModel`, `SessionViewModel`, `ProgressViewModel`,
-  `RemindersViewModel`, `CustomAchievementViewModel`;
+  `RemindersViewModel`, `CustomAchievementViewModel`, `AdjustTimeViewModel`;
   heredan de `ViewModel/BaseViewModel` (`IsBusy`, `HasError`/`ErrorMessage`).
 - Modelos: `StudyTopic`, `StudyGoal`, `StudySession`, `StudyReminder`, `StudyBlock`, `CustomAchievement`; `TopicGroup` para la lista agrupada de Plan.
 - `Data/DBManager.cs`: crea las tablas de forma perezosa y segura ante concurrencia

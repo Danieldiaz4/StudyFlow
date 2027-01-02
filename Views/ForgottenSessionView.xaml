@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Acciones de «¿Se te olvidó parar?». La pregunta y el tiempo los pone cada pantalla; su contexto es ForgottenSessionModel. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             x:Class="StudyFlow.Views.ForgottenSessionView"
+             x:DataType="vm:ForgottenSessionModel">
+    <VerticalStackLayout Spacing="8">
+        <Label Text="{Binding RunningSince}" Style="{StaticResource Footnote}" Margin="0,0,0,4" />
+        <Button Text="{x:Static res:AppResources.AdjustTime_Title}" Style="{StaticResource ActionButton}" Command="{Binding AdjustCommand}"
+                SemanticProperties.Hint="{x:Static res:AppResources.Forgotten_AdjustHint}" />
+        <Button Text="{x:Static res:AppResources.Forgotten_KeepStudying}" Style="{StaticResource SoftActionButton}" Command="{Binding KeepStudyingCommand}"
+                SemanticProperties.Hint="{x:Static res:AppResources.Forgotten_KeepStudyingHint}" />
+        <Button Text="{x:Static res:AppResources.Forgotten_Discard}" Style="{StaticResource DestructiveLinkButton}" Command="{Binding DiscardCommand}" />
+    </VerticalStackLayout>
+</ContentView>

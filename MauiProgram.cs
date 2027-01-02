@@ -233,6 +233,8 @@ namespace StudyFlow
             builder.Services.AddTransient<ProfileViewModel>();
             builder.Services.AddTransient<CustomAchievementPage>();
             builder.Services.AddTransient<CustomAchievementViewModel>();
+            builder.Services.AddTransient<AdjustTimePage>();
+            builder.Services.AddTransient<AdjustTimeViewModel>();
             builder.Services.AddTransient<AccountPage>();
             builder.Services.AddTransient<AccountViewModel>();
             builder.Services.AddTransient<PasswordResetPage>();

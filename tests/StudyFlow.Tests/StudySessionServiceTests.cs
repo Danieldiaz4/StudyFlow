@@ -107,10 +107,10 @@ public sealed class StudySessionServiceTests : IAsyncDisposable
         await Assert.ThrowsAnyAsync<Exception>(service.StartAsync);
         _time.Advance(TimeSpan.FromSeconds(30));
 
-        await Assert.ThrowsAnyAsync<Exception>(service.FinishAsync);
+        await Assert.ThrowsAnyAsync<Exception>(() => service.FinishAsync());
 
         Assert.True(service.HasStarted);
-        Assert.True(service.IsRunning);
+        Assert.Equal(Start, service.RunningSince);
         Assert.False(service.IsFinishing);
         Assert.Equal(TimeSpan.FromSeconds(30), service.Elapsed);
     }

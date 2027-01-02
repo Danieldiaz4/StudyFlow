@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using StudyFlow.Data;
 using StudyFlow.Dialogs;
@@ -14,7 +15,7 @@ namespace StudyFlow.ViewModel;
 /// <summary>Filtro de la lista de Plan (píldoras Activos · Completados · Archivados).</summary>
 public enum GoalFilter { Active, Completed, Archived }
 
-public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
+public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable, ISessionHistoryHost
 {
     public const string SessionRoute = "SessionPage";
     /// <summary>Parámetro de navegación para abrir Plan con el formulario de nuevo objetivo desplegado.</summary>
@@ -225,6 +226,7 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
         UnarchiveCommand = new AsyncRelayCommand<StudyGoal>(goal => UpdateStatusAsync(goal, UnarchivedStatus(goal)), OnUnexpectedErrorAsync);
         StartSessionCommand = new AsyncRelayCommand<StudyGoal>(StartSessionAsync, OnUnexpectedErrorAsync);
         PlanBlockCommand = new AsyncRelayCommand<StudyGoal>(PlanBlockAsync, OnUnexpectedErrorAsync);
+        SessionActionsCommand = new AsyncRelayCommand<StudySession>(ShowSessionActionsAsync, OnUnexpectedErrorAsync);
         EditGlobalWeeklyGoalCommand = new AsyncRelayCommand(
             () => EditWeeklyGoalAsync(null, AppResources.StudyPlan_ScopeAllTopics, GlobalWeeklyGoalMinutes, minutes => GlobalWeeklyGoalMinutes = minutes),
             OnUnexpectedErrorAsync);
@@ -618,6 +620,16 @@ public sealed class StudyPlanViewModel : BaseViewModel, IQueryAttributable
         else if (choice == archive) await UpdateStatusAsync(goal, GoalStatus.Archivado);
         else if (choice == unarchive) await UpdateStatusAsync(goal, UnarchivedStatus(goal));
         else if (choice == plan) await PlanBlockAsync(goal);
+    }
+
+    /// <summary>«•••» de una fila del historial: corregir la duración (se recarga al volver) o borrarla.</summary>
+    public ICommand SessionActionsCommand { get; }
+
+    private async Task ShowSessionActionsAsync(StudySession? session)
+    {
+        if (session is not null &&
+            await SessionHistoryActions.RunAsync(_dialogs, _navigation, _session, session) == SessionHistoryAction.Deleted)
+            await RefreshStudiedTimeAsync();
     }
 
     private bool CanPlan(StudyGoal? goal) => _weekPlan is { IsSupported: true } && goal is { IsActive: true };

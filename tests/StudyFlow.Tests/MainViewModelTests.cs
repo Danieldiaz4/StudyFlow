@@ -33,6 +33,26 @@ public sealed class MainViewModelTests : IAsyncDisposable
             _haptics, roomGate: roomGate, rooms: rooms);
 
     [Fact]
+    public async Task SessionDiscarded_WhileVisible_SuggestsItsGoalAgain()
+    {
+        var goal = new StudyGoal { Title = "LINQ" };
+        await _database.Db.SaveGoalAsync(goal);
+        var session = NewSession();
+        session.SelectGoal(goal);
+        await session.StartAsync();
+        var viewModel = Create(session);
+        await viewModel.InitializeAsync();
+        Assert.False(viewModel.HasNextGoal);
+        var suggested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        viewModel.PropertyChanged += (_, _) => { if (viewModel.HasNextGoal) suggested.TrySetResult(); };
+
+        await session.DiscardAsync();
+
+        await suggested.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        viewModel.Suspend();
+    }
+
+    [Fact]
     public async Task InitializeAsync_NewSessionAfterFirstLoad_AnimatesHeroOnlyInThatLoad()
     {
         var goal = new StudyGoal { Title = "LINQ" };

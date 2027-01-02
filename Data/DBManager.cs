@@ -262,6 +262,38 @@ public sealed class DBManager(string databasePath)
         finally { _achievementLock.Release(); }
     }
 
+    /// <summary>
+    /// Reduce la duración de una sesión del historial; nunca la aumenta. Falso si ya no existe o no dura más que
+    /// <paramref name="seconds"/>.
+    /// </summary>
+    public Task<bool> ReduceSessionDurationAsync(string id, int seconds)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(seconds);
+        return WithAchievementsAsync(async () =>
+        {
+            var changed = 0;
+            await _database.RunInTransactionAsync(connection =>
+            {
+                changed = connection.Execute(
+                    $"UPDATE StudySessions SET {nameof(StudySession.DurationSeconds)} = ? " +
+                    $"WHERE {nameof(StudySession.Id)} = ? AND {nameof(StudySession.DurationSeconds)} > ?", seconds, id, seconds);
+                if (changed > 0) IncrementAchievementRevision(connection);
+            }).ConfigureAwait(false);
+            return changed > 0;
+        });
+    }
+
+    /// <summary>Borra una sesión del historial con las tareas que se completaron en ella.</summary>
+    public Task DeleteSessionAsync(string id) => WithAchievementsAsync(async () =>
+    {
+        await _database.RunInTransactionAsync(connection =>
+        {
+            connection.Execute($"DELETE FROM {SessionTasksTable} WHERE {nameof(SessionTask.SessionId)} = ?", id);
+            if (connection.Delete<StudySession>(id) > 0) IncrementAchievementRevision(connection);
+        }).ConfigureAwait(false);
+        return true;
+    });
+
     private const string SessionTasksTable = "SessionTasks";
 
     /// <summary>Tareas abiertas del objetivo (también las hechas que aún no pertenecen a una sesión), por orden de creación.</summary>

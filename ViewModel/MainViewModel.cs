@@ -158,7 +158,10 @@ public sealed class MainViewModel : BaseViewModel
 
     public bool HasActiveSession => _session.HasStarted && _session.Goal is not null;
     public string ActiveSessionTitle => _session.Goal?.Title ?? string.Empty;
-    public string ActiveSessionStatus => _session.IsRunning ? AppResources.Main_SessionRunning : AppResources.Main_SessionPaused;
+    public string ActiveSessionStatus => Forgotten.IsVisible ? AppResources.Forgotten_Question
+        : _session.IsRunning ? AppResources.Main_SessionRunning : AppResources.Main_SessionPaused;
+    /// <summary>«¿Se te olvidó parar?», en la tarjeta de la sesión en curso.</summary>
+    public ForgottenSessionModel Forgotten { get; }
     public string ActiveSessionTopic { get => _activeSessionTopic; private set => SetProperty(ref _activeSessionTopic, value); }
     public string ActiveSessionElapsed { get => _activeSessionElapsed; private set => SetProperty(ref _activeSessionElapsed, value); }
     /// <summary>«56 / 90 min»: lo estudiado del objetivo, contando la sesión en curso.</summary>
@@ -284,6 +287,13 @@ public sealed class MainViewModel : BaseViewModel
         StudyGoalCommand = new AsyncRelayCommand<TodayGoalItem>(item => OpenSessionAsync(item?.Goal), OnNavigationErrorAsync);
         OpenRoomCommand = new AsyncRelayCommand(OpenRoomAsync, OnNavigationErrorAsync, () => HasFriendsNow);
         OpenRemindersCommand = new AsyncRelayCommand(() => _navigation.GoToAsync(RemindersViewModel.Route), OnNavigationErrorAsync);
+        Forgotten = new ForgottenSessionModel(session, dialogs, navigation, time, OnForgottenErrorAsync);
+
+        async Task OnForgottenErrorAsync(Exception ex)
+        {
+            _logger.LogError(ex, "No se pudo resolver la sesión olvidada.");
+            if (dialogs is not null) await dialogs.ShowAlertAsync(AppResources.StudyPlan_ErrorTitle, AppResources.StudyPlan_UnexpectedError);
+        }
     }
 
     public async Task InitializeAsync()
@@ -371,9 +381,9 @@ public sealed class MainViewModel : BaseViewModel
         RefreshFriendsNow();
         if (!_session.IsRunning) StopClock();
         else if (_clockCts is null) StartClock();
-        if (WeekPlan is null) return;
-        // Al empezar o terminar una sesión cambian los bloques hechos y la semana; al pausarla, solo la tarjeta.
-        _ = _session.HasStarted == _sessionWasStarted ? WeekPlan.RefreshNextStepAsync() : LoadDashboardAsync();
+        // Al empezar, terminar o descartar una sesión cambian los objetivos sugeridos y la semana; al pausarla, solo la tarjeta.
+        if (_session.HasStarted != _sessionWasStarted) _ = LoadDashboardAsync();
+        else if (WeekPlan is not null) _ = WeekPlan.RefreshNextStepAsync();
     }
 
     private void OnRoomsStateChanged(object? sender, EventArgs e) =>
@@ -475,8 +485,8 @@ public sealed class MainViewModel : BaseViewModel
     {
         if (IsBusy)
         {
-            // Con la semana planificada, un cambio que llega durante la carga la repite al terminar.
-            _reloadPending = WeekPlan is not null;
+            // Con la semana planificada, o si la sesión empezó o terminó, un cambio que llega durante la carga la repite al terminar.
+            _reloadPending |= WeekPlan is not null || _session.HasStarted != _sessionWasStarted;
             return;
         }
         IsBusy = true;
@@ -767,6 +777,9 @@ public sealed class MainViewModel : BaseViewModel
         // El reloj muestra la duración total de la sesión; los minutos, solo lo estudiado (sin descansos Pomodoro).
         var elapsed = _session.Elapsed;
         ActiveSessionElapsed = $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+        var wasForgotten = Forgotten.IsVisible;
+        Forgotten.Refresh();
+        if (Forgotten.IsVisible != wasForgotten) OnPropertyChanged(nameof(ActiveSessionStatus));
         var minutes = StudyStatsService.ToMinutes(_activeGoalStudiedSeconds + (int)_session.StudiedOf(elapsed).TotalSeconds);
         ActiveSessionMinutes = _session.Goal is { } goal ? string.Format(CultureInfo.CurrentCulture, AppResources.StudyGoal_ProgressLabel, minutes, goal.EstimatedMinutes) : string.Empty;
     }

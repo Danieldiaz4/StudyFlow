@@ -40,6 +40,7 @@
 - Modo enfoque: solo el reloj, sin distracciones.
 - La sesión en curso se recupera aunque el sistema cierre la app.
 - Notas por sesión, historial por objetivo y resumen al terminar.
+- Si se te olvida parar el cronómetro, la app te pregunta y puedes ajustar el tiempo. También se corrigen o borran sesiones del historial.
 
 **Ambiente de estudio** (en Windows)
 - Hoguera animada: el fuego se simula mientras se ve, sin vídeo ni bucles. También hay una vista con la pantalla en negro.
@@ -203,7 +204,7 @@ El detalle de cada parte y el porqué de las decisiones están en [ARCHITECTURE.
 
 ## Estado del proyecto
 
-Versión actual: **1.2.0**.
+Versión actual: **1.2.1**.
 
 | Parte | Estado |
 | --- | --- |

@@ -5061,4 +5061,139 @@
   <data name="CustomAchievement_SaveFailed" xml:space="preserve">
     <value>The achievement couldn't be saved. Try again.</value>
   </data>
+  <data name="AdjustTime_Title" xml:space="preserve">
+    <value>Adjust time</value>
+  </data>
+  <data name="AdjustTime_TitleSaved" xml:space="preserve">
+    <value>Correct duration</value>
+  </data>
+  <data name="AdjustTime_Started" xml:space="preserve">
+    <value>You started on {0}</value>
+  </data>
+  <data name="AdjustTime_StartedSaved" xml:space="preserve">
+    <value>Session from {0}</value>
+  </data>
+  <data name="AdjustTime_MomentFormat" xml:space="preserve">
+    <value>ddd, MMM d, HH:mm</value>
+  </data>
+  <data name="AdjustTime_ByEndTime" xml:space="preserve">
+    <value>End time</value>
+  </data>
+  <data name="AdjustTime_ByEndTimeSelected" xml:space="preserve">
+    <value>End time, selected</value>
+  </data>
+  <data name="AdjustTime_ByMinutes" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="AdjustTime_ByMinutesSelected" xml:space="preserve">
+    <value>Minutes, selected</value>
+  </data>
+  <data name="AdjustTime_EndQuestion" xml:space="preserve">
+    <value>When did you finish?</value>
+  </data>
+  <data name="AdjustTime_Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="AdjustTime_DayDescription" xml:space="preserve">
+    <value>Day you finished</value>
+  </data>
+  <data name="AdjustTime_Hour" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="AdjustTime_HourDescription" xml:space="preserve">
+    <value>Time you finished</value>
+  </data>
+  <data name="AdjustTime_MinutesQuestion" xml:space="preserve">
+    <value>How many minutes did you study?</value>
+  </data>
+  <data name="AdjustTime_WillSave" xml:space="preserve">
+    <value>Will be saved as</value>
+  </data>
+  <data name="AdjustTime_InsteadOf" xml:space="preserve">
+    <value>instead of {0}</value>
+  </data>
+  <data name="AdjustTime_SavedNote" xml:space="preserve">
+    <value>Your progress is recalculated. Achievements you have earned are kept.</value>
+  </data>
+  <data name="AdjustTime_TooLong" xml:space="preserve">
+    <value>It can't be more than {0}, the time on the stopwatch.</value>
+  </data>
+  <data name="AdjustTime_MinutesRange" xml:space="preserve">
+    <value>Enter a number between 1 and {0}.</value>
+  </data>
+  <data name="AdjustTime_NotRunning" xml:space="preserve">
+    <value>This session is no longer in progress.</value>
+  </data>
+  <data name="AdjustTime_SessionGone" xml:space="preserve">
+    <value>This session has changed or no longer exists. Go back to the history.</value>
+  </data>
+  <data name="AdjustTime_SaveFailed" xml:space="preserve">
+    <value>Couldn't save the time. Try again.</value>
+  </data>
+  <data name="AdjustTime_SavedAnnouncement" xml:space="preserve">
+    <value>Saved: {0} of study</value>
+  </data>
+  <data name="Forgotten_Question" xml:space="preserve">
+    <value>Forgot to stop?</value>
+  </data>
+  <data name="Forgotten_RunningSince" xml:space="preserve">
+    <value>Running since {0}</value>
+  </data>
+  <data name="Forgotten_AdjustHint" xml:space="preserve">
+    <value>Say when you finished or how long you studied</value>
+  </data>
+  <data name="Forgotten_KeepStudying" xml:space="preserve">
+    <value>I'm still studying</value>
+  </data>
+  <data name="Forgotten_KeepStudyingHint" xml:space="preserve">
+    <value>Hides this notice and the session continues</value>
+  </data>
+  <data name="Forgotten_Discard" xml:space="preserve">
+    <value>Discard session</value>
+  </data>
+  <data name="Forgotten_DiscardTitle" xml:space="preserve">
+    <value>Discard the session?</value>
+  </data>
+  <data name="Forgotten_DiscardMessage" xml:space="preserve">
+    <value>None of this time will be saved. This can't be undone.</value>
+  </data>
+  <data name="Forgotten_DiscardAccept" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="SessionHistory_Name" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SessionHistory_More" xml:space="preserve">
+    <value>More actions for the session</value>
+  </data>
+  <data name="SessionHistory_Correct" xml:space="preserve">
+    <value>Correct duration</value>
+  </data>
+  <data name="SessionHistory_Delete" xml:space="preserve">
+    <value>Delete session</value>
+  </data>
+  <data name="SessionHistory_DeleteTitle" xml:space="preserve">
+    <value>Delete the session?</value>
+  </data>
+  <data name="SessionHistory_DeleteMessage" xml:space="preserve">
+    <value>{0} will no longer count towards your progress. This can't be undone.</value>
+  </data>
+  <data name="SessionHistory_DeleteMessageTasks" xml:space="preserve">
+    <value>{0} will no longer count towards your progress, and the tasks completed in it will be deleted. This can't be undone.</value>
+  </data>
+  <data name="AdjustTime_TimePlaceholder" xml:space="preserve">
+    <value>19:35</value>
+  </data>
+  <data name="AdjustTime_TimeFormat" xml:space="preserve">
+    <value>Enter the time like this: 19:35.</value>
+  </data>
+  <data name="AdjustTime_Today" xml:space="preserve">
+    <value>Today, {0}</value>
+  </data>
+  <data name="AdjustTime_DayFormat" xml:space="preserve">
+    <value>ddd, MMM d</value>
+  </data>
+  <data name="AdjustTime_EndBeforeStartAt" xml:space="preserve">
+    <value>It has to be after {0}, when you started.</value>
+  </data>
 </root>

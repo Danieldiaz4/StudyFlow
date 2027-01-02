@@ -22,6 +22,11 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     /// <summary>En modo Libre, tiempo seguido de estudio tras el que se propone descansar.</summary>
     public static readonly TimeSpan BreakSuggestionAfter = TimeSpan.FromMinutes(40);
 
+    /// <summary>Tiempo seguido en marcha tras el que se pregunta si se olvidó parar la sesión.</summary>
+    public static readonly TimeSpan ForgottenAfter = TimeSpan.FromHours(4);
+    /// <summary>Con una duración elegida, margen tras cumplirse antes de preguntarlo (nunca antes de <see cref="ForgottenAfter"/>).</summary>
+    public static readonly TimeSpan ForgottenOvertime = TimeSpan.FromHours(1);
+
     /// <summary>Duración máxima que se puede elegir en modo Libre.</summary>
     public const int MaxFreeMinutes = 480;
 
@@ -38,6 +43,8 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     // y no sobrevive a un reinicio de la app.
     private DateTimeOffset? _runningSince;
     private DateTime _startedAtUtc;
+    // Última vez que la persona dijo que seguía estudiando. Solo en memoria: al reabrir la app se vuelve a preguntar.
+    private DateTimeOffset? _confirmedAt;
     // Fin del descanso de una sesión Libre en pausa. Solo en memoria: si la app se cierra, queda como una pausa normal.
     private DateTimeOffset? _breakEndsAt;
     private string _note = string.Empty;
@@ -85,6 +92,30 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     /// <summary>Descanso en modo Libre: lo que queda (cero si ya terminó), o <c>null</c> si no se está descansando.</summary>
     public TimeSpan? BreakRemaining => _breakEndsAt is not { } end ? null
         : end > time.GetUtcNow() ? end - time.GetUtcNow() : TimeSpan.Zero;
+
+    /// <summary>Inicio de la sesión en curso (UTC): también la identifica, porque no hay dos a la vez.</summary>
+    public DateTime StartedAtUtc => _startedAtUtc;
+
+    /// <summary>Cuándo se empezó o reanudó el cronómetro; <c>null</c> en pausa.</summary>
+    public DateTimeOffset? RunningSince => _runningSince;
+
+    /// <summary>Lleva tanto tiempo seguido en marcha que probablemente se olvidó pararla. Solo se pregunta: nunca se para sola.</summary>
+    public bool MayBeForgotten
+    {
+        get
+        {
+            if (IsFinishing || _runningSince is not { } since) return false;
+            if (_confirmedAt is { } confirmed && confirmed > since) return Since(confirmed) >= ForgottenAfter;
+            var limit = FreeDuration is { } duration ? duration - _accumulated + ForgottenOvertime : ForgottenAfter;
+            return Since(since) >= (limit > ForgottenAfter ? limit : ForgottenAfter);
+        }
+    }
+
+    /// <summary>
+    /// En Libre y sin pausas, el tiempo estudiado es justo el que va del inicio al final, así que basta con saber la hora a
+    /// la que se terminó.
+    /// </summary>
+    public bool CanAdjustByEndTime => IsRunning && Mode == SessionMode.Libre && _accumulated == TimeSpan.Zero;
 
     public SessionMode Mode { get; private set; }
 
@@ -251,20 +282,82 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
     /// </summary>
     private Task SaveStateAsync() => Task.WhenAll(PersistAsync(), RefreshAlertsAsync());
 
-    public async Task<StudySession> FinishAsync()
+    /// <summary>«Sigo estudiando»: no se vuelve a preguntar hasta pasado otro <see cref="ForgottenAfter"/>.</summary>
+    public void ConfirmStillStudying()
+    {
+        if (!IsRunning) return;
+        _confirmedAt = time.GetUtcNow();
+        OnStateChanged();
+    }
+
+    /// <summary>Descarta la sesión en curso sin guardarla. Las tareas marcadas siguen en el objetivo.</summary>
+    public async Task DiscardAsync()
+    {
+        if (!HasStarted || IsFinishing) return;
+        IsFinishing = true;
+        CancelNoteSave();
+        await _persistLock.WaitAsync();
+        try
+        {
+            await db.DeleteActiveSessionAsync();
+            Reset();
+        }
+        catch
+        {
+            IsFinishing = false;
+            ScheduleNoteSave();
+            throw;
+        }
+        finally
+        {
+            _persistLock.Release();
+        }
+        OnStateChanged();
+        await RefreshAlertsAsync();
+    }
+
+    /// <summary>
+    /// Corrige a la baja una sesión del historial. Falso si ya no existe o no dura más que <paramref name="studied"/>. Los
+    /// logros conseguidos se conservan; los retos reciben el tiempo corregido.
+    /// </summary>
+    public async Task<bool> ReduceSavedAsync(string sessionId, TimeSpan studied)
+    {
+        if (!await db.ReduceSessionDurationAsync(sessionId, (int)studied.TotalSeconds)) return false;
+        NotifyHistoryCorrected();
+        return true;
+    }
+
+    /// <summary>Borra una sesión del historial, con las mismas consecuencias que <see cref="ReduceSavedAsync"/>.</summary>
+    public async Task DeleteSavedAsync(string sessionId)
+    {
+        await db.DeleteSessionAsync(sessionId);
+        NotifyHistoryCorrected();
+    }
+
+    private void NotifyHistoryCorrected()
+    {
+        try { sharing?.RequestFlush(); }
+        catch (Exception ex) { logger.LogWarning(ex, "No se pudo pedir la sincronización tras corregir el historial."); }
+    }
+
+    /// <summary>Termina la sesión y la guarda en el historial.</summary>
+    /// <param name="adjusted">Tiempo estudiado indicado por la persona; nunca se guarda más que el medido.</param>
+    public async Task<StudySession> FinishAsync(TimeSpan? adjusted = null)
     {
         if (Goal is null || !HasStarted || IsFinishing)
             throw new InvalidOperationException("No hay ninguna sesión en curso.");
 
-        var wasRunning = IsRunning;
-        if (wasRunning) Pause();
+        var (accumulated, runningSince) = (_accumulated, _runningSince);
+        Pause();
         IsFinishing = true;
         CancelNoteSave();
+        var studied = StudiedOf(_accumulated);
+        if (adjusted < studied) studied = adjusted.Value;
         var session = new StudySession
         {
             GoalId = Goal.Id,
             StartedAtUtc = _startedAtUtc,
-            DurationSeconds = Math.Max(0, (int)StudiedOf(_accumulated).TotalSeconds),
+            DurationSeconds = Math.Max(0, (int)studied.TotalSeconds),
             Notes = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim()
         };
         await _persistLock.WaitAsync();
@@ -276,7 +369,8 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         catch
         {
             IsFinishing = false;
-            if (wasRunning) Resume();
+            // Como estaba, sin contarlo como una reanudación: se sigue sabiendo desde cuándo está en marcha.
+            (_accumulated, _runningSince) = (accumulated, runningSince);
             // Se canceló al empezar a finalizar: la nota vuelve a quedar pendiente de guardar.
             ScheduleNoteSave();
             OnStateChanged();
@@ -581,6 +675,7 @@ public sealed class StudySessionService(DBManager db, TimeProvider time, IPomodo
         _accumulated = TimeSpan.Zero;
         _runningSince = null;
         _breakEndsAt = null;
+        _confirmedAt = null;
         HasStarted = false;
         IsFinishing = false;
         _note = string.Empty;

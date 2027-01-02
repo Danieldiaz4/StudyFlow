@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Ajustar el tiempo de la sesión en curso o corregir una del historial: por hora de fin o por minutos. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:StudyFlow.Helpers"
+             xmlns:res="clr-namespace:StudyFlow.Resources.Strings"
+             xmlns:vm="clr-namespace:StudyFlow.ViewModel"
+             xmlns:views="clr-namespace:StudyFlow.Views"
+             x:Class="StudyFlow.Views.AdjustTimePage"
+             x:DataType="vm:AdjustTimeViewModel"
+             Title="{Binding Title}"
+             Shell.TabBarIsVisible="False"
+             views:BackTitleView.IsAttached="{OnPlatform Default=False, WinUI=True}">
+    <ScrollView>
+        <helpers:ContentColumn Padding="{OnIdiom Default='20,16,20,32', Desktop='24,24,24,40'}">
+            <helpers:ContentColumn.Behaviors>
+                <helpers:FadeInBehavior />
+            </helpers:ContentColumn.Behaviors>
+            <VerticalStackLayout Spacing="16">
+                <Label Text="{Binding StartedLabel}" Style="{StaticResource BodyMuted}" />
+
+                <Border IsVisible="{Binding CanUseEndTime}" Style="{StaticResource Field}" Padding="4" HeightRequest="-1">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                        <Button Text="{x:Static res:AppResources.AdjustTime_ByEndTime}" Style="{StaticResource ModeSegmentButton}" Command="{Binding SelectEndTimeCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.AdjustTime_ByEndTime}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding UsesEndTime}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.AdjustTime_ByEndTimeSelected}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="1" Text="{x:Static res:AppResources.AdjustTime_ByMinutes}" Style="{StaticResource ModeSegmentButton}" Command="{Binding SelectMinutesCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.AdjustTime_ByMinutes}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding UsesMinutes}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnBrandLight}, Dark={StaticResource OnBrandDark}}" />
+                                    <Setter Property="SemanticProperties.Description" Value="{x:Static res:AppResources.AdjustTime_ByMinutesSelected}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Día y hora en los que se terminó. En Windows la hora se escribe: su TimePicker nativo no encaja con los campos. -->
+                <VerticalStackLayout IsVisible="{Binding UsesEndTime}" Spacing="8">
+                    <Label Text="{x:Static res:AppResources.AdjustTime_EndQuestion}" Style="{StaticResource LabelText}" />
+                    <Grid ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label Text="{x:Static res:AppResources.AdjustTime_Day}" Style="{StaticResource Footnote}" />
+                        <Border Grid.Row="1" Style="{StaticResource Field}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference DayPicker}, x:DataType=Picker}" Value="True">
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Picker x:Name="DayPicker" ItemsSource="{Binding Days}" SelectedItem="{Binding EndDay}" IsEnabled="{Binding CanEdit}"
+                                    Title="{x:Static res:AppResources.AdjustTime_Day}"
+                                    SemanticProperties.Description="{x:Static res:AppResources.AdjustTime_DayDescription}" />
+                        </Border>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.AdjustTime_Hour}" Style="{StaticResource Footnote}" />
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Field}" IsVisible="{OnPlatform Default=False, WinUI=True}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference TimeEntry}, x:DataType=Entry}" Value="True">
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Entry x:Name="TimeEntry" Text="{Binding EndTimeText}" MaxLength="5" IsEnabled="{Binding CanEdit}"
+                                   Placeholder="{x:Static res:AppResources.AdjustTime_TimePlaceholder}" ReturnType="Done" ReturnCommand="{Binding SaveCommand}"
+                                   SemanticProperties.Description="{x:Static res:AppResources.AdjustTime_HourDescription}" SemanticProperties.Hint="{Binding InputError}" />
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Field}" IsVisible="{OnPlatform Default=True, WinUI=False}">
+                            <TimePicker Time="{Binding EndTime}" Format="HH:mm" IsEnabled="{Binding CanEdit}" BackgroundColor="Transparent"
+                                        SemanticProperties.Description="{x:Static res:AppResources.AdjustTime_HourDescription}" />
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding UsesMinutes}" Spacing="8">
+                    <Label Text="{x:Static res:AppResources.AdjustTime_MinutesQuestion}" Style="{StaticResource LabelText}" />
+                    <Border Style="{StaticResource Field}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsFocused, Source={x:Reference MinutesEntry}, x:DataType=Entry}" Value="True">
+                                <Setter Property="StrokeThickness" Value="2" />
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandLight}, Dark={StaticResource BrandDark}}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Entry x:Name="MinutesEntry" Text="{Binding MinutesText}" Keyboard="Numeric" MaxLength="6" IsEnabled="{Binding CanEdit}"
+                               Placeholder="{x:Static res:AppResources.AdjustTime_ByMinutes}" ReturnType="Done" ReturnCommand="{Binding SaveCommand}"
+                               SemanticProperties.Description="{x:Static res:AppResources.AdjustTime_MinutesQuestion}" SemanticProperties.Hint="{Binding InputError}" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <Label IsVisible="{Binding HasInputError}" Text="{Binding InputError}" Style="{StaticResource ErrorText}" />
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{x:Static res:AppResources.AdjustTime_WillSave}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding ResultLabel}" Style="{StaticResource Title1}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="None" />
+                        <Label Text="{Binding OriginalLabel}" Style="{StaticResource Footnote}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label IsVisible="{Binding IsSaved}" Text="{x:Static res:AppResources.AdjustTime_SavedNote}" Style="{StaticResource BodyMuted}" />
+                <Label IsVisible="{Binding HasError}" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+
+                <HorizontalStackLayout HorizontalOptions="End" Spacing="8">
+                    <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" VerticalOptions="Center" />
+                    <Button Text="{x:Static res:AppResources.Common_Cancel}" Style="{StaticResource TextButton}" Command="{Binding CancelCommand}" />
+                    <Button Text="{x:Static res:AppResources.Common_Save}" Command="{Binding SaveCommand}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </helpers:ContentColumn>
+    </ScrollView>
+</ContentPage>
